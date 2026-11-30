@@ -1,0 +1,569 @@
+---
+// A workflow drawn as a canvas: rounded node cards with an icon, joined by
+// curved links, and AI nodes with their model, memory, parser and tool
+// sub-nodes hanging below on dashed links. The drawing is our own generic
+// SVG in design-token colours.
+//
+// Two layouts come from the same data: across the page from 64rem (it scrolls
+// inside its own box if the screen is a little narrow), and down the page
+// below that, so a phone never scrolls sideways. The ordered list of steps
+// under the canvas is the text alternative, built from the same nodes.
+import type { Workflow, FlowNode, IconName, Port } from "../lib/automations";
+
+interface Props {
+  flow: Workflow;
+}
+const { flow } = Astro.props;
+
+const ICONS: Record<IconName, string> = {
+  chat: "M4 5h16v11h-9l-5 4v-4H4z",
+  download: "M12 4v11M7 10l5 5 5-5M5 20h14",
+  scan: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 10h8M8 14h6",
+  braces: "M9 4C7 4 6 5 6 7v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3M15 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3",
+  grid: "M4 4h16v16H4zM4 10h16M4 15h16M10 4v16",
+  cloud: "M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7z",
+  agent: "M6 8h12v10H6zM12 4v4M9.5 12v1M14.5 12v1M10 15.5h4M3 12v3M21 12v3",
+  model: "M7 7h10v10H7zM10 10h4v4h-4zM9.5 4v3M14.5 4v3M9.5 17v3M14.5 17v3M4 9.5h3M4 14.5h3M17 9.5h3M17 14.5h3",
+  memory: "M12 4a8 8 0 1 1-8 8M12 8v4l3 2M4 5v4h4",
+  parser: "M8 4H5v16h3M16 4h3v16h-3M9 12l2 2 4-4",
+  form: "M9 3h6v3H9zM7 5H5v16h14V5h-2M8 11h8M8 15h5",
+  mail: "M3 6h18v12H3zM3 7l9 6 9-6",
+  database: "M5 6c0-1.7 3-3 7-3s7 1.3 7 3-3 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3 3 7 3s7-1.3 7-3",
+  hash: "M10 4L8 20M16 4l-2 16M5 9h15M4 15h15",
+  sms: "M8 3h8v18H8zM11 18h2",
+  switch: "M3 12h6l4-6h6M9 12l4 6h6M16 3l3 3-3 3M16 15l3 3-3 3",
+  mic: "M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4",
+  inbox: "M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5",
+  calendar: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5",
+  calendarPlus: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M12 12.5v5M9.5 15h5",
+  send: "M4 12l16-8-6 16-3-7zM11 13l9-9",
+  plug: "M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-10 0zM12 17v4",
+  globe: "M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+  play: "M4 5h16v14H4zM10 9l5 3-5 3z",
+  graph: "M4 4h6v6H4zM14 14h6v6h-6zM14 4h6v6h-6zM7 10v7h7M10 7h4",
+  bolt: "M13 3L6 14h5l-1 7 7-11h-5z",
+};
+
+const PORT_NAME: Record<Port, string> = { model: "model", memory: "memory", parser: "output parser", tool: "tool" };
+
+// Rough text width, enough to wrap labels inside the drawing.
+const wrap = (text: string, width: number, size: number): string[] => {
+  const max = Math.max(4, Math.floor(width / (size * 0.56)));
+  const lines: string[] = [];
+  for (const word of text.split(" ")) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && (last + " " + word).length <= max) lines[lines.length - 1] = last + " " + word;
+    else lines.push(word);
+  }
+  return lines;
+};
+
+const rounded = (x: number, y: number, w: number, h: number, left: number, right: number) =>
+  `M${x + left} ${y}H${x + w - right}A${right} ${right} 0 0 1 ${x + w} ${y + right}V${y + h - right}A${right} ${right} 0 0 1 ${x + w - right} ${y + h}` +
+  `H${x + left}A${left} ${left} 0 0 1 ${x} ${y + h - left}V${y + left}A${left} ${left} 0 0 1 ${x + left} ${y}z`;
+
+type Text = { x: number; y: number; lines: string[]; size: number; cls: string; anchor: "start" | "middle" };
+type Drawn = {
+  label: string;
+  kind: string;
+  card: string;
+  wide: boolean;
+  icon: { x: number; y: number; s: number; d: string };
+  texts: Text[];
+  inPort?: { x: number; y: number };
+  outPort: { x: number; y: number };
+  ports: { x: number; y: number }[];
+  subs: { label: string; off: boolean; cx: number; cy: number; r: number; icon: { x: number; y: number; s: number; d: string }; link: string; texts: Text[] }[];
+};
+type Layout = { w: number; h: number; nodes: Drawn[]; edges: { d: string; arrow: string; label?: { x: number; y: number; text: string } }[] };
+
+const LABEL = 14;
+const TYPE = 12;
+const SUB = 12;
+const LINE = 17;
+
+function layout(nodes: FlowNode[], orient: "h" | "v"): Layout {
+  const steps = Math.max(...nodes.map((n) => n.step)) + 1;
+  const lanes = Math.max(...nodes.map((n) => Math.ceil(n.lane))) + 1;
+  const isAi = (n: FlowNode) => !!n.subs?.length;
+  const drawn = new Map<string, Drawn>();
+
+  if (orient === "h") {
+    const C = 64, AIW = 184, AIH = 80, SP = 112, M = 32, COLGAP = 48, LANEGAP = 24, LW = 132;
+    const footW = (n: FlowNode) => (isAi(n) ? Math.max(AIW, n.subs!.length * SP) : LW);
+    const footH = (n: FlowNode) => (isAi(n) ? AIH + 70 + 22 + 10 + 3 * 15 : 8 + C + 12 + 3 * LINE);
+    const colW = Array.from({ length: steps }, (_, s) => Math.max(LW, ...nodes.filter((n) => n.step === s).map(footW)));
+    const laneH = Array.from({ length: lanes }, (_, l) => Math.max(0, ...nodes.filter((n) => n.lane === l).map(footH)));
+    const colX = colW.map((_, s) => M + colW.slice(0, s).reduce((a, b) => a + b + COLGAP, 0));
+    const laneTop = laneH.map((_, l) => M + laneH.slice(0, l).reduce((a, b) => a + b + LANEGAP, 0));
+    const laneCy = laneTop.map((t) => t + AIH / 2);
+    const cyOf = (lane: number) => {
+      const lo = Math.floor(lane), hi = Math.ceil(lane);
+      return laneCy[lo] + (laneCy[hi] - laneCy[lo]) * (lane - lo);
+    };
+    for (const n of nodes) {
+      const cy = cyOf(n.lane);
+      const x0 = colX[n.step];
+      if (isAi(n)) {
+        const top = cy - AIH / 2, left = x0;
+        const ports = [...new Set(n.subs!.map((s) => s.port))];
+        const portX = (i: number) => (ports.length === 1 ? left + AIW / 2 : left + 32 + (i * (AIW - 64)) / (ports.length - 1));
+        const titleLines = wrap(n.label, AIW - 76, LABEL);
+        const textTop = cy - ((titleLines.length + 1) * LINE) / 2 + 12;
+        drawn.set(n.id, {
+          label: n.label, kind: n.kind, wide: true,
+          card: rounded(left, top, AIW, AIH, 12, 12),
+          icon: { x: left + 14, y: cy - 18, s: 36, d: ICONS[n.icon] },
+          texts: [
+            { x: left + 62, y: textTop, lines: titleLines, size: LABEL, cls: "t-label", anchor: "start" },
+            { x: left + 62, y: textTop + titleLines.length * LINE, lines: [n.type], size: TYPE, cls: "t-type", anchor: "start" },
+          ],
+          inPort: { x: left, y: cy }, outPort: { x: left + AIW, y: cy },
+          ports: ports.map((_, i) => ({ x: portX(i), y: top + AIH })),
+          subs: n.subs!.map((s, i) => {
+            const cx = left + SP / 2 + i * SP, scy = top + AIH + 70, r = 22, px = portX(ports.indexOf(s.port));
+            const lines = wrap(s.label, SP - 12, SUB);
+            if (s.off) lines.push("(off by default)");
+            return {
+              label: s.label, off: !!s.off, cx, cy: scy, r,
+              icon: { x: cx - 11, y: scy - 11, s: 22, d: ICONS[s.icon] },
+              link: `M${px} ${top + AIH + 5}C${px} ${top + AIH + 40} ${cx} ${scy - r - 30} ${cx} ${scy - r}`,
+              texts: [{ x: cx, y: scy + r + 16, lines, size: SUB, cls: s.off ? "t-type" : "t-sub", anchor: "middle" }],
+            };
+          }),
+        });
+      } else {
+        const cx = x0 + LW / 2, top = cy - C / 2;
+        const lines = wrap(n.label, LW - 8, LABEL);
+        drawn.set(n.id, {
+          label: n.label, kind: n.kind, wide: false,
+          card: n.kind === "trigger" ? rounded(cx - C / 2, top, C, C, C / 2.4, 10) : rounded(cx - C / 2, top, C, C, 10, 10),
+          icon: { x: cx - 16, y: cy - 16, s: 32, d: ICONS[n.icon] },
+          texts: [
+            { x: cx, y: top + C + 20, lines, size: LABEL, cls: "t-label", anchor: "middle" },
+            { x: cx, y: top + C + 20 + lines.length * LINE, lines: [n.type], size: TYPE, cls: "t-type", anchor: "middle" },
+          ],
+          inPort: n.kind === "trigger" ? undefined : { x: cx - C / 2, y: cy },
+          outPort: { x: cx + C / 2, y: cy },
+          ports: [],
+          subs: [],
+        });
+      }
+    }
+    const w = colX[steps - 1] + colW[steps - 1] + M;
+    const h = laneTop[lanes - 1] + laneH[lanes - 1] + M - 8;
+    return { w, h, nodes: [...drawn.values()], edges: edgesFor("h") };
+  }
+
+  // Down the page: lanes side by side, steps one below another.
+  const VW = 328, M = 20, C = 48, ROWGAP = 36;
+  const laneW = (VW - 2 * M) / lanes;
+  const labelW = laneW - C - 20;
+  const subLabelX = (laneX: number) => laneX + 4 + C / 2 + 46 + 15 + 8;
+  // Sub-nodes stack under an AI node, each as tall as its wrapped label.
+  const subLines = (n: FlowNode, s: NonNullable<FlowNode["subs"]>[number]) => {
+    const laneX = M + n.lane * laneW;
+    const sl = wrap(s.label, laneX + laneW - subLabelX(laneX) - 2, SUB);
+    if (s.off) sl.push("(off by default)");
+    return sl;
+  };
+  const subOffsets = (n: FlowNode) => {
+    const at: number[] = [];
+    let y = 0;
+    for (const s of n.subs ?? []) {
+      const h = Math.max(38, subLines(n, s).length * 15 + 10);
+      at.push(y + h / 2);
+      y += h;
+    }
+    return { at, total: y };
+  };
+  const footH = (n: FlowNode) => {
+    const lines = wrap(n.label, labelW, LABEL).length + wrap(n.type, labelW, TYPE).length;
+    const head = Math.max(C, lines * LINE + 4);
+    return isAi(n) ? head + 16 + subOffsets(n).total : head;
+  };
+  const rowH = Array.from({ length: steps }, (_, s) => Math.max(C, ...nodes.filter((n) => n.step === s).map(footH)));
+  const rowTop = rowH.map((_, s) => M + 8 + rowH.slice(0, s).reduce((a, b) => a + b + ROWGAP, 0));
+  for (const n of nodes) {
+    const laneX = M + n.lane * laneW;
+    const left = laneX + 4, top = rowTop[n.step], cx = left + C / 2, cy = top + C / 2;
+    const lines = wrap(n.label, labelW, LABEL);
+    const typeLines = wrap(n.type, labelW, TYPE);
+    const textTop = cy - ((lines.length + typeLines.length) * LINE) / 2 + 12;
+    const offs = subOffsets(n);
+    const subs = (n.subs ?? []).map((s, i) => {
+      const scx = cx + 46, r = 15, scy = top + C + 16 + offs.at[i], px = cx + 14;
+      const sl = subLines(n, s);
+      const ty = scy - ((sl.length - 1) * 15) / 2 + 4;
+      return {
+        label: s.label, off: !!s.off, cx: scx, cy: scy, r,
+        icon: { x: scx - 9, y: scy - 9, s: 18, d: ICONS[s.icon] },
+        link: `M${px} ${top + C + 5}C${px} ${scy} ${px} ${scy} ${scx - r} ${scy}`,
+        texts: [{ x: subLabelX(laneX), y: ty, lines: sl, size: SUB, cls: s.off ? "t-type" : "t-sub", anchor: "start" as const }],
+      };
+    });
+    drawn.set(n.id, {
+      label: n.label, kind: n.kind, wide: isAi(n),
+      card: n.kind === "trigger" ? rounded(left, top, C, C, C / 2.4, 10) : rounded(left, top, C, C, 10, 10),
+      icon: { x: cx - 13, y: cy - 13, s: 26, d: ICONS[n.icon] },
+      texts: [
+        { x: left + C + 10, y: textTop, lines, size: LABEL, cls: "t-label", anchor: "start" },
+        { x: left + C + 10, y: textTop + lines.length * LINE, lines: typeLines, size: TYPE, cls: "t-type", anchor: "start" },
+      ],
+      inPort: n.kind === "trigger" ? undefined : { x: cx, y: top },
+      outPort: { x: cx, y: top + C },
+      ports: subs.length ? [{ x: cx + 14, y: top + C }] : [],
+      subs,
+    });
+  }
+  const h = rowTop[steps - 1] + rowH[steps - 1] + M + 8;
+  return { w: VW, h, nodes: [...drawn.values()], edges: edgesFor("v") };
+
+  function edgesFor(o: "h" | "v") {
+    return flow.edges.map((e) => {
+      const a = drawn.get(e.from)!.outPort, b = drawn.get(e.to)!.inPort!;
+      const end = o === "h" ? { x: b.x - 7, y: b.y } : { x: b.x, y: b.y - 7 };
+      let d: string, arrow: string, c1: { x: number; y: number }, c2: { x: number; y: number };
+      if (o === "h") {
+        const dx = Math.max(28, (end.x - a.x) / 2);
+        c1 = { x: a.x + dx, y: a.y };
+        c2 = { x: end.x - dx, y: end.y };
+        d = `M${a.x + 5} ${a.y}C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${end.x} ${end.y}`;
+        arrow = `M${end.x} ${end.y - 5}L${b.x} ${b.y}L${end.x} ${end.y + 5}z`;
+      } else {
+        const dy = Math.max(18, (end.y - a.y) / 2);
+        c1 = { x: a.x, y: a.y + dy };
+        c2 = { x: end.x, y: end.y - dy };
+        d = `M${a.x} ${a.y + 5}C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${end.x} ${end.y}`;
+        arrow = `M${end.x - 5} ${end.y}L${b.x} ${b.y}L${end.x + 5} ${end.y}z`;
+      }
+      // A branch label sits beside the middle of its link.
+      const mid = { x: (a.x + 3 * c1.x + 3 * c2.x + end.x) / 8, y: (a.y + 3 * c1.y + 3 * c2.y + end.y) / 8 };
+      const flat = Math.abs(end.y - a.y) < 4;
+      const label = e.label
+        ? flat
+          ? { x: mid.x - e.label.length * 3.7, y: mid.y - 10, text: e.label }
+          : { x: mid.x + 10, y: mid.y + 4, text: e.label }
+        : undefined;
+      return { d, arrow, label };
+    });
+  }
+}
+
+const views = [
+  { o: "h" as const, ...layout(flow.nodes, "h") },
+  { o: "v" as const, ...layout(flow.nodes, "v") },
+];
+
+// The text alternative: one item per node, in flow order; consecutive nodes
+// in the same branch are grouped under that branch.
+type Item = { node: FlowNode } | { branch: string; nodes: FlowNode[] };
+const items: Item[] = [];
+for (const node of flow.nodes) {
+  const last = items[items.length - 1];
+  if (!node.branch) items.push({ node });
+  else if (last && "branch" in last && last.branch === node.branch) last.nodes.push(node);
+  else items.push({ branch: node.branch, nodes: [node] });
+}
+const attached = (n: FlowNode) =>
+  n.subs?.length
+    ? ` Attached to it: ${n.subs.map((s) => `${s.label} (${PORT_NAME[s.port]}${s.off ? ", off by default" : ""})`).join(", ")}.`
+    : "";
+const stepsId = `${flow.id}-steps`;
+---
+<div class="flow">
+  {views.map((v) => (
+    <div
+      class:list={["canvas", `canvas-${v.o}`]}
+      {...(v.o === "h" ? { tabindex: 0, role: "region", "aria-label": `${flow.title} canvas` } : {})}
+      style={v.o === "h" ? `--flow-min: ${((v.w * 0.9) / 16).toFixed(1)}em; --flow-natural: ${(v.w / 16).toFixed(1)}em` : `--flow-max: ${(v.w / 16 * 1.25).toFixed(1)}em`}
+    >
+      <svg role="img" aria-label={`${flow.label} The steps are listed below.`} viewBox={`0 0 ${v.w} ${v.h}`} data-flow={flow.id} data-orient={v.o}>
+        <defs>
+          <pattern id={`dots-${flow.id}-${v.o}`} width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.2" class="dot" />
+          </pattern>
+        </defs>
+        <rect class="grid" width={v.w} height={v.h} fill={`url(#dots-${flow.id}-${v.o})`} />
+        <g class="links">
+          {v.edges.map((e) => <path class="link" d={e.d} />)}
+          {v.edges.map((e) => <path class="pulse" d={e.d} />)}
+          {v.edges.map((e) => <path class="arrow" d={e.arrow} />)}
+          {v.nodes.flatMap((n) => n.subs.map((s) => <path class="sublink" d={s.link} />))}
+        </g>
+        {v.edges.filter((e) => e.label).map((e) => (
+          <g class="edge-label">
+            <rect x={e.label!.x - 4} y={e.label!.y - 13} width={e.label!.text.length * 7.4 + 8} height="18" rx="4" />
+            <text x={e.label!.x} y={e.label!.y} font-size="12">{e.label!.text}</text>
+          </g>
+        ))}
+        {v.nodes.map((n) => (
+          <g class:list={["node", `k-${n.kind}`, { wide: n.wide }]} data-node={n.label}>
+            <path class="card" d={n.card} />
+            {n.kind === "trigger" && (
+              <path class="bolt" transform={`translate(${n.icon.x - (v.o === "h" ? 36 : 29)} ${n.icon.y + n.icon.s / 2 - 8}) scale(${16 / 24})`} d={ICONS.bolt} />
+            )}
+            <path class="icon" transform={`translate(${n.icon.x} ${n.icon.y}) scale(${n.icon.s / 24})`} d={n.icon.d} />
+            {n.inPort && <rect class="port-in" x={n.inPort.x - (v.o === "h" ? 4 : 7)} y={n.inPort.y - (v.o === "h" ? 7 : 4)} width={v.o === "h" ? 8 : 14} height={v.o === "h" ? 14 : 8} rx="2" />}
+            <circle class="port-out" cx={n.outPort.x} cy={n.outPort.y} r="5" />
+            {n.ports.map((p) => <path class="port-sub" d={`M${p.x} ${p.y - 5}l5 5-5 5-5-5z`} />)}
+            {n.texts.map((t) => (
+              <text class={t.cls} x={t.x} y={t.y} font-size={t.size} text-anchor={t.anchor}>
+                {t.lines.map((line, i) => <tspan x={t.x} dy={i === 0 ? 0 : LINE}>{line}</tspan>)}
+              </text>
+            ))}
+            {n.subs.map((s) => (
+              <g class:list={["sub", { off: s.off }]} data-node={s.label}>
+                <circle class="sub-card" cx={s.cx} cy={s.cy} r={s.r} />
+                <path class="icon" transform={`translate(${s.icon.x} ${s.icon.y}) scale(${s.icon.s / 24})`} d={s.icon.d} />
+                {s.texts.map((t) => (
+                  <text class={t.cls} x={t.x} y={t.y} font-size={t.size} text-anchor={t.anchor}>
+                    {t.lines.map((line, i) => <tspan x={t.x} dy={i === 0 ? 0 : 15}>{line}</tspan>)}
+                  </text>
+                ))}
+              </g>
+            ))}
+          </g>
+        ))}
+      </svg>
+    </div>
+  ))}
+  <div class="steps-alt">
+    <h3 id={stepsId}>The steps</h3>
+    <ol aria-labelledby={stepsId} data-steps={flow.id}>
+      {items.map((item) =>
+        "node" in item ? (
+          <li><strong>{item.node.label}</strong> ({item.node.type}) {item.node.does}{attached(item.node)}</li>
+        ) : (
+          <li>
+            {item.branch} branch:
+            <ol>
+              {item.nodes.map((n) => <li><strong>{n.label}</strong> ({n.type}) {n.does}{attached(n)}</li>)}
+            </ol>
+          </li>
+        ),
+      )}
+    </ol>
+  </div>
+</div>
+
+<style>
+  .flow {
+    display: grid;
+    gap: var(--ic-space-5);
+  }
+  .canvas {
+    border-radius: var(--ic-radius-xl);
+    border: var(--ic-border-width) solid var(--ic-color-hairline);
+    background: var(--ic-color-panel-2);
+    box-shadow: 0 var(--ic-space-5) var(--ic-space-8) var(--ic-color-media-glow);
+  }
+  .canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Down the page on phones and tablets. */
+  .canvas-v {
+    max-width: var(--flow-max);
+    width: 100%;
+  }
+  .canvas-h {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .canvas-v {
+      display: none;
+    }
+    /* Across the page; never shrinks past legibility, scrolls in its box. */
+    .canvas-h {
+      display: block;
+      overflow-x: auto;
+      width: fit-content;
+      max-width: 100%;
+    }
+    .canvas-h svg {
+      width: var(--flow-natural);
+      max-width: 100%;
+      min-width: var(--flow-min);
+    }
+  }
+  .canvas-h:focus-visible {
+    outline: var(--ic-border-strong-width) solid var(--ic-color-focus);
+    outline-offset: var(--ic-space-1);
+  }
+
+  .dot {
+    fill: var(--ic-color-hairline);
+  }
+  /* The dot grid would compete with the text in high contrast. */
+  :global([data-theme="high-contrast"]) .dot {
+    display: none;
+  }
+  .grid {
+    stroke: none;
+  }
+  .link,
+  .sublink,
+  .pulse {
+    fill: none;
+    stroke-linecap: round;
+  }
+  .link {
+    stroke: var(--ic-color-soft);
+    stroke-width: 2;
+  }
+  .sublink {
+    stroke: var(--ic-color-soft);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+  }
+  .arrow {
+    fill: var(--ic-color-soft);
+  }
+  /* One subtle flow along the links, only for those who allow motion. */
+  .pulse {
+    display: none;
+    stroke: var(--ic-color-accent);
+    stroke-width: 2.5;
+    stroke-dasharray: 3 37;
+  }
+  @keyframes flow-along {
+    to {
+      stroke-dashoffset: -40;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse {
+      display: inline;
+      animation: flow-along calc(var(--ic-duration-slow) * 5) linear infinite;
+    }
+  }
+
+  .node {
+    --node: var(--ic-color-link);
+  }
+  .k-trigger,
+  .k-send {
+    --node: var(--ic-color-accent);
+  }
+  .k-ai {
+    --node: var(--ic-color-info);
+  }
+  .k-logic {
+    --node: var(--ic-color-warning);
+  }
+  .k-data {
+    --node: var(--ic-color-success);
+  }
+  .card {
+    fill: var(--ic-color-raised);
+    stroke: var(--ic-color-line);
+    stroke-width: 1.5;
+  }
+  .wide > .card {
+    stroke: var(--node);
+  }
+  .icon {
+    fill: none;
+    stroke: var(--node);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .bolt {
+    fill: var(--ic-color-accent);
+  }
+  .port-in,
+  .port-out,
+  .port-sub {
+    fill: var(--ic-color-soft);
+  }
+  .sub-card {
+    fill: var(--ic-color-raised);
+    stroke: var(--ic-color-line);
+    stroke-width: 1.5;
+  }
+  .sub.off .sub-card {
+    stroke-dasharray: 4 4;
+  }
+  .sub.off .icon {
+    stroke: var(--ic-color-soft);
+  }
+  text {
+    font-family: var(--ic-font-ui);
+  }
+  .t-label {
+    fill: var(--ic-color-ink);
+    font-weight: var(--ic-weight-medium);
+  }
+  .t-sub {
+    fill: var(--ic-color-ink);
+  }
+  .t-type {
+    fill: var(--ic-color-soft);
+  }
+  .edge-label rect {
+    fill: var(--ic-color-panel-2);
+    stroke: var(--ic-color-hairline);
+  }
+  .edge-label text {
+    fill: var(--ic-color-ink);
+    font-family: var(--ic-font-mono);
+  }
+
+  /* Windows high contrast and other forced-colour modes. */
+  @media (forced-colors: active) {
+    .card,
+    .sub-card,
+    .edge-label rect {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+    .link,
+    .sublink,
+    .icon,
+    .wide > .card,
+    .sub.off .icon {
+      stroke: CanvasText;
+    }
+    .arrow,
+    .bolt,
+    .port-in,
+    .port-out,
+    .port-sub,
+    text,
+    .t-label,
+    .t-sub,
+    .t-type,
+    .edge-label text {
+      fill: CanvasText;
+    }
+    .dot,
+    .pulse {
+      display: none;
+    }
+  }
+
+  .steps-alt {
+    display: grid;
+    gap: var(--ic-space-3);
+    max-width: var(--ic-layout-prose-max);
+  }
+  .steps-alt h3 {
+    font-size: var(--ic-text-xl);
+  }
+  .steps-alt ol {
+    padding-left: var(--ic-space-5);
+    display: grid;
+    gap: var(--ic-space-2);
+    color: var(--ic-color-soft);
+  }
+  .steps-alt ol ol {
+    margin-top: var(--ic-space-2);
+  }
+  .steps-alt strong {
+    color: var(--ic-color-ink);
+    font-weight: var(--ic-weight-medium);
+  }
+</style>
