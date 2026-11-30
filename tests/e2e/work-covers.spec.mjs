@@ -4,6 +4,8 @@ import { test, expect } from "@playwright/test";
 
 const IMAGE = ["azure-ai-search-course", "ai-software-factory", "eunomia", "homer-ai", "ask-byron", "icode-workshop", "jeves", "icode-hq", "eval-dashboards"];
 const DRAWING = ["enterprise-knowledge", "citizen-el"];
+// These case studies lead with a film on their own page, so only their gallery cover is an image.
+const VIDEO_LED = ["eunomia", "homer-ai"];
 
 for (const width of [360, 1280]) {
   test.describe(`work covers at ${width}px`, () => {
@@ -26,7 +28,7 @@ for (const width of [360, 1280]) {
       }
     });
 
-    for (const slug of IMAGE) {
+    for (const slug of IMAGE.filter((s) => !VIDEO_LED.includes(s))) {
       test(`${slug} hero cover is an eager, sized image`, async ({ page }) => {
         await page.goto(`/work/${slug}/`);
         const img = page.locator(".media-lead picture img").first();
