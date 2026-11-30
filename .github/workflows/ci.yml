@@ -25,11 +25,20 @@ jobs:
         run: |
           SITE_BASE=/icode-web/ npx astro build --outDir dist-base
           mv dist dist-root && mv dist-base dist && SITE_BASE=/icode-web/ npm run test:links && rm -rf dist && mv dist-root dist
+      - name: Page structure
+        run: npm run test:structure
       - run: npx playwright install --with-deps chromium
       - name: Accessibility, layout and behaviour
         run: npm run test:e2e
         env:
           CI: "true"
+      - name: Lighthouse (mobile)
+        run: npm run test:lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: lighthouse-report/
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

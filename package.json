@@ -10,6 +10,7 @@
     "test:links": "node tests/check-links.mjs",
     "test:structure": "node --test tests/structure.test.mjs",
     "test:e2e": "playwright test",
+    "test:lighthouse": "lhci autorun",
     "test": "npm run test:tokens && npm run build && npm run test:links && npm run test:structure && npm run test:e2e",
     "tokens:vendor": "node scripts/vendor-tokens.mjs",
     "brand": "node scripts/brand.mjs"
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.15.1",
     "@playwright/test": "^1.65.1"
   },
   "private": true,
