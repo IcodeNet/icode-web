@@ -276,7 +276,7 @@ const stepsId = `${flow.id}-steps`;
     <div
       class:list={["canvas", `canvas-${v.o}`]}
       {...(v.o === "h" ? { tabindex: 0, role: "region", "aria-label": `${flow.title} canvas` } : {})}
-      style={v.o === "h" ? `--flow-min: ${((v.w * 0.72) / 16).toFixed(1)}em; --flow-natural: ${(v.w / 16).toFixed(1)}em` : `--flow-max: ${(v.w / 16 * 1.25).toFixed(1)}em`}
+      style={v.o === "h" ? `--flow-min: ${((v.w * 0.9) / 16).toFixed(1)}em; --flow-natural: ${(v.w / 16).toFixed(1)}em` : `--flow-max: ${(v.w / 16 * 1.25).toFixed(1)}em`}
     >
       <svg role="img" aria-label={`${flow.label} The steps are listed below.`} viewBox={`0 0 ${v.w} ${v.h}`} data-flow={flow.id} data-orient={v.o}>
         <defs>
@@ -522,7 +522,9 @@ const stepsId = `${flow.id}-steps`;
     }
     .link,
     .sublink,
-    .icon {
+    .icon,
+    .wide > .card,
+    .sub.off .icon {
       stroke: CanvasText;
     }
     .arrow,
@@ -530,7 +532,11 @@ const stepsId = `${flow.id}-steps`;
     .port-in,
     .port-out,
     .port-sub,
-    text {
+    text,
+    .t-label,
+    .t-sub,
+    .t-type,
+    .edge-label text {
       fill: CanvasText;
     }
     .dot,

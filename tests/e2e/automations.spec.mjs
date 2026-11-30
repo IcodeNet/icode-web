@@ -45,8 +45,53 @@ for (const width of [360, 1280]) {
         const names = await svg.locator("[data-node]").evaluateAll((els) => els.map((e) => e.getAttribute("data-node")));
         expect(names.length).toBeGreaterThan(2);
         for (const name of names) expect(text, `the steps mention ${name}`).toContain(name.toLowerCase());
+
+        // And the other way: every step in the list is a node in the drawing.
+        const listed = await steps.locator("li strong").allInnerTexts();
+        const topLevel = await svg.locator("g.node[data-node]").evaluateAll((els) => els.map((e) => e.getAttribute("data-node")));
+        expect(listed.length).toBe(topLevel.length);
+        for (const label of listed) expect(topLevel, `the drawing shows ${label}`).toContain(label.trim());
       }
     });
+  });
+}
+
+test.describe("automations at 1024px", () => {
+  test.use({ viewport: { width: 1024, height: 800 }, reducedMotion: "reduce" });
+
+  test("a wide drawing keeps readable text, overflows its own box and scrolls by keyboard", async ({ page }) => {
+    await page.goto("/work/automations/");
+    const svg = page.locator('svg[data-flow="invoice-agent"][data-orient="h"]');
+    const canvas = svg.locator("xpath=..");
+    const sizes = await canvas.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(sizes.scroll).toBeGreaterThan(sizes.client);
+    // The drawing never shrinks below 90% of its natural size.
+    const scale = await svg.evaluate((el) => el.getBoundingClientRect().width / el.viewBox.baseVal.width);
+    expect(scale).toBeGreaterThanOrEqual(0.89);
+    await canvas.focus();
+    await expect(canvas).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => canvas.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+});
+
+// Forced colours: the text follows the system colours whatever the site theme,
+// including when the system scheme and the site theme differ.
+for (const [scheme, theme] of [["light", null], ["dark", "light"]]) {
+  test(`forced colours keep the labels visible (system ${scheme}, site ${theme ?? "default"})`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, forcedColors: "active", colorScheme: scheme });
+    if (theme) await context.addInitScript((t) => localStorage.setItem("icode-theme", t), theme);
+    const page = await context.newPage();
+    await page.goto("/work/automations/");
+    const svg = page.locator('svg[data-flow="voice-assistant"][data-orient="h"]');
+    const fills = await svg.evaluate((el) => {
+      const body = getComputedStyle(document.body).color;
+      const pick = (sel) => [...el.querySelectorAll(sel)].map((n) => getComputedStyle(n).fill);
+      return { body, labels: [...pick(".t-label"), ...pick(".t-sub"), ...pick(".t-type"), ...pick(".edge-label text")] };
+    });
+    expect(fills.labels.length).toBeGreaterThan(3);
+    for (const fill of fills.labels) expect(fill).toBe(fills.body);
+    await context.close();
   });
 }
 

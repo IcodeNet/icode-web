@@ -129,7 +129,7 @@ export const workflows: Workflow[] = [
     edges: [{ from: "form", to: "writer" }, { from: "form", to: "profile" }, ...chain("writer", "polish", "send"), { from: "profile", to: "db" }],
     saves: "A new client hears from you while their interest is fresh, and the team starts with a tidy profile instead of copying answers from a form.",
     safety: [
-      "Where the first impression matters, the welcome email waits for a person to approve it before it is sent.",
+      "Where the first impression matters, the welcome email can wait for a person to approve it before it is sent.",
       "Email and database credentials sit in the platform's credential vault.",
       "The form asks only for what onboarding needs, and the structured parser keeps the profile to known fields.",
     ],
