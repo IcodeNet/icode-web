@@ -33,15 +33,6 @@ const year = new Date().getFullYear();
         <li><a href="https://github.com/IcodeNet">GitHub</a></li>
         <li><a href={url("/contact/")}>Contact</a></li>
       </ul>
-      <div class="theme" data-theme-control hidden>
-        <label for="theme-select">Theme</label>
-        <select id="theme-select">
-          <option value="system">System</option>
-          <option value="dark">Dark</option>
-          <option value="light">Light</option>
-          <option value="high-contrast">High contrast</option>
-        </select>
-      </div>
     </div>
   </div>
   <div class="wrap legal">
@@ -53,26 +44,6 @@ const year = new Date().getFullYear();
   </div>
 </footer>
 
-<script is:inline>
-  // The theme control appears only when JavaScript runs.
-  (() => {
-    const box = document.querySelector("[data-theme-control]");
-    const select = document.getElementById("theme-select");
-    if (!box || !select) return;
-    const root = document.documentElement;
-    select.value = root.dataset.theme || "system";
-    box.hidden = false;
-    select.addEventListener("change", () => {
-      const value = select.value;
-      if (value === "system") delete root.dataset.theme;
-      else root.dataset.theme = value;
-      try {
-        if (value === "system") localStorage.removeItem("icode-theme");
-        else localStorage.setItem("icode-theme", value);
-      } catch {}
-    });
-  })();
-</script>
 
 <style>
   .site-footer {
@@ -113,24 +84,6 @@ const year = new Date().getFullYear();
   }
   a:hover {
     color: var(--ic-color-ink);
-  }
-  .theme {
-    margin-top: var(--ic-space-4);
-    display: grid;
-    gap: var(--ic-space-1);
-    justify-items: start;
-  }
-  .theme[hidden] {
-    display: none;
-  }
-  select {
-    font: inherit;
-    color: var(--ic-color-control-ink);
-    background: var(--ic-color-bg);
-    border: var(--ic-border-width) solid var(--ic-color-control-border);
-    border-radius: var(--ic-radius-md);
-    padding: var(--ic-space-2) var(--ic-space-3);
-    min-height: var(--ic-space-7);
   }
   .legal {
     margin-top: var(--ic-space-6);

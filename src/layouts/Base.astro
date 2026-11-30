@@ -47,6 +47,7 @@ const card = new URL(url("/brand/social-card.png"), Astro.site);
     <script is:inline>
       // Apply a saved theme before first paint. Without JavaScript, or with
       // nothing saved, the system settings choose the theme.
+      document.documentElement.classList.add("js");
       try {
         const saved = localStorage.getItem("icode-theme");
         if (saved === "dark" || saved === "light" || saved === "high-contrast") {
@@ -62,6 +63,28 @@ const card = new URL(url("/brand/social-card.png"), Astro.site);
       <slot />
     </main>
     <Footer />
+    <script is:inline>
+      // Fallback for browsers without scroll-driven animations: reveal each
+      // .reveal section as it enters the viewport. Supporting browsers, and
+      // reduced motion, never hide anything.
+      (() => {
+        const supported = CSS.supports("animation-timeline: view()") && CSS.supports("animation-range: entry");
+        const items = document.querySelectorAll(".reveal");
+        if (supported || !("IntersectionObserver" in window)) {
+          items.forEach((el) => el.classList.add("is-visible"));
+          return;
+        }
+        const io = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            }
+          }
+        }, { rootMargin: "0px 0px -10% 0px" });
+        items.forEach((el) => io.observe(el));
+      })();
+    </script>
   </body>
 </html>
 
