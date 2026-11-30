@@ -439,8 +439,8 @@ export const work: CaseStudy[] = [
     },
     images: [
       { src: "/images/ask-byron/pipeline-rail.webp", avif: "/images/ask-byron/pipeline-rail.avif", alt: "The pipeline rail: guard, vector, search, rank, tools and model stages, each ticked as it completes", width: 805, height: 70, caption: "Ask Byron, running with test data.", wide: true },
-      { src: "/images/ask-byron/mcp-flow.webp", avif: "/images/ask-byron/mcp-flow.avif", alt: "The flow: the visitor asks or picks a tool, the assistant uses RAG or MCP tools on Azure AI Search and Azure OpenAI over the indexed corpus, and a checked answer returns", width: 635, height: 150, caption: "Ask Byron, running with test data.", wide: true },
-      { src: "/images/ask-byron/pipeline-trace.webp", avif: "/images/ask-byron/pipeline-trace.avif", alt: "The pipeline log: hybrid search returns three hits, ranking selects the top three chunks, and the grounded answer streams, each step with its latency", width: 395, height: 815, caption: "Ask Byron, running with test data." },
+      { src: "/images/ask-byron/mcp-flow.webp", avif: "/images/ask-byron/mcp-flow.avif", alt: "The flow: the visitor asks or picks a tool, and the assistant uses RAG or MCP tools on Azure AI Search and Azure OpenAI over the indexed CV corpus", width: 505, height: 93, caption: "Ask Byron, running with test data.", wide: true },
+      { src: "/images/ask-byron/pipeline-trace.webp", avif: "/images/ask-byron/pipeline-trace.avif", alt: "The pipeline log: hybrid search returns three hits, ranking selects the top three chunks, and the grounded answer streams, each step with its latency", width: 395, height: 604, caption: "Ask Byron, running with test data." },
       { src: "/images/ask-byron/evals-how.webp", avif: "/images/ask-byron/evals-how.avif", alt: "How the quality platform works: fixed questions, numeric gates and a committed baseline catch retrieval regressions that manual spot checks miss", width: 770, height: 360, caption: "Ask Byron, running with test data." },
     ],
     title: "Ask Byron: a guarded RAG assistant on Azure",
