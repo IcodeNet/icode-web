@@ -53,7 +53,7 @@ export interface Service {
   stack: string[];
   related: string[];
   /** The illustration shown beside the service. */
-  art: "search" | "rag" | "agents" | "sdk" | "evals" | "training" | "strategy";
+  art: ArtKind;
 }
 
 export const services: Service[] = [
@@ -314,7 +314,16 @@ export interface CaseStudy {
   stack: string[];
   links: { label: string; href: string }[];
   featured?: boolean;
+  /** The picture on the card and at the top of the page: a code-drawn illustration or an image. */
+  cover: { art: ArtKind } | { image: string; alt: string; width: number; height: number };
+  figure?: "humanoid";
+  video?: { name: string; caption: string; length: string };
+  images?: { src: string; alt: string; width: number; height: number }[];
+  /** A live demo shown on the case-study page. */
+  demo?: "liquidity" | "interest";
 }
+
+export type ArtKind = "search" | "rag" | "agents" | "sdk" | "evals" | "training" | "strategy" | "civic" | "review" | "ingest";
 
 export const work: CaseStudy[] = [
   {
@@ -519,6 +528,154 @@ export const work: CaseStudy[] = [
       { label: "The book", href: "https://icodenet.github.io/enterprise-sovereign-hub/" },
     ],
   },
+  {
+    slug: "citizen-el",
+    cover: { art: "civic" },
+    title: "Citizen EL: civic incident reporting with AI assistance",
+    kind: "Our product",
+    summary:
+      "A bilingual platform where citizens report problems in their area from a phone, AI helps them write a clear report, and council staff triage every incident from one dashboard.",
+    challenge:
+      "Councils receive reports that are vague, misplaced or missing a photo, and staff spend time chasing details before any work can start.",
+    approach: [
+      "An Expo React Native app for citizens, in two languages, that takes photos and a location for each report.",
+      "An AI step on the server that analyses the photo and suggests a title and a fuller description. The citizen keeps the final word before anything is sent.",
+      "Content-safety checks on uploaded media and on display names.",
+      "A React dashboard where council staff triage, assign and manage incidents.",
+      "One Express and PostgreSQL API behind both apps, with a shared OpenAPI contract, generated clients and validators.",
+      "Jurisdiction data, so every report reaches the right council area.",
+    ],
+    runs: [
+      "The citizen app and the council dashboard on one API",
+      "AI title and description suggestions from a photo",
+      "Content-safety checks on media and names",
+    ],
+    outcomes: [
+      "Citizens send clearer reports in less time, in their own language.",
+      "Staff start from a complete report instead of chasing details.",
+    ],
+    stack: ["Expo", "React Native", "React", "Vite", "Express", "PostgreSQL", "Drizzle", "OpenAPI", "TypeScript"],
+    links: [],
+  },
+  {
+    slug: "engineering-intelligence-platform",
+    cover: { art: "review" },
+    title: "Engineering Intelligence Platform: governance in every pull request",
+    kind: "Our product",
+    summary:
+      "A GitHub-native inspection runtime and policy engine that checks every pull request with deterministic rules first and AI reasoning second, and gates the merge on what it finds.",
+    challenge:
+      "Manual review alone cannot protect architecture boundaries, standards and quality on every change, and an AI reviewer on its own is not dependable enough to block a merge.",
+    approach: [
+      "A .NET review host that loads the repository, computes the diff and runs plugins in parallel.",
+      "Plugins with a strict contract for architecture boundaries, secret detection, test expectations, API contracts, performance and risk, plus optional AI reasoning.",
+      "A declarative, version-controlled policy engine for severity thresholds, gate behaviour and risk scoring. It blocks only on high-confidence findings.",
+      "Findings written as JSON, Markdown and SARIF, published as GitHub checks and sticky comments, with reviewers routed by code ownership.",
+      "An optional n8n layer for tickets, reporting and dashboards in other systems.",
+    ],
+    runs: ["Deterministic checks on the changed code in every pull request", "Merge gates through native GitHub checks", "Structured findings a team can track over time"],
+    stack: [".NET", "GitHub Actions", "SARIF", "n8n"],
+    links: [],
+  },
+  {
+    slug: "kyvernetes",
+    cover: { art: "agents" },
+    title: "kyvernetes: a team of AI agents for .NET delivery",
+    kind: "Our product",
+    summary:
+      "An 18-agent pipeline that plans, builds, reviews and documents .NET 10 changes, and opens a pull request with full review coverage.",
+    challenge:
+      "A single coding agent writes code quickly but skips the planning, criticism, documentation and record-keeping a senior team relies on.",
+    approach: [
+      "Specialised agents with one job each: planner, researcher, worker, critics, a debate panel, doc-writer, publisher, scribe and a retrospective.",
+      "An implement mode that turns a goal into a reviewed pull request, with analyser, preflight and static-critic gates and a full build and test run before review.",
+      "A review mode that runs the critic panel against an existing pull request and posts its comments.",
+      "A planning mode that breaks an epic into right-sized GitHub issues, refined interactively.",
+      "A scribe that writes run artefacts and keeps team memory, and a retrospective after every run.",
+    ],
+    runs: ["Implement, review and plan modes", "Pull requests with risk-rated changed files", "Run records and team memory"],
+    stack: [".NET 10", "GitHub", "Claude Code"],
+    links: [],
+  },
+  {
+    slug: "eval-dashboards",
+    cover: { art: "evals" },
+    title: "eval-dashboards: a standard for AI evaluation results",
+    kind: "Our product",
+    summary:
+      "A schema-first, offline-first toolkit that turns any eval runner's results into one standard artefact, then into dashboards, CI quality gates and a history of runs.",
+    challenge:
+      "Eval results end up in each runner's own format or a vendor's system, which makes them hard to compare, gate on in CI or keep.",
+    approach: [
+      "A JSON Schema for eval results, with teaching docs, that any runner can emit: Vitest, Jest, custom Node.js or Python.",
+      "Static HTML dashboards that work offline, with no server.",
+      "Quality gates that fail a build on regressions, with preflight suites, warning budgets, rolling and champion baselines, and an optional statistical check.",
+      "Run history, and publishing to GitHub Pages; examples for GitHub Actions and Azure Pipelines.",
+    ],
+    runs: ["A command-line tool that scaffolds, reports, gates and publishes", "A documentation site", "A demo that runs with no runner, key or network"],
+    stack: ["TypeScript", "Node.js", "JSON Schema", "GitHub Actions", "Azure Pipelines"],
+    links: [],
+  },
+  {
+    slug: "foundry-faq-agent",
+    cover: { art: "search" },
+    title: "Safe FAQ answers for a Microsoft Foundry agent",
+    kind: "Reference build",
+    summary:
+      "A working Azure build that adds approved FAQ answers to an existing Foundry agent, and refuses to guess when no approved answer fits.",
+    challenge:
+      "A support agent that improvises answers about money or policy creates risk. It should answer only from approved wording, and say so when it cannot.",
+    approach: [
+      "A hosted agent in Microsoft Foundry that decides what kind of help each question needs.",
+      "Exact-wording checks in code first, then Azure AI Search over the approved FAQs, then a rule that accepts one clear result or refuses.",
+      "A Fastify API and a React page in front, with Bicep for every Azure resource.",
+      "Local safety tests, live search and final-answer tests, and an evaluation set that counts both right answers and correct refusals.",
+      "Plain-English decision notes and diagrams for developers and leaders.",
+    ],
+    runs: ["The agent, API and web page on Azure", "Evaluation runs that check answers and refusals"],
+    stack: ["Microsoft Foundry", "Azure AI Search", "Python", "Fastify", "React", "Bicep"],
+    links: [],
+  },
+  {
+    slug: "governed-ingestion",
+    cover: { art: "ingest" },
+    title: "Governed AI ingestion for financial forecast submissions",
+    kind: "Reference build",
+    summary:
+      "An auditable pipeline that takes the spreadsheets external fund managers submit, reads them with deterministic parsers first and AI only where it can be grounded, and puts a reviewer in charge.",
+    challenge:
+      "Forecast submissions arrive in many layouts. Letting a model read them freely makes numbers impossible to trust or audit.",
+    approach: [
+      "A ladder of deterministic parsers with template fingerprinting and scale detection, and model output used only when it is grounded in the document.",
+      "A canonical data model in TypeScript and zod, and Postgres persistence with migrations.",
+      "A Fastify submission API, a submitter portal and a reviewer console.",
+      "Realistic test documents for the happy path, the unhappy path and the wrong format, and Playwright tests in a real browser.",
+    ],
+    runs: ["Upload, parse and store, end to end", "Records and validation results through the API"],
+    stack: ["TypeScript", "zod", "Fastify", "React", "Vite", "PostgreSQL", "Playwright", "Turborepo"],
+    links: [],
+  },
+  {
+    slug: "financial-data-products",
+    cover: { art: "sdk" },
+    demo: "liquidity",
+    title: "Financial data products: liquidity and interest, made clear",
+    kind: "Illustrative demo, invented data",
+    summary:
+      "Interactive views that show when money becomes available and how a portfolio grows, built to stay clear on a phone and readable without the chart.",
+    challenge:
+      "Savers and finance teams need to see maturity dates, notice periods and interest at a glance, but most charts hide the detail or fall apart on a small screen.",
+    approach: [
+      "A liquidity timeline: holding, instant access, notice and fixed-term accounts placed in time, horizontal on wide screens and vertical on phones.",
+      "A cumulative view of how much is available by each date.",
+      "An interest summary: contributions and interest over time, with deposits, withdrawals and rate changes marked.",
+      "Every view has a plain data table, works with a keyboard and a screen reader, and follows the site's themes.",
+    ],
+    runs: ["Two live demos on this page, with invented accounts and figures"],
+    stack: ["TypeScript", "SVG", "Design tokens"],
+    links: [],
+  },
+
 ];
 
 export const clients = [

@@ -6,6 +6,8 @@ import { url } from "../../lib/url";
 import Video from "../../components/Video.astro";
 import Illustration from "../../components/Illustration.astro";
 import Humanoid from "../../components/Humanoid.astro";
+import LiquidityDemo from "../../components/LiquidityDemo.astro";
+import InterestDemo from "../../components/InterestDemo.astro";
 
 export function getStaticPaths() {
   return work.map((item) => ({ params: { slug: item.slug }, props: { item } }));
@@ -32,6 +34,12 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
     )}
   </section>
 
+  {item.demo ? (
+    <section class="wrap demos" aria-label="Live demos">
+      <LiquidityDemo />
+      <InterestDemo />
+    </section>
+  ) : (
   <section class="wrap media-lead reveal" aria-label="Media">
     {item.video ? (
       <Video name={item.video.name} title={item.title} caption={item.video.caption} length={item.video.length} />
@@ -46,6 +54,7 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
       </figure>
     )}
   </section>
+  )}
 
   {item.images && item.images.length > 0 && (
     <section class="wrap images reveal" aria-label="Diagrams">
@@ -90,6 +99,11 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
 </Base>
 
 <style>
+  .demos {
+    display: grid;
+    gap: var(--ic-space-6);
+    margin-block: var(--ic-space-5) var(--ic-space-4);
+  }
   .media-lead {
     margin-block: var(--ic-space-5) var(--ic-space-4);
   }

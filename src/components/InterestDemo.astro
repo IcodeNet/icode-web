@@ -1,0 +1,268 @@
+---
+// Interest summary: how an invented portfolio grows over 24 months, with
+// deposits, withdrawals and rate changes marked. The interest layer can be
+// shown or hidden with a checkbox (CSS only, no JavaScript needed). The
+// events are listed below the chart, clear of it, with details collapsed.
+import { months, events, money } from "../lib/demo-data";
+const data = months();
+const last = data[data.length - 1];
+const W = 960;
+const H = 280;
+const top = Math.max(...data.map((m) => m.contributed + m.interest)) * 1.04;
+const floor = Math.min(...data.map((m) => m.contributed)) * 0.8;
+const x = (i: number) => (i / (data.length - 1)) * W;
+const y = (v: number) => H - ((v - floor) / (top - floor)) * H;
+const line = (f: (m: (typeof data)[number]) => number) => data.map((m, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(f(m)).toFixed(1)}`).join(" ");
+const contrib = line((m) => m.contributed);
+const total = line((m) => m.contributed + m.interest);
+const contribArea = `${contrib} L${W} ${H} L0 ${H} Z`;
+const interestArea = `${total} ${data
+  .slice()
+  .reverse()
+  .map((m) => `L${x(m.index).toFixed(1)} ${y(m.contributed).toFixed(1)}`)
+  .join(" ")} Z`;
+---
+<figure class="demo" aria-labelledby="is-title">
+  <figcaption>
+    <h2 id="is-title">Interest summary</h2>
+    <p class="note">Illustrative demo, invented data. Over 24 months, {money(last.contributed)} contributed earns {money(last.interest)} in interest.</p>
+  </figcaption>
+
+  <div class="stats">
+    <p><span class="key contrib" aria-hidden="true"></span>Contributed <strong>{money(last.contributed)}</strong></p>
+    <p><span class="key interest" aria-hidden="true"></span>Interest <strong>{money(last.interest)}</strong></p>
+    <p>Total <strong>{money(last.contributed + last.interest)}</strong></p>
+  </div>
+
+  <div class="chart-wrap">
+    <label class="toggle"><input type="checkbox" checked /> Show interest</label>
+    <div class="pins" aria-hidden="true">
+      {events.map((e, i) => (
+        <span style={`--at: ${((e.month / (data.length - 1)) * 100).toFixed(2)}%`}>{i + 1}</span>
+      ))}
+    </div>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Portfolio value grows from ${money(data[0].contributed)} to ${money(last.contributed + last.interest)} over 24 months; the events are listed below.`}>
+      <path d={contribArea} class="contrib-area" />
+      <g class="interest-layer">
+        <path d={interestArea} class="interest-area" />
+        <path d={total} class="interest-line" />
+      </g>
+      <path d={contrib} class="contrib-line" />
+      {events.map((e) => (
+        <line class="marker" x1={x(e.month)} x2={x(e.month)} y1="0" y2={H} />
+      ))}
+    </svg>
+    <div class="axis" aria-hidden="true">
+      <span>{data[0].label}</span><span>{data[12].label}</span><span>{last.label}</span>
+    </div>
+    <p class="note">The value axis starts at {money(floor)}, so changes are easy to see.</p>
+  </div>
+
+  <ol class="events">
+    {events.map((e, i) => (
+      <li>
+        <details>
+          <summary><span class="num" aria-hidden="true">{i + 1}</span><span>{e.kind}</span><span class="when">{data[e.month].label}</span></summary>
+          <p>{e.text}.</p>
+        </details>
+      </li>
+    ))}
+  </ol>
+
+  <details class="table">
+    <summary>Show the numbers as a table</summary>
+    <table>
+      <caption>Every third month (invented data)</caption>
+      <thead><tr><th scope="col">Month</th><th scope="col">Contributed</th><th scope="col">Interest so far</th><th scope="col">Total</th></tr></thead>
+      <tbody>
+        {data.filter((m) => m.index % 3 === 0).map((m) => (
+          <tr><td>{m.label}</td><td>{money(m.contributed)}</td><td>{money(m.interest)}</td><td>{money(m.contributed + m.interest)}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+</figure>
+
+<style>
+  .demo {
+    margin: 0;
+    padding: var(--ic-space-5);
+    border: var(--ic-border-width) solid var(--ic-color-line);
+    border-radius: var(--ic-radius-xl);
+    background: var(--ic-color-panel);
+    display: grid;
+    gap: var(--ic-space-5);
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--ic-text-2xl);
+  }
+  .note {
+    margin: var(--ic-space-1) 0 0;
+    color: var(--ic-color-soft);
+    font-size: var(--ic-text-sm);
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ic-space-2) var(--ic-space-5);
+  }
+  .stats p {
+    margin: 0;
+    color: var(--ic-color-soft);
+    display: flex;
+    align-items: center;
+    gap: var(--ic-space-2);
+  }
+  .stats strong {
+    color: var(--ic-color-ink);
+  }
+  .key {
+    width: var(--ic-space-3);
+    height: var(--ic-space-3);
+    border-radius: var(--ic-radius-sm);
+  }
+  .key.contrib {
+    background: var(--ic-color-info);
+  }
+  .key.interest {
+    background: var(--ic-color-success);
+  }
+  .chart-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ic-space-2);
+  }
+  .toggle {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ic-space-2);
+    min-height: var(--ic-space-6);
+    cursor: pointer;
+  }
+  .toggle input {
+    width: var(--ic-space-4);
+    height: var(--ic-space-4);
+    accent-color: var(--ic-color-accent);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: calc(var(--ic-space-9) * 2.2);
+  }
+  .contrib-area {
+    fill: var(--ic-color-info);
+    opacity: 0.22;
+  }
+  .contrib-line {
+    fill: none;
+    stroke: var(--ic-color-info);
+    stroke-width: 3;
+    vector-effect: non-scaling-stroke;
+  }
+  .interest-area {
+    fill: var(--ic-color-success);
+    opacity: 0.3;
+  }
+  .interest-line {
+    fill: none;
+    stroke: var(--ic-color-success);
+    stroke-width: 3;
+    vector-effect: non-scaling-stroke;
+  }
+  .chart-wrap:has(input:not(:checked)) .interest-layer {
+    display: none;
+  }
+  .marker {
+    stroke: var(--ic-color-soft);
+    stroke-dasharray: 4 6;
+    vector-effect: non-scaling-stroke;
+  }
+  .chart-wrap {
+    position: relative;
+  }
+  .pins {
+    position: relative;
+    height: var(--ic-space-5);
+  }
+  .pins span {
+    position: absolute;
+    left: var(--at);
+    transform: translateX(-50%);
+    display: inline-grid;
+    place-items: center;
+    width: var(--ic-space-5);
+    height: var(--ic-space-5);
+    border-radius: var(--ic-radius-pill);
+    background: var(--ic-color-accent);
+    color: var(--ic-color-on-accent);
+    font-size: var(--ic-text-xs);
+    font-weight: var(--ic-weight-bold);
+  }
+  .axis {
+    display: flex;
+    justify-content: space-between;
+    color: var(--ic-color-soft);
+    font-size: var(--ic-text-xs);
+  }
+  .events {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--ic-space-2);
+  }
+  .events summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ic-space-2);
+    min-height: var(--ic-space-6);
+  }
+  .events summary::-webkit-details-marker {
+    display: none;
+  }
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: var(--ic-space-5);
+    height: var(--ic-space-5);
+    border-radius: var(--ic-radius-pill);
+    background: var(--ic-color-accent);
+    color: var(--ic-color-on-accent);
+    font-size: var(--ic-text-xs);
+    font-weight: var(--ic-weight-bold);
+  }
+  .when {
+    color: var(--ic-color-soft);
+    font-size: var(--ic-text-sm);
+  }
+  .events p {
+    margin: var(--ic-space-1) 0 0 calc(var(--ic-space-5) + var(--ic-space-2));
+    color: var(--ic-color-soft);
+  }
+  .table summary {
+    cursor: pointer;
+    color: var(--ic-color-link);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: var(--ic-space-3);
+    font-size: var(--ic-text-sm);
+  }
+  caption {
+    text-align: left;
+    color: var(--ic-color-soft);
+    padding-bottom: var(--ic-space-2);
+  }
+  th,
+  td {
+    text-align: left;
+    padding: var(--ic-space-2);
+    border-bottom: var(--ic-border-width) solid var(--ic-color-line);
+  }
+</style>
