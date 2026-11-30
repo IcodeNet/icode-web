@@ -22,7 +22,7 @@
   "license": "UNLICENSED",
   "homepage": "https://github.com/IcodeNet/icode-web#readme",
   "dependencies": {
-    "@icodenet/icode-design-tokens": "file:vendor/icodenet-icode-design-tokens-0.1.0.tgz",
+    "@icodenet/icode-design-tokens": "file:vendor/icodenet-icode-design-tokens-0.2.0.tgz",
     "astro": "^7.4.13"
   },
   "devDependencies": {
