@@ -6,7 +6,7 @@ interface Props {
   heading?: string;
   intro?: string;
 }
-const { headingId, heading = "Tools we use and teach", intro = "We work with these every day and train teams to set them up safely: rules files, MCP servers, permissions and reviews." } = Astro.props;
+const { headingId, heading = "Tools we use and teach", intro = "These are the tools we use and teach. We help teams choose among them and set them up safely: rules files, MCP servers, permissions and reviews." } = Astro.props;
 ---
 <div class="tools">
   <h2 id={headingId}>{heading}</h2>
