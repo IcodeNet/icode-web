@@ -573,10 +573,10 @@ export const work: CaseStudy[] = [
   {
     slug: "engineering-intelligence-platform",
     cover: { art: "review" },
-    title: "Engineering Intelligence Platform: a second pair of eyes on every change",
+    title: "iCode Engineering Intelligence Platform (EIP): a second pair of eyes on every change",
     kind: "Our product",
     summary:
-      "EIP is iCode's review service for pull requests. Fixed, repeatable checks run first, an AI reviewer adds advice, and each team's written rules decide whether the change can merge.",
+      "The iCode Engineering Intelligence Platform (EIP) is our own review service for pull requests. Fixed, repeatable checks run first, an AI reviewer adds advice, and each team's written rules decide whether the change can merge.",
     challenge:
       "Busy reviewers miss things, and the same mistakes come back. A team wants every change looked at the same way, with an AI that helps reviewers think, while people and rules stay in charge of what ships.",
     approach: [
@@ -585,9 +585,15 @@ export const work: CaseStudy[] = [
       "Each team writes down its own rules: which severity levels matter, what holds a merge and what only warns. The service reads that file, so a change to the rules is reviewed like any other code.",
       "Findings appear on the diff itself as SARIF annotations, and the right reviewer is asked through CODEOWNERS, alongside the branch protection the team already uses.",
       "Every run leaves an audit record of what was checked, what was found and what was decided.",
-      "GitHub Actions workflows call the service on each run. Findings worth tracking become issues or work items through the GitHub CLI (gh) or the Azure DevOps CLI (az boards), and a short summary of each run feeds the team's dashboards.",
+      "A reporting module looks across the whole repository as well as single changes: it opens a repo health issue each week and posts a short delivery digest to Microsoft Teams each day.",
+      "GitHub Actions workflows call the service on each run. Findings worth tracking become issues or work items through the GitHub CLI (gh) or the Azure DevOps CLI (az boards), and a short summary of each run feeds the team's dashboards. Teams that already use n8n can pick the summary up there too.",
     ],
-    runs: ["Repeatable checks on every pull request", "Advisory AI comments on the diff", "Merge decisions from each team's written rules"],
+    runs: [
+      "Repeatable checks on every pull request",
+      "Advisory AI comments on the diff",
+      "Merge decisions from each team's written rules",
+      "A weekly repo health issue and a daily delivery digest in Teams",
+    ],
     stack: [".NET", "GitHub Actions", "SARIF", "GitHub CLI", "Azure DevOps CLI"],
     links: [],
   },
