@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Closing from "../components/Closing.astro";
 import { clients } from "../lib/content";
-import { mailto } from "../lib/url";
+import { mailto, url } from "../lib/url";
 
 const roles = [
   { role: "Principal engineer", text: "Leads every engagement, owns the architecture and stays accountable from proposal to handover." },
@@ -65,6 +65,7 @@ const principles = [
     <div class="wrap reveal prose">
       <h2 id="join">Work with us</h2>
       <p>We bring in engineers and trainers project by project. If you build AI systems carefully and like to teach what you know, <a href={mailto("Working with iCode")}>write to us</a>.</p>
+      <p>We also publish the tools we build for our own AI work, so other teams can use them too: <a href={url("/open-source/")}>see our open-source tools and evals guide</a>.</p>
     </div>
   </section>
 

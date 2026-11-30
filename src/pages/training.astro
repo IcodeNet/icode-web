@@ -73,6 +73,20 @@ const formats = [
     </div>
   </section>
 
+  <section class="section band" aria-labelledby="free-sample">
+    <div class="wrap reveal">
+      <div class="tile sample">
+        <p class="label">Free sample</p>
+        <h2 id="free-sample">Learn the evals feedback loop</h2>
+        <p>A taste of how we teach evals in Icode Workshop: an interactive guide that follows Flo, a fictional AI assistant, through eight steps from its first traces to a release decision, with a glossary and the roles of developers, domain experts and leaders.</p>
+        <div class="actions">
+          <a class="button button-primary" href="https://icodenet.github.io/langfuse-101/">Open the evals feedback loop guide</a>
+          <a class="button button-quiet" href={url("/open-source/")}>See our open-source eval tools</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <Closing heading="Plan training for your team" subject="Training for our team" text="Tell us who would attend and what they work on. We reply with a suggested outline, format and price." />
 </Base>
 
@@ -107,6 +121,12 @@ const formats = [
   dd {
     margin: 0;
     color: var(--ic-color-soft);
+  }
+  .sample {
+    max-width: var(--ic-layout-prose-max);
+  }
+  .sample h2 {
+    font-size: var(--ic-text-3xl);
   }
   .band {
     background: var(--ic-color-surface);

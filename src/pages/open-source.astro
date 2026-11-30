@@ -1,0 +1,343 @@
+---
+import Base from "../layouts/Base.astro";
+import Closing from "../components/Closing.astro";
+import { url, mailto, CONTACT_EMAIL } from "../lib/url";
+
+const LIVE_REPORT = "https://thankful-bay-0edf68503.7.azurestaticapps.net/eval-dashboard/";
+const EVD_NPM = "https://www.npmjs.com/package/@icodenet/eval-dashboards";
+const EVD_DOCS = "https://icodenet.github.io/eval-dashboards/docs/";
+const JEVES_REPO = "https://github.com/IcodeNet/langfuse-reporter";
+const GUIDE = "https://icodenet.github.io/langfuse-101/";
+const guideSteps = [
+  "Capture production traces",
+  "Score them",
+  "Run online evaluators",
+  "Send doubtful cases to a human review queue",
+  "Run offline evaluators and calibrate them against people",
+  "Curate, version and freeze datasets",
+  "Run experiments",
+  "Pass a release gate",
+];
+
+// Each screenshot is served as AVIF with a WebP fallback, at two widths.
+type Shot = { name: string; widths: [number, number]; ratio: number; alt: string; caption: string; eager?: boolean };
+const src = (name: string, w: number, ext: string) => url(`/media/open-source/${name}-${w}.${ext}`);
+const set = (s: Shot, ext: string) => s.widths.map((w) => `${src(s.name, w, ext)} ${w}w`).join(", ");
+const height = (s: Shot) => Math.round(s.widths[0] * s.ratio);
+
+const shots: Record<string, Shot> = {
+  overview: {
+    name: "ab-eval-overview",
+    widths: [1280, 720],
+    ratio: 560 / 1280,
+    alt: "Eval report for Ask Byron: pass rate 100%, 39 of 39 checks passed, no new failures, and nine suites each at 100%: structure, scope guard, MCP routing, three tool-call suites, sensitive disclosure, prompt-injection resilience and content safety. The header shows the run, branch, commit and manifest hash.",
+    caption: "Ask Byron's eval report, generated with the same command its deploy uses: 39 of 39 checks passed across nine suites.",
+    eager: true,
+  },
+  suites: {
+    name: "ab-eval-suites",
+    widths: [1280, 720],
+    ratio: 517 / 1280,
+    alt: "Suite summary table for Ask Byron: nine suites, from structure and scope guard to prompt-injection resilience and content safety, each with its total, passed and failed counts and a 100% pass rate.",
+    caption: "The same report's suite table: each safety and routing check has its own row.",
+  },
+  report: {
+    name: "report-dark",
+    widths: [1280, 720],
+    ratio: 632 / 1280,
+    alt: "A sample eval report with the quality gate marked passed, a 97.3% pass rate, one suite at 95% shown in red, and sections for gate policy, pass-rate trend and suite summary.",
+    caption: "Sample data: the quality gate decision sits at the top, in words a non-specialist can read.",
+  },
+  history: {
+    name: "history-trend",
+    widths: [1100, 720],
+    ratio: 800 / 1100,
+    alt: "Eval history over 26 runs: latest pass rate 96%, up 14.7 points over the range, with a line chart that dips on two runs and a table of runs by date, branch, pass rate and failures.",
+    caption: "Sample data: run history shows when a change made quality dip, and when it recovered.",
+  },
+  jeves: {
+    name: "jeves-reports",
+    widths: [1000, 640],
+    ratio: 1306 / 1000,
+    alt: "The Langfuse reporter's Reports page: quick date ranges, an optional filter, and a table where each rating sits beside the question and answer it rated, with the reasons and comment the user gave.",
+    caption: "Demo data from jeves --demo: every rating beside the exact question and answer it rated.",
+  },
+};
+
+const evdBenefits = [
+  { title: "Catch regressions before users do", text: "Every change runs the evals. A new failure stops the build, so a worse answer never reaches production unnoticed." },
+  { title: "One report, any runner", text: "Vitest, Jest, pytest or your own script write the same eval-report/v1 file, so every team reads results the same way." },
+  { title: "A gate anyone can read", text: "The report says passed or failed in plain words, and the exit code makes CI agree with it." },
+  { title: "Evidence for stakeholders", text: "Run, branch, commit, manifest hash and history travel with every report: a record an auditor can follow." },
+  { title: "Safety checks in view", text: "Prompt injection, sensitive disclosure and scope guards sit in the same table as everything else, not in a separate document." },
+  { title: "Honest comparisons", text: "Paired comparisons can say inconclusive, and judge calibration shows how often an LLM judge agrees with people." },
+];
+
+const jevesBenefits = [
+  { title: "Listen at scale", text: "A month of thumbs-up and thumbs-down becomes one report, without opening conversations one by one." },
+  { title: "Context with every rating", text: "Each rating is joined to the exact question and answer it rated, with the reasons the user ticked." },
+  { title: "Private by default", text: "User ids, emails, phone and card numbers are masked, and Langfuse is only ever read, never written." },
+  { title: "Feedback that reaches CI", text: "Saved query rules fail a build when a complaint rate climbs, with exit codes 0, 1 and 2." },
+];
+
+const more = [
+  { label: "Homer AI: build your own LLM", href: url("/work/homer-ai/") },
+  { label: "Icode Workshop", href: url("/work/icode-workshop/") },
+  { label: "The book: Building Trustworthy AI Agents", href: "https://icodenet.github.io/enterprise-sovereign-hub/" },
+  { label: "All our repositories on GitHub", href: "https://github.com/IcodeNet" },
+];
+---
+<Base title="Open source" description="iCode.net publishes the tools we use to build safer AI: a free guide to the evals feedback loop, eval-dashboards for release gates on LLM and agent evals, and a Langfuse reporter that turns user ratings into reports.">
+  <section class="wrap page-hero">
+    <div class="hero-in intro">
+      <p class="label">Open source</p>
+      <h1 class="headline">Test before you ship. Listen after.</h1>
+      <p class="subhead">We like to contribute and to empower others through what we know. So we publish the tools we build for our own AI work, free and MIT licensed, for other teams to build safer AI faster.</p>
+      <ul class="jump">
+        <li><a class="button button-quiet" href="#learn-the-loop">The evals guide</a></li>
+        <li><a class="button button-quiet" href="#eval-dashboards">Eval dashboards</a></li>
+        <li><a class="button button-quiet" href="#langfuse-reporter">Langfuse reporter</a></li>
+        <li><a class="button button-quiet" href="#how-we-use-them">How we use them</a></li>
+      </ul>
+    </div>
+  </section>
+
+  {/* ---------- The learning guide ---------- */}
+  <section class="section band" aria-labelledby="learn-the-loop">
+    <div class="wrap reveal">
+      <div class="section-head">
+        <p class="kicker">Free interactive guide</p>
+        <h2 id="learn-the-loop">Learn the loop, then use the tools</h2>
+        <p class="lead">Why do we need evals before AI changes reach more users? Our interactive guide, the evals feedback loop, answers that in eight steps, from production traces to a production change.</p>
+      </div>
+      <div class="tile guide">
+        <p>The guide follows Flo, a fictional AI assistant, through every step from its first traces to a release decision.</p>
+        <ol class="loop">
+          {guideSteps.map((s) => <li>{s}</li>)}
+        </ol>
+        <p>It explains live and offline evals, who takes part (developers, domain experts and leaders), and ends with a glossary.</p>
+        <p><a class="button button-primary" href={GUIDE}>Open the evals feedback loop guide</a></p>
+      </div>
+    </div>
+  </section>
+
+  {/* ---------- eval-dashboards ---------- */}
+  <section class="section" aria-labelledby="eval-dashboards">
+    <div class="wrap reveal stack">
+      <div class="section-head">
+        <p class="kicker">npm: @icodenet/eval-dashboards · MIT · v0.11.0</p>
+        <h2 id="eval-dashboards">Eval dashboards</h2>
+        <p class="lead">Code coverage has a standard report. LLM and agent evals deserve one too. Any runner writes a standard <code>eval-report/v1</code> JSON file; eval-dashboards turns it into static dashboards that open offline, and quality gates that fail CI when results slip. No sign-up, no vendor lock-in.</p>
+      </div>
+
+      <figure class="media-frame">
+        <div>
+          <picture>
+            <source type="image/avif" srcset={set(shots.overview, "avif")} sizes="(min-width: 75rem) 72rem, 100vw" />
+            <img src={src(shots.overview.name, shots.overview.widths[0], "webp")} srcset={set(shots.overview, "webp")} sizes="(min-width: 75rem) 72rem, 100vw" alt={shots.overview.alt} width={shots.overview.widths[0]} height={height(shots.overview)} decoding="async" />
+          </picture>
+        </div>
+        <figcaption>{shots.overview.caption} <a href={LIVE_REPORT}>Open the live Ask Byron eval report</a>.</figcaption>
+      </figure>
+
+      <h3>What it gives you</h3>
+      <ul class="tiles">
+        {evdBenefits.map((b) => <li class="tile"><h4>{b.title}</h4><p>{b.text}</p></li>)}
+      </ul>
+
+      <h3>What it does</h3>
+      <ul class="facts">
+        <li>Static HTML reports that work offline, from one JSON file</li>
+        <li>Quality gates that set an exit code CI can act on</li>
+        <li>Run history and trends across releases</li>
+        <li>Baseline comparison: new failures apart from persistent ones</li>
+        <li>Paired comparisons that can report inconclusive</li>
+        <li>LLM-judge calibration against human labels, with agreement and kappa</li>
+        <li>A cost, latency and quality frontier</li>
+      </ul>
+
+      <div class="shots">
+        {[shots.suites, shots.report, shots.history].map((s) => (
+          <figure class="media-frame">
+            <div>
+              <picture>
+                <source type="image/avif" srcset={set(s, "avif")} sizes="(min-width: 75rem) 72rem, 100vw" />
+                <img src={src(s.name, s.widths[0], "webp")} srcset={set(s, "webp")} sizes="(min-width: 75rem) 72rem, 100vw" alt={s.alt} width={s.widths[0]} height={height(s)} loading="lazy" decoding="async" />
+              </picture>
+            </div>
+            <figcaption>{s.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <h3>Quick start</h3>
+      <p class="soft">No runner, API key or network needed: the first command scaffolds a working example.</p>
+      <pre tabindex="0" aria-label="eval-dashboards quick start commands"><code>npx @icodenet/eval-dashboards init --preset=agent-quality --write
+npx @icodenet/eval-dashboards report --input=.evals_output --reporter=html --report-dir=eval-report
+npx @icodenet/eval-dashboards check --input=.evals_output --min-pass-rate=0.9 --max-new-failures=0</code></pre>
+      <ul class="links">
+        <li><a class="button button-primary" href={EVD_DOCS}>Read the eval-dashboards docs</a></li>
+        <li><a class="button button-quiet" href={EVD_NPM}>eval-dashboards on npm</a></li>
+      </ul>
+    </div>
+  </section>
+
+  {/* ---------- Langfuse reporter ---------- */}
+  <section class="section band" aria-labelledby="langfuse-reporter">
+    <div class="wrap reveal stack">
+      <div class="section-head">
+        <p class="kicker">GitHub: IcodeNet/langfuse-reporter · MIT · v0.1.0</p>
+        <h2 id="langfuse-reporter">Langfuse reporter</h2>
+        <p class="lead">Jeves reads the ratings people give an AI assistant in Langfuse and turns them into reports a team can act on: Excel, CSV or JSON, with every rating beside the question and answer it rated. It runs on Node 20 or newer and is written in TypeScript.</p>
+      </div>
+
+      <div class="split jeves">
+        <figure class="media-frame">
+          <div>
+            <picture>
+              <source type="image/avif" srcset={set(shots.jeves, "avif")} sizes="(min-width: 64rem) 34rem, 100vw" />
+              <img src={src(shots.jeves.name, shots.jeves.widths[0], "webp")} srcset={set(shots.jeves, "webp")} sizes="(min-width: 64rem) 34rem, 100vw" alt={shots.jeves.alt} width={shots.jeves.widths[0]} height={height(shots.jeves)} loading="lazy" decoding="async" />
+            </picture>
+          </div>
+          <figcaption>{shots.jeves.caption}</figcaption>
+        </figure>
+        <div class="stack">
+          <h3>What it gives you</h3>
+          <ul class="benefits">
+            {jevesBenefits.map((b) => <li><h4>{b.title}</h4><p class="soft">{b.text}</p></li>)}
+          </ul>
+          <h3>What it does</h3>
+          <ul class="facts">
+            <li>Reads Langfuse read-only, with masking on by default</li>
+            <li>Writes Excel, CSV and JSON reports</li>
+            <li>Optional common-problems themes, with a model you configure</li>
+            <li>Saved query rules for CI, with exit codes 0, 1 and 2</li>
+            <li>A guided web page, and a demo mode on built-in sample data</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Quick start</h3>
+      <p class="soft">Try it on sample data first; no Langfuse account is needed.</p>
+      <pre tabindex="0" aria-label="Langfuse reporter quick start commands"><code>npm install -g @icodenet/langfuse-reporter
+jeves --demo
+jeves --demo ui</code></pre>
+      <ul class="links">
+        <li><a class="button button-primary" href={JEVES_REPO}>The Langfuse reporter on GitHub</a></li>
+      </ul>
+      <p class="small soft">The Langfuse reporter is an independent tool. It is not made, sponsored or endorsed by Langfuse.</p>
+    </div>
+  </section>
+
+  {/* ---------- How we use them ---------- */}
+  <section class="section" aria-labelledby="how-we-use-them">
+    <div class="wrap reveal prose">
+      <h2 id="how-we-use-them">How we use them</h2>
+      <p>Ask Byron, our own guarded RAG and MCP assistant, runs eval-dashboards in CI. Offline evals gate every deploy: if structure, scope guards, MCP routing, tool calls, sensitive disclosure, prompt-injection resilience or content safety slip, the release stops. The dark report is published with the site, so anyone can see what was checked.</p>
+      <p>The two tools cover both sides of a release. Eval-dashboards measures quality before release; the Langfuse reporter turns real users' feedback after release into reports and CI rules. Test before you ship, listen after you ship.</p>
+      <ul class="links">
+        <li><a class="button button-quiet" href={LIVE_REPORT}>See the live Ask Byron eval report</a></li>
+        <li><a class="button button-quiet" href={url("/work/ask-byron/")}>Read the Ask Byron case study</a></li>
+      </ul>
+    </div>
+  </section>
+
+  {/* ---------- Contribute ---------- */}
+  <section class="section band" aria-labelledby="contribute">
+    <div class="wrap reveal prose">
+      <h2 id="contribute">Build with us</h2>
+      <p>Found a bug, or want a feature? Open an issue or a pull request on <a href={JEVES_REPO}>the Langfuse reporter repository</a>. For eval-dashboards, or anything else, write to <a href={mailto("Open source")}>{CONTACT_EMAIL}</a>. We read every message.</p>
+      <h3>More we publish</h3>
+      <ul class="more">
+        {more.map((m) => <li><a href={m.href}>{m.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <Closing heading="Want evals like these on your AI?" subject="Evals for our AI" text="We assemble a team to put quality gates, safety checks and feedback loops around your assistant or agent, and teach your engineers to run them." />
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    gap: var(--ic-space-4);
+  }
+  .jump,
+  .links {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ic-space-3);
+  }
+  .stack {
+    display: grid;
+    gap: var(--ic-space-5);
+    align-content: start;
+  }
+  .stack > .section-head {
+    margin-bottom: 0;
+  }
+  .band {
+    background: var(--ic-color-surface);
+    border-block: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  .tile h4,
+  .benefits h4 {
+    font-size: var(--ic-text-lg);
+    font-weight: var(--ic-weight-bold);
+    line-height: var(--ic-leading-snug);
+  }
+  .benefits {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-4);
+  }
+  .facts {
+    padding-left: var(--ic-space-5);
+    display: grid;
+    gap: var(--ic-space-2);
+    color: var(--ic-color-soft);
+  }
+  .shots {
+    display: grid;
+    gap: var(--ic-space-7);
+  }
+  .jeves {
+    align-items: start;
+  }
+  .jeves .media-frame {
+    max-width: 34rem;
+  }
+  code {
+    font-family: var(--ic-font-mono);
+    font-size: 0.9em;
+  }
+  pre {
+    margin: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    background: var(--ic-color-panel-2);
+    color: var(--ic-color-ink);
+    border: var(--ic-border-width) solid var(--ic-color-hairline);
+    border-radius: var(--ic-radius-lg);
+    padding: var(--ic-space-4);
+    font-size: var(--ic-text-sm);
+    line-height: var(--ic-leading-snug);
+  }
+  .small {
+    font-size: var(--ic-text-sm);
+  }
+  .guide {
+    max-width: var(--ic-layout-prose-max);
+  }
+  .loop {
+    padding-left: var(--ic-space-5);
+    display: grid;
+    gap: var(--ic-space-2);
+    color: var(--ic-color-soft);
+  }
+  .more {
+    list-style: none;
+    padding-left: 0;
+  }
+</style>
