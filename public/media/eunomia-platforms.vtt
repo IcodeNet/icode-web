@@ -1,0 +1,177 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:04.906
+This is Eunomia: a savings concierge you can put in front of your customers,
+
+2
+00:00:04.906 --> 00:00:05.869
+and stand behind.
+
+3
+00:00:06.769 --> 00:00:09.201
+Your customers ask about their own money.
+
+4
+00:00:09.201 --> 00:00:12.464
+One invented figure is a complaint, and a conduct risk.
+
+5
+00:00:12.464 --> 00:00:16.854
+The regulator's good practice is clear: keep chatbots to approved sources.
+
+6
+00:00:16.854 --> 00:00:18.396
+Eunomia is built that way.
+
+7
+00:00:19.146 --> 00:00:23.502
+Customers ask in plain words, and get exact figures from their own records,
+
+8
+00:00:23.502 --> 00:00:25.013
+set against your products.
+
+9
+00:00:25.763 --> 00:00:28.601
+Every rate comes straight from your product catalogue,
+
+10
+00:00:28.601 --> 00:00:32.227
+with its source and the time it was read, so no rate is ever made up.
+
+11
+00:00:32.977 --> 00:00:37.605
+Anything outside its remit, or any attempt to bend its rules, is politely declined.
+
+12
+00:00:37.605 --> 00:00:41.787
+And with one click, the customer can ask for a person to review the answer.
+
+13
+00:00:42.537 --> 00:00:44.563
+Where it goes further, it asks first.
+
+14
+00:00:44.563 --> 00:00:46.643
+To sketch how savings could be spread,
+
+15
+00:00:46.643 --> 00:00:49.490
+the customer gives consent and picks a risk profile.
+
+16
+00:00:49.490 --> 00:00:52.884
+Then nothing is worked out until your reviewer has checked it.
+
+17
+00:00:53.634 --> 00:00:58.182
+Once your reviewer approves, the illustration appears: clearly not a recommendation,
+
+18
+00:00:58.182 --> 00:01:00.781
+with the consent wording and the reviewer named.
+
+19
+00:01:01.531 --> 00:01:03.876
+Every turn is traced for your audit trail.
+
+20
+00:01:03.876 --> 00:01:08.176
+This one stopped at the approval checkpoint, and records the policy decision,
+
+21
+00:01:08.176 --> 00:01:11.024
+the data version and the prompt versions behind it.
+
+22
+00:01:11.774 --> 00:01:14.359
+Underneath is a deterministic control loop.
+
+23
+00:01:14.359 --> 00:01:16.403
+Ten checked steps on every answer.
+
+24
+00:01:16.403 --> 00:01:21.033
+Rules decide what happens, so no model improvises with your customers' money.
+
+25
+00:01:21.783 --> 00:01:25.988
+Before any release, a panel of local models is tested for grounded answers.
+
+26
+00:01:25.988 --> 00:01:30.587
+In its latest run, the gate caught eighteen wrong figures and blocked the release.
+
+27
+00:01:30.587 --> 00:01:33.334
+Withhold the evidence, and it blocks every model.
+
+28
+00:01:33.334 --> 00:01:35.521
+Nothing ships until every model passes.
+
+29
+00:01:36.271 --> 00:01:39.467
+In production, when a quality alert fires in Langfuse,
+
+30
+00:01:39.467 --> 00:01:41.360
+Eunomia pauses every live model,
+
+31
+00:01:41.360 --> 00:01:45.147
+and answers from its checked offline path until the alert eases,
+
+32
+00:01:45.147 --> 00:01:47.514
+so customers still get a checked answer.
+
+33
+00:01:48.264 --> 00:01:49.971
+Your costs stay predictable.
+
+34
+00:01:49.971 --> 00:01:52.104
+Most questions never reach a model.
+
+35
+00:01:52.104 --> 00:01:54.481
+Paid models run only for invited users,
+
+36
+00:01:54.481 --> 00:01:57.346
+within a daily allowance and a monthly ceiling.
+
+37
+00:01:57.346 --> 00:01:58.931
+Local models cost nothing.
+
+38
+00:01:59.681 --> 00:02:00.820
+It fits your stack.
+
+39
+00:02:00.820 --> 00:02:03.638
+Choose hosted or local models by configuration,
+
+40
+00:02:03.638 --> 00:02:07.595
+and restyle the interface to your brand from shared design tokens.
+
+41
+00:02:08.345 --> 00:02:12.659
+Coming next: client bundles that plug in your own content, tools and branding,
+
+42
+00:02:12.659 --> 00:02:17.028
+alerts to your team's channels, and an assurance pack for your compliance team.
+
+43
+00:02:17.778 --> 00:02:18.207
+Eunomia.
+
+44
+00:02:18.207 --> 00:02:21.106
+Every answer checked, before it reaches your customer.
