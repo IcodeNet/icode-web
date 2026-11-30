@@ -207,6 +207,12 @@ const steps = [
 </Base>
 
 <style>
+  /* Sections below the hero are long; the browser skips their layout and
+     paint until they come near the viewport. */
+  .stage:not(.hero) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 40em;
+  }
   .hero {
     padding-bottom: 0;
   }
