@@ -356,7 +356,7 @@ export const services: Service[] = [
     art: "agents",
     level: "build",
     title: "AI software factory",
-    short: "Routine tickets in, verified changes out. Our own AI Software Factory prepares a change that passes your tests and build, and a person always decides.",
+    short: "Routine tickets in, verified changes out. Our own AI Software Factory prepares a change, checks it against your tests and build, and a person always decides.",
     inShort:
       "The AI Software Factory is our own product, offered as a service. A ticket goes in, and a change that has passed your own tests and build comes out for a person to review. It never merges. We begin with a fit check on your real queue, and we say so plainly if the answer is not yet.",
     whatItIs: [
@@ -420,7 +420,7 @@ export const services: Service[] = [
             "Before a lesson is stored, secrets are masked and the text is scanned for hostile instructions. A lesson that trips the scan is kept for a person to read and is never shown to an agent.",
             "Near-duplicates are merged into the existing lesson.",
             "On a later ticket, the best matches are added to the agent's prompts. A lesson unused for 30 days ranks last, and a lesson that keeps missing is retired and no longer shown.",
-            "Lessons live in a database file in your deployment. No screen lists them yet.",
+            "Lessons live in a database file in your deployment. No screen lists them.",
           ],
         },
         {
@@ -434,9 +434,8 @@ export const services: Service[] = [
       ],
       shots: [
         { src: "/images/factory/monitor.webp", alt: "The run monitor: a finished run shown as five connected steps, triage, recall, implement, verify and dispatch, each marked finished, with a replay slider", width: 1280, height: 900, caption: "The run monitor replays each step of a run. Stand-in data." },
-        { src: "/images/factory/dashboard.webp", alt: "The dashboard: counts of waiting, running, done, failed and needs-a-person tickets, and a delivered ticket whose steps and review result are listed", width: 1280, height: 900, caption: "The dashboard shows each ticket's state and review result. Stand-in data." },
-        { src: "/images/factory/pipeline.webp", alt: "The pipeline view: the steps every ticket goes through, in order, with the steps that keep work safe locked on", width: 1280, height: 900, caption: "The pipeline lists the steps, and the safe ones are locked on. Stand-in data." },
-        { src: "/images/factory/cost.webp", alt: "The cost view: a spending limit, a total split between coding agents and the factory's own model calls, and a stacked bar chart by day", width: 1280, height: 900, caption: "Costs are recorded per run against an optional limit. Sample prices and stand-in data." },
+        { src: "/images/factory/dashboard.webp", alt: "The dashboard: counts of waiting, running, done, failed and needs-a-person tickets, and a delivered ticket whose steps and review result are listed", width: 1040, height: 416, caption: "The dashboard shows each ticket's state and review result. Stand-in data." },
+        { src: "/images/factory/pipeline.webp", alt: "The first steps of the pipeline: triage, recall and prepare, each with a short note on what it does and whether it is on", width: 795, height: 200, caption: "The pipeline lists the steps in order; the ones that keep work safe are locked on. Stand-in data." },
       ],
       suits: [
         "Software teams with a backlog of small tickets: typos, null checks, small fixes and documentation.",
@@ -779,7 +778,7 @@ export const work: CaseStudy[] = [
     summary:
       "The iCode AI Software Factory is our own product, offered as a service. It turns well-specified tickets into changes that pass the customer's own tests and build, and a person always decides what merges.",
     challenge:
-      "Every team has small, routine tickets that wait behind bigger work. A team wants help with them, without handing control of the repository to an AI and without a change that nobody has checked.",
+      "Every team has small, routine tickets that wait behind bigger work. The team wants those tickets handled without handing control of the repository to an AI, and without a change that nobody has checked.",
     approach: [
       "Each ticket arrives through a signed webhook or a source adapter, and is checked for size, template, duplicate delivery and rate.",
       "If the repository is already failing, no agent starts. Otherwise an agent works in a separate git worktree, fenced by a persona file that limits its tools and paths.",
