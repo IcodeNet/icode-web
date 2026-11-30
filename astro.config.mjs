@@ -8,5 +8,6 @@ export default defineConfig({
   base: process.env.SITE_BASE ?? "/",
   output: "static",
   trailingSlash: "ignore",
-  build: { format: "directory" },
+  // Styles are small, so inlining them removes a render-blocking request.
+  build: { format: "directory", inlineStylesheets: "always" },
 });
