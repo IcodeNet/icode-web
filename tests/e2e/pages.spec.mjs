@@ -93,3 +93,39 @@ test.describe("motion", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 });
+
+// The logo follows the active theme in every combination of system setting
+// and theme switch: its wordmark always contrasts with the header behind it.
+test.describe("logo follows the theme", () => {
+  const lum = ([r, g, b]) => {
+    const f = (c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const ratio = (a, b) => {
+    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  };
+  for (const scheme of ["dark", "light"]) {
+    for (const choice of ["system", "dark", "light", "high-contrast"]) {
+      test(`system ${scheme}, switch ${choice}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+        await page.goto("/");
+        await page.selectOption("#theme-select", choice);
+        const [fill, behind] = await page.evaluate(() => {
+          const parse = (c) => {
+            const m = c.match(/[\d.]+/g).map(Number);
+            return { rgb: m.slice(0, 3), a: m.length > 3 ? m[3] : 1 };
+          };
+          const word = document.querySelector(".site-header .wordmark");
+          const fill = parse(getComputedStyle(word).fill).rgb;
+          // The header is translucent: blend its colour over the page colour.
+          const header = parse(getComputedStyle(document.querySelector(".site-header")).backgroundColor);
+          const page = parse(getComputedStyle(document.documentElement).backgroundColor).rgb;
+          const behind = header.rgb.map((c, i) => Math.round(c * header.a + page[i] * (1 - header.a)));
+          return [fill, behind];
+        });
+        expect(ratio(fill, behind)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+});
