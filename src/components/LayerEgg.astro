@@ -311,10 +311,18 @@ const crown = `translate(${f(tip[0] - LOGO.stem[0] * LOGO.scale * K)} ${f(tip[1]
     deeper.addEventListener("click", () => depth < last && step(1));
 
     // Drag turns the egg; a tap opens the next shell, or closes it up from the core.
-    let dragging = false, moved = 0, px = 0, py = 0, engaged = false;
+    let dragging = false, moved = 0, px = 0, py = 0, engaged = false, idle = 0;
+    // The wheel guard lapses after a short idle, on leaving the stage and on losing focus,
+    // so the page scrolls again once the visitor moves on.
+    const disengage = () => {
+      engaged = false;
+      clearTimeout(idle);
+    };
     stage.addEventListener("pointerdown", (e) => {
       dragging = true;
       engaged = true;
+      clearTimeout(idle);
+      idle = window.setTimeout(disengage, 1500);
       moved = 0;
       px = e.clientX;
       py = e.clientY;
@@ -334,7 +342,8 @@ const crown = `translate(${f(tip[0] - LOGO.stem[0] * LOGO.scale * K)} ${f(tip[1]
     const release = () => (dragging = false);
     stage.addEventListener("pointerup", release);
     stage.addEventListener("pointercancel", release);
-    stage.addEventListener("pointerleave", () => (engaged = false));
+    stage.addEventListener("pointerleave", disengage);
+    addEventListener("blur", disengage, { signal: life.signal });
     stage.addEventListener("click", () => {
       if (moved > 6) return;
       load();
@@ -348,6 +357,8 @@ const crown = `translate(${f(tip[0] - LOGO.stem[0] * LOGO.scale * K)} ${f(tip[1]
         const by = e.deltaY > 0 ? 1 : -1;
         if (!engaged || depth + by < 0 || depth + by > last) return;
         e.preventDefault();
+        clearTimeout(idle);
+        idle = window.setTimeout(disengage, 1500);
         wheel += e.deltaY;
         if (Math.abs(wheel) < 50 || e.timeStamp - wheelAt < 450) return;
         wheel = 0;

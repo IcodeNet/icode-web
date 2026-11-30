@@ -136,7 +136,7 @@ export const eggs: Record<Egg["id"], Egg> = {
         title: "The answer, with citations",
         does: "The model writes an answer and marks which passage supports each claim. The reader can open the source and check it, which is what makes the answer usable at work.",
         help: "We build the answer view with citations that open at the right passage, and test that answers stay grounded.",
-        service: "evaluation-and-observability",
+        service: "rag-and-knowledge-systems",
         tone: "focus",
       },
       {
