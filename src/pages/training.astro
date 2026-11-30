@@ -1,7 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
 import Closing from "../components/Closing.astro";
-import Illustration from "../components/Illustration.astro";
 import ToolsList from "../components/ToolsList.astro";
 import { url, mailto } from "../lib/url";
 
@@ -31,8 +30,13 @@ const formats = [
       </div>
     </div>
     <figure class="media-frame reveal">
-      <div class="art"><Illustration kind="training" /></div>
-      <figcaption>A lesson beside a live workspace, with its tests passing.</figcaption>
+      <div class="art">
+        <picture>
+          <source media="(max-width: 47.99rem)" srcset={url("/images/training/workshop-rag-or-agent-narrow.webp")} width="800" height="400" />
+          <img src={url("/images/training/workshop-rag-or-agent.webp")} alt="Icode Workshop running the RAG or agent lesson from the Azure AI Search course: the lesson on the left, the code workbench on the right, and all ten tests passing" width="1600" height="1000" loading="eager" fetchpriority="high" decoding="async" />
+        </picture>
+      </div>
+      <figcaption>The Azure AI Search for Apps and Agents course running in Icode Workshop: the lesson sits beside the code, and the step is done when the tests pass.</figcaption>
     </figure>
   </section>
 
@@ -100,9 +104,6 @@ const formats = [
 <style>
   .training-hero {
     padding-block: var(--ic-space-8);
-  }
-  .art {
-    padding: var(--ic-space-4);
   }
   .topics {
     display: grid;
