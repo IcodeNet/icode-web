@@ -39,7 +39,21 @@ npm test          # tokens-only check, build, link check, Playwright and axe
 
 ## Deploy
 
-The site is hosted on Azure Static Web Apps (Free tier). `.github/workflows/deploy-swa.yml` builds the site on every push to `main` (and by hand) and uploads `dist/`. Until the deployment token exists, the workflow builds the site and stops before deploying.
+The site is hosted on Azure Static Web Apps (Free tier): https://blue-river-060c72f03.6.azurestaticapps.net. `.github/workflows/deploy-swa.yml` builds the site from `main` and uploads `dist/`. It runs only when started by hand; merging to `main` does not deploy.
+
+### Deploy by hand
+
+From a terminal signed in to `gh`:
+
+```sh
+gh workflow run deploy-swa.yml --repo IcodeNet/icode-web --ref main
+sleep 5
+gh run watch --repo IcodeNet/icode-web "$(gh run list --repo IcodeNet/icode-web --workflow deploy-swa.yml --limit 1 --json databaseId --jq '.[0].databaseId')"
+```
+
+The first command starts the deploy; the last follows it until it finishes (the short wait lets GitHub register the new run). From the browser: Actions → Deploy to Azure Static Web Apps → Run workflow → `main`.
+
+Until the deployment token exists, the workflow builds the site and stops before deploying.
 
 One-time setup (owner):
 1. In the Azure portal, create a Static Web App: plan **Free**, deployment source **Other**. The Free tier has no running cost.

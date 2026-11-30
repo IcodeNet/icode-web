@@ -1,12 +1,13 @@
-// Lighthouse CI: mobile Lighthouse runs on six pages of the built site.
-// The assertions sit at 0.9 so a noisy run on a shared CI machine does not
-// fail the build; scores on a quiet machine are recorded in each PR.
+// Lighthouse CI: mobile Lighthouse runs on key pages of the built site.
+// Each page is measured three times: a single run on a shared CI machine is
+// noisy (Home ranged 0.62-0.91 on identical code), and three runs let the
+// 0.9 bar judge the page rather than the machine.
 module.exports = {
   ci: {
     collect: {
       staticDistDir: "./dist",
       url: ["/", "/services/agents-and-mcp/", "/work/", "/contact/", "/open-source/", "/work/automations/"],
-      numberOfRuns: 1,
+      numberOfRuns: 3,
       settings: { chromeFlags: "--headless=new --no-sandbox" },
     },
     assert: {
