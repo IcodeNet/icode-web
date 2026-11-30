@@ -440,8 +440,10 @@ const crown = `translate(${f(tip[0] - LOGO.stem[0] * LOGO.scale * K)} ${f(tip[1]
   // The 3D code waits for the first sign of a visitor, so a page that is only
   // loaded and measured stays as light as its poster.
   let armed = false;
-  const arm = () => {
+  const arm = (e: Event) => {
     if (armed) return;
+    // Browsers send a pointer move with no movement after layout changes; that is not a visitor.
+    if (e.type === "pointermove" && !(e as PointerEvent).movementX && !(e as PointerEvent).movementY) return;
     armed = true;
     for (const type of ["pointermove", "pointerdown", "keydown", "touchstart", "scroll", "wheel"]) removeEventListener(type, arm);
     loaders.forEach((go) => go());

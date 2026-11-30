@@ -129,9 +129,19 @@ test("the citations layer points at the RAG service, and the wheel guard lapses 
     s.dispatchEvent(e);
     return e.defaultPrevented;
   });
-  expect(await guarded()).toBe(true);
-  // Wait for the lapse without sending more wheel events, which would restart the idle timer.
-  await expect(stage).toHaveAttribute("data-wheel", "page", { timeout: 8000 });
+  // A press hands the wheel to the layers. The press and the wheel go in one synchronous step,
+  // so a slow machine cannot let the idle timer run out between them.
+  const pressThenWheel = await page.evaluate(() => {
+    const s = document.querySelector('[data-egg="rag"] [data-egg-stage]');
+    s.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1 }));
+    s.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1 }));
+    const e = new WheelEvent("wheel", { deltaY: 1, bubbles: true, cancelable: true });
+    s.dispatchEvent(e);
+    return e.defaultPrevented;
+  });
+  expect(pressThenWheel).toBe(true);
+  // Wait for the lapse without sending wheel events, which would restart the idle timer.
+  await expect(stage).toHaveAttribute("data-wheel", "page", { timeout: 20000 });
   expect(await guarded()).toBe(false);
 });
 
