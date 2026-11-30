@@ -36,8 +36,8 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
 
   {item.demo ? (
     <section class="wrap demos" aria-label="Live demos">
-      <LiquidityDemo />
       <InterestDemo />
+      <LiquidityDemo />
     </section>
   ) : (
   <section class="wrap media-lead reveal" aria-label="Media">
@@ -45,7 +45,13 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
       <Video name={item.video.name} title={item.title} caption={item.video.caption} length={item.video.length} />
     ) : "image" in item.cover ? (
       <figure class="media-frame">
-        <div><img src={url(item.cover.image)} alt={item.cover.alt} width={item.cover.width} height={item.cover.height} decoding="async" /></div>
+        <div>
+          <picture>
+            {item.cover.avif && <source srcset={url(item.cover.avif)} type="image/avif" />}
+            <img src={url(item.cover.image)} alt={item.cover.alt} width={item.cover.width} height={item.cover.height} decoding="async" />
+          </picture>
+        </div>
+        {item.cover.caption && <figcaption>{item.cover.caption}</figcaption>}
       </figure>
     ) : (
       <figure class="media-frame">
@@ -59,8 +65,14 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
   {item.images && item.images.length > 0 && (
     <section class="wrap images reveal" aria-label="Diagrams">
       {item.images.map((im) => (
-        <figure class="media-frame">
-          <div><img src={url(im.src)} alt={im.alt} width={im.width} height={im.height} loading="lazy" decoding="async" /></div>
+        <figure class:list={["media-frame", im.wide && "wide"]}>
+          <div>
+            <picture>
+              {im.avif && <source srcset={url(im.avif)} type="image/avif" />}
+              <img src={url(im.src)} alt={im.alt} width={im.width} height={im.height} loading="lazy" decoding="async" />
+            </picture>
+          </div>
+          {im.caption && <figcaption>{im.caption}</figcaption>}
         </figure>
       ))}
     </section>
@@ -119,6 +131,9 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
     .images {
       grid-template-columns: repeat(2, 1fr);
       align-items: start;
+    }
+    .images .wide {
+      grid-column: 1 / -1;
     }
   }
   .links {

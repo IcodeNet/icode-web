@@ -1,0 +1,55 @@
+---
+// The coding agents and agent tooling the team uses and trains teams on.
+import { tools } from "../lib/content";
+interface Props {
+  headingId: string;
+  heading?: string;
+  intro?: string;
+}
+const { headingId, heading = "Tools we use and teach", intro = "We work with these every day and train teams to set them up safely: rules files, MCP servers, permissions and reviews." } = Astro.props;
+---
+<div class="tools">
+  <h2 id={headingId}>{heading}</h2>
+  <p class="intro">{intro}</p>
+  {tools.map((g) => (
+    <div class="group">
+      <h3>{g.group}</h3>
+      <ul class="tags">{g.items.map((t) => <li>{t}</li>)}</ul>
+    </div>
+  ))}
+</div>
+
+<style>
+  .tools {
+    display: grid;
+    gap: var(--ic-space-4);
+  }
+  .intro {
+    margin: 0;
+    color: var(--ic-color-soft);
+    max-width: var(--ic-layout-prose-max);
+  }
+  .group h3 {
+    margin: 0 0 var(--ic-space-2);
+    font-family: var(--ic-font-ui);
+    font-size: var(--ic-text-body);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ic-space-2);
+  }
+  .tags li {
+    padding: var(--ic-space-1) var(--ic-space-3);
+    border: var(--ic-border-width) solid var(--ic-color-line);
+    border-radius: var(--ic-radius-pill);
+    background: var(--ic-color-bg);
+    color: var(--ic-color-ink);
+    font-size: var(--ic-text-sm);
+  }
+</style>

@@ -1,87 +1,165 @@
 ---
-// Interest summary: how an invented portfolio grows over 24 months, with
-// deposits, withdrawals and rate changes marked. The interest layer can be
-// shown or hidden with a checkbox (CSS only, no JavaScript needed). The
-// events are listed below the chart, clear of it, with details collapsed.
+// Interest summary: five years of an invented portfolio, stacked as
+// contributions (info colour) and interest (success colour). A small script
+// adds a tooltip that follows the pointer or the arrow keys; without it, the
+// numbered events and the data table carry the same information. Event pins
+// sit above the chart, so the tooltip never covers them.
 import { months, events, money } from "../lib/demo-data";
+interface Props {
+  compact?: boolean;
+  headingLevel?: 2 | 3;
+}
+const { compact = false, headingLevel = 2 } = Astro.props;
+const Heading = headingLevel === 2 ? "h2" : "h3";
 const data = months();
 const last = data[data.length - 1];
 const W = 960;
-const H = 280;
-const top = Math.max(...data.map((m) => m.contributed + m.interest)) * 1.04;
-const floor = Math.min(...data.map((m) => m.contributed)) * 0.8;
+const H = 320;
+const top = Math.max(...data.map((m) => m.contributed + m.interest)) * 1.06;
 const x = (i: number) => (i / (data.length - 1)) * W;
-const y = (v: number) => H - ((v - floor) / (top - floor)) * H;
-const line = (f: (m: (typeof data)[number]) => number) => data.map((m, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(f(m)).toFixed(1)}`).join(" ");
-const contrib = line((m) => m.contributed);
-const total = line((m) => m.contributed + m.interest);
+const y = (v: number) => H - (v / top) * H;
+const path = (f: (m: (typeof data)[number]) => number) => data.map((m, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(f(m)).toFixed(1)}`).join(" ");
+const contrib = path((m) => m.contributed);
+const total = path((m) => m.contributed + m.interest);
 const contribArea = `${contrib} L${W} ${H} L0 ${H} Z`;
-const interestArea = `${total} ${data
-  .slice()
-  .reverse()
-  .map((m) => `L${x(m.index).toFixed(1)} ${y(m.contributed).toFixed(1)}`)
-  .join(" ")} Z`;
+const interestArea = `${total} ${data.slice().reverse().map((m) => `L${x(m.index).toFixed(1)} ${y(m.contributed).toFixed(1)}`).join(" ")} Z`;
+const series = JSON.stringify(data.map((m) => [m.label, Math.round(m.contributed), Math.round(m.interest)]));
+const eventsByMonth = JSON.stringify(Object.fromEntries(events.map((e) => [e.month, `${e.kind}: ${e.text}`])));
+const pct = (m: number) => ((m / (data.length - 1)) * 100).toFixed(2);
+const kindClass = (k: string) => (k === "Tax year" ? "tax" : k === "Rate change" ? "rate" : "money");
+// Pins closer than six months apart go up a row, so none overlap at 360 px.
+const rows: number[] = [];
+let lastLow = -99;
+for (const e of events) {
+  const low = e.month - lastLow >= 6;
+  rows.push(low ? 0 : 1);
+  if (low) lastLow = e.month;
+}
+const id = compact ? "is-compact" : "is-full";
 ---
-<figure class="demo" aria-labelledby="is-title">
+<figure class:list={["demo", compact && "compact"]} aria-labelledby={`${id}-title`} data-interest-demo data-series={series} data-events={eventsByMonth}>
   <figcaption>
-    <h2 id="is-title">Interest summary</h2>
-    <p class="note">Illustrative demo, invented data. Over 24 months, {money(last.contributed)} contributed earns {money(last.interest)} in interest.</p>
+    <Heading id={`${id}-title`}>Interest summary</Heading>
+    <p class="note">Illustrative demo, invented data. Five years of monthly saving, with deposits, a withdrawal, rate changes and tax years marked.</p>
   </figcaption>
 
-  <div class="stats">
-    <p><span class="key contrib" aria-hidden="true"></span>Contributed <strong>{money(last.contributed)}</strong></p>
-    <p><span class="key interest" aria-hidden="true"></span>Interest <strong>{money(last.interest)}</strong></p>
-    <p>Total <strong>{money(last.contributed + last.interest)}</strong></p>
-  </div>
+  <dl class="stats">
+    <div class="stat contrib"><dt><span class="key" aria-hidden="true"></span>Contributed</dt><dd>{money(last.contributed)}</dd></div>
+    <div class="stat interest"><dt><span class="key" aria-hidden="true"></span>Interest earned</dt><dd>{money(last.interest)}</dd></div>
+    <div class="stat"><dt>Portfolio value</dt><dd>{money(last.contributed + last.interest)}</dd></div>
+  </dl>
 
   <div class="chart-wrap">
-    <label class="toggle"><input type="checkbox" checked /> Show interest</label>
+    <label class="toggle"><input type="checkbox" checked data-toggle /> Show accrued interest</label>
     <div class="pins" aria-hidden="true">
       {events.map((e, i) => (
-        <span style={`--at: ${((e.month / (data.length - 1)) * 100).toFixed(2)}%`}>{i + 1}</span>
+        <span class:list={["pin", kindClass(e.kind)]} style={`--at: ${pct(e.month)}%; --row: ${rows[i]}`}>{i + 1}</span>
       ))}
     </div>
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Portfolio value grows from ${money(data[0].contributed)} to ${money(last.contributed + last.interest)} over 24 months; the events are listed below.`}>
-      <path d={contribArea} class="contrib-area" />
-      <g class="interest-layer">
-        <path d={interestArea} class="interest-area" />
-        <path d={total} class="interest-line" />
-      </g>
-      <path d={contrib} class="contrib-line" />
-      {events.map((e) => (
-        <line class="marker" x1={x(e.month)} x2={x(e.month)} y1="0" y2={H} />
-      ))}
-    </svg>
+    <div class="plot">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Portfolio value grows from ${money(data[0].contributed)} to ${money(last.contributed + last.interest)} over five years: ${money(last.contributed)} contributed and ${money(last.interest)} interest. The events are listed below the chart.`}>
+        <path d={contribArea} class="contrib-area" />
+        <g class="interest-layer">
+          <path d={interestArea} class="interest-area" />
+          <path d={total} class="interest-line" />
+        </g>
+        <path d={contrib} class="contrib-line" />
+        {events.map((e) => <line class="marker" x1={x(e.month)} x2={x(e.month)} y1="0" y2={H} />)}
+      </svg>
+      <div class="hit" tabindex="0" role="group" aria-label="Chart detail. Use the left and right arrow keys to move through the months." data-hit hidden>
+        <span class="guide" data-guide></span>
+        <div class="tip" data-tip></div>
+      </div>
+      <p class="sr-only" aria-live="polite" data-live></p>
+    </div>
     <div class="axis" aria-hidden="true">
-      <span>{data[0].label}</span><span>{data[12].label}</span><span>{last.label}</span>
+      <span>{data[0].label}</span><span>{data[30].label}</span><span>{last.label}</span>
     </div>
-    <p class="note">The value axis starts at {money(floor)}, so changes are easy to see.</p>
   </div>
 
-  <ol class="events">
-    {events.map((e, i) => (
-      <li>
-        <details>
-          <summary><span class="num" aria-hidden="true">{i + 1}</span><span>{e.kind}</span><span class="when">{data[e.month].label}</span></summary>
-          <p>{e.text}.</p>
-        </details>
-      </li>
-    ))}
-  </ol>
+  {!compact && (
+    <ol class="events">
+      {events.map((e, i) => (
+        <li>
+          <details>
+            <summary><span class:list={["num", kindClass(e.kind)]} aria-hidden="true">{i + 1}</span><span>{e.kind}</span><span class="when">{data[e.month].label}</span></summary>
+            <p>{e.text}.</p>
+          </details>
+        </li>
+      ))}
+    </ol>
+  )}
 
   <details class="table">
     <summary>Show the numbers as a table</summary>
     <table>
-      <caption>Every third month (invented data)</caption>
-      <thead><tr><th scope="col">Month</th><th scope="col">Contributed</th><th scope="col">Interest so far</th><th scope="col">Total</th></tr></thead>
+      <caption>Every sixth month (invented data)</caption>
+      <thead><tr><th scope="col">Month</th><th scope="col">Contributed</th><th scope="col">Interest so far</th><th scope="col">Value</th></tr></thead>
       <tbody>
-        {data.filter((m) => m.index % 3 === 0).map((m) => (
+        {data.filter((m) => m.index % 6 === 0 || m.index === last.index).map((m) => (
           <tr><td>{m.label}</td><td>{money(m.contributed)}</td><td>{money(m.interest)}</td><td>{money(m.contributed + m.interest)}</td></tr>
         ))}
       </tbody>
     </table>
   </details>
 </figure>
+
+<script>
+  const gbp = (n: number) => `£${Math.round(n).toLocaleString("en-GB")}`;
+  for (const root of document.querySelectorAll<HTMLElement>("[data-interest-demo]")) {
+    const series: [string, number, number][] = JSON.parse(root.dataset.series ?? "[]");
+    const evs: Record<string, string> = JSON.parse(root.dataset.events ?? "{}");
+    const hit = root.querySelector<HTMLElement>("[data-hit]")!;
+    const tip = root.querySelector<HTMLElement>("[data-tip]")!;
+    const guide = root.querySelector<HTMLElement>("[data-guide]")!;
+    const live = root.querySelector<HTMLElement>("[data-live]")!;
+    const toggle = root.querySelector<HTMLInputElement>("[data-toggle]")!;
+    hit.hidden = false;
+    let index = series.length - 1;
+    const render = (i: number, announce: boolean) => {
+      index = Math.max(0, Math.min(series.length - 1, i));
+      const [label, c, int] = series[index];
+      const showInterest = toggle.checked;
+      const at = (index / (series.length - 1)) * 100;
+      guide.style.left = `${at}%`;
+      tip.style.left = `${at}%`;
+      tip.classList.toggle("flip", at > 55);
+      const ev = evs[String(index)];
+      tip.replaceChildren();
+      const add = (text: string, cls: string) => {
+        const p = document.createElement("p");
+        p.className = cls;
+        p.textContent = text;
+        tip.append(p);
+      };
+      add(label, "tip-month");
+      add(`Contributed ${gbp(c)}`, "tip-contrib");
+      if (showInterest) add(`Interest ${gbp(int)}`, "tip-interest");
+      add(`Value ${gbp(showInterest ? c + int : c)}`, "tip-total");
+      if (ev) add(ev, "tip-event");
+      root.classList.add("tipping");
+      if (announce) live.textContent = `${label}: contributed ${gbp(c)}${showInterest ? `, interest ${gbp(int)}` : ""}${ev ? `. ${ev}` : ""}.`;
+    };
+    const fromPointer = (e: PointerEvent) => {
+      const r = hit.getBoundingClientRect();
+      render(Math.round(((e.clientX - r.left) / r.width) * (series.length - 1)), false);
+    };
+    hit.addEventListener("pointermove", fromPointer);
+    hit.addEventListener("pointerdown", fromPointer);
+    hit.addEventListener("pointerleave", () => root.classList.remove("tipping"));
+    hit.addEventListener("focus", () => render(index, true));
+    hit.addEventListener("blur", () => root.classList.remove("tipping"));
+    hit.addEventListener("keydown", (e) => {
+      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : e.key === "PageUp" ? 12 : e.key === "PageDown" ? -12 : 0;
+      if (e.key === "Home") render(0, true);
+      else if (e.key === "End") render(series.length - 1, true);
+      else if (step) render(index + step, true);
+      else return;
+      e.preventDefault();
+    });
+    toggle.addEventListener("change", () => root.classList.contains("tipping") && render(index, false));
+  }
+</script>
 
 <style>
   .demo {
@@ -93,7 +171,8 @@ const interestArea = `${total} ${data
     display: grid;
     gap: var(--ic-space-5);
   }
-  h2 {
+  h2,
+  h3 {
     margin: 0;
     font-size: var(--ic-text-2xl);
   }
@@ -103,30 +182,55 @@ const interestArea = `${total} ${data
     font-size: var(--ic-text-sm);
   }
   .stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ic-space-2) var(--ic-space-5);
-  }
-  .stats p {
     margin: 0;
-    color: var(--ic-color-soft);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(calc(var(--ic-space-9) * 1.6), 1fr));
+    gap: var(--ic-space-3);
+  }
+  .stat {
+    padding: var(--ic-space-3) var(--ic-space-4);
+    border-radius: var(--ic-radius-md);
+    background: var(--ic-color-bg);
+    border: var(--ic-border-width) solid var(--ic-color-line);
+  }
+  .stat dt {
     display: flex;
     align-items: center;
     gap: var(--ic-space-2);
+    color: var(--ic-color-soft);
+    font-size: var(--ic-text-sm);
   }
-  .stats strong {
+  .stat dd {
+    margin: var(--ic-space-1) 0 0;
+    font-size: var(--ic-text-xl);
+    font-weight: var(--ic-weight-bold);
     color: var(--ic-color-ink);
+  }
+  .stat.contrib {
+    border-top: var(--ic-border-strong-width) solid var(--ic-color-info);
+  }
+  .stat.interest {
+    border-top: var(--ic-border-strong-width) solid var(--ic-color-success);
+  }
+  .stat.contrib dd {
+    color: var(--ic-color-info);
+  }
+  .stat.interest dd {
+    color: var(--ic-color-success);
   }
   .key {
     width: var(--ic-space-3);
     height: var(--ic-space-3);
     border-radius: var(--ic-radius-sm);
   }
-  .key.contrib {
+  .contrib .key {
     background: var(--ic-color-info);
   }
-  .key.interest {
+  .interest .key {
     background: var(--ic-color-success);
+  }
+  .demo:has([data-toggle]:not(:checked)) .stat.interest {
+    opacity: 0.5;
   }
   .chart-wrap {
     display: flex;
@@ -134,7 +238,7 @@ const interestArea = `${total} ${data
     gap: var(--ic-space-2);
   }
   .toggle {
-    justify-self: start;
+    align-self: flex-start;
     display: inline-flex;
     align-items: center;
     gap: var(--ic-space-2);
@@ -146,14 +250,54 @@ const interestArea = `${total} ${data
     height: var(--ic-space-4);
     accent-color: var(--ic-color-accent);
   }
+  .pins {
+    position: relative;
+    height: calc(var(--ic-space-5) * 2 + var(--ic-space-1));
+  }
+  .pin,
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: var(--ic-space-5);
+    height: var(--ic-space-5);
+    border-radius: var(--ic-radius-pill);
+    font-size: var(--ic-text-xs);
+    font-weight: var(--ic-weight-bold);
+    background: var(--ic-color-accent);
+    color: var(--ic-color-on-accent);
+  }
+  .pin {
+    position: absolute;
+    left: var(--at);
+    top: calc((1 - var(--row)) * (var(--ic-space-5) + var(--ic-space-1)));
+    transform: translateX(-50%);
+  }
+  .pin.tax,
+  .num.tax {
+    background: var(--ic-color-bg);
+    color: var(--ic-color-ink);
+    border: var(--ic-border-width) solid var(--ic-color-soft);
+  }
+  .pin.rate,
+  .num.rate {
+    background: var(--ic-color-panel-2);
+    color: var(--ic-color-accent);
+    border: var(--ic-border-width) solid var(--ic-color-accent);
+  }
+  .plot {
+    position: relative;
+  }
   svg {
     display: block;
     width: 100%;
-    height: calc(var(--ic-space-9) * 2.2);
+    height: calc(var(--ic-space-9) * 2.6);
+  }
+  .compact svg {
+    height: calc(var(--ic-space-9) * 2);
   }
   .contrib-area {
     fill: var(--ic-color-info);
-    opacity: 0.22;
+    opacity: 0.28;
   }
   .contrib-line {
     fill: none;
@@ -163,7 +307,7 @@ const interestArea = `${total} ${data
   }
   .interest-area {
     fill: var(--ic-color-success);
-    opacity: 0.3;
+    opacity: 0.4;
   }
   .interest-line {
     fill: none;
@@ -171,34 +315,75 @@ const interestArea = `${total} ${data
     stroke-width: 3;
     vector-effect: non-scaling-stroke;
   }
-  .chart-wrap:has(input:not(:checked)) .interest-layer {
+  .demo:has([data-toggle]:not(:checked)) .interest-layer {
     display: none;
   }
   .marker {
     stroke: var(--ic-color-soft);
     stroke-dasharray: 4 6;
+    opacity: 0.6;
     vector-effect: non-scaling-stroke;
   }
-  .chart-wrap {
-    position: relative;
-  }
-  .pins {
-    position: relative;
-    height: var(--ic-space-5);
-  }
-  .pins span {
+  .hit {
     position: absolute;
-    left: var(--at);
-    transform: translateX(-50%);
-    display: inline-grid;
-    place-items: center;
-    width: var(--ic-space-5);
-    height: var(--ic-space-5);
-    border-radius: var(--ic-radius-pill);
-    background: var(--ic-color-accent);
-    color: var(--ic-color-on-accent);
-    font-size: var(--ic-text-xs);
+    inset: 0;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+  .hit:focus-visible {
+    outline: var(--ic-border-strong-width) solid var(--ic-color-focus);
+    outline-offset: var(--ic-space-1);
+  }
+  .guide,
+  .tip {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--ic-duration-fast) var(--ic-ease-standard), left var(--ic-duration-fast) var(--ic-ease-standard);
+  }
+  .tipping .guide,
+  .tipping .tip {
+    opacity: 1;
+  }
+  .guide {
+    top: 0;
+    bottom: 0;
+    border-left: var(--ic-border-width) solid var(--ic-color-ink);
+  }
+  .tip {
+    top: var(--ic-space-3);
+    transform: translateX(var(--ic-space-3));
+    min-width: calc(var(--ic-space-9) * 1.7);
+    max-width: calc(var(--ic-space-9) * 2.4);
+    padding: var(--ic-space-2) var(--ic-space-3);
+    border-radius: var(--ic-radius-md);
+    background: var(--ic-color-bg);
+    border: var(--ic-border-width) solid var(--ic-color-accent-border);
+    box-shadow: var(--ic-elevation-2);
+    font-size: var(--ic-text-sm);
+  }
+  .tip.flip {
+    transform: translateX(calc(-100% - var(--ic-space-3)));
+  }
+  .tip :global(p) {
+    margin: 0;
+  }
+  .tip :global(.tip-month) {
     font-weight: var(--ic-weight-bold);
+    color: var(--ic-color-ink);
+  }
+  .tip :global(.tip-contrib) {
+    color: var(--ic-color-info);
+  }
+  .tip :global(.tip-interest) {
+    color: var(--ic-color-success);
+  }
+  .tip :global(.tip-total) {
+    color: var(--ic-color-ink);
+  }
+  .tip :global(.tip-event) {
+    margin-top: var(--ic-space-1);
+    color: var(--ic-color-soft);
   }
   .axis {
     display: flex;
@@ -213,6 +398,12 @@ const interestArea = `${total} ${data
     display: grid;
     gap: var(--ic-space-2);
   }
+  @media (min-width: 48rem) {
+    .events {
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: var(--ic-space-5);
+    }
+  }
   .events summary {
     cursor: pointer;
     list-style: none;
@@ -224,17 +415,6 @@ const interestArea = `${total} ${data
   }
   .events summary::-webkit-details-marker {
     display: none;
-  }
-  .num {
-    display: inline-grid;
-    place-items: center;
-    width: var(--ic-space-5);
-    height: var(--ic-space-5);
-    border-radius: var(--ic-radius-pill);
-    background: var(--ic-color-accent);
-    color: var(--ic-color-on-accent);
-    font-size: var(--ic-text-xs);
-    font-weight: var(--ic-weight-bold);
   }
   .when {
     color: var(--ic-color-soft);
@@ -264,5 +444,13 @@ const interestArea = `${total} ${data
     text-align: left;
     padding: var(--ic-space-2);
     border-bottom: var(--ic-border-width) solid var(--ic-color-line);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 </style>

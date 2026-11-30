@@ -60,7 +60,7 @@ export function yearMarkers() {
   return out;
 }
 
-// Interest summary: 24 months of an invented portfolio.
+// Interest summary: five years of an invented portfolio, saved monthly.
 export interface Month {
   index: number;
   label: string;
@@ -69,29 +69,40 @@ export interface Month {
 }
 export interface PortfolioEvent {
   month: number;
-  kind: "Deposit" | "Withdrawal" | "Rate change";
+  kind: "Deposit" | "Withdrawal" | "Rate change" | "Tax year";
   text: string;
 }
 
+const monthLabel = (m: number) => new Date(Date.UTC(2022, m, 1)).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+
 export const events: PortfolioEvent[] = [
-  { month: 4, kind: "Rate change", text: "The average rate falls from 4.50% to 4.25%" },
-  { month: 6, kind: "Deposit", text: "A deposit of £10,000" },
-  { month: 11, kind: "Rate change", text: "The average rate falls from 4.25% to 4.00%" },
-  { month: 15, kind: "Withdrawal", text: "A withdrawal of £5,000" },
-  { month: 19, kind: "Rate change", text: "The average rate rises from 4.00% to 4.25%" },
+  { month: 3, kind: "Tax year", text: "A new tax year starts; the year's interest is totalled for reporting" },
+  { month: 8, kind: "Rate change", text: "The average rate rises from 2.00% to 3.00%" },
+  { month: 14, kind: "Deposit", text: "A one-off deposit of £15,000" },
+  { month: 15, kind: "Tax year", text: "A new tax year starts; the year's interest is totalled for reporting" },
+  { month: 20, kind: "Rate change", text: "The average rate rises from 3.00% to 4.50%" },
+  { month: 27, kind: "Tax year", text: "A new tax year starts; the year's interest is totalled for reporting" },
+  { month: 33, kind: "Withdrawal", text: "A withdrawal of £8,000" },
+  { month: 39, kind: "Tax year", text: "A new tax year starts; the year's interest is totalled for reporting" },
+  { month: 44, kind: "Rate change", text: "The average rate falls from 4.50% to 4.00%" },
+  { month: 51, kind: "Tax year", text: "A new tax year starts; the year's interest is totalled for reporting" },
+  { month: 53, kind: "Deposit", text: "A one-off deposit of £10,000" },
 ];
 
 export function months(): Month[] {
-  const rateAt = (m: number) => (m < 4 ? 0.045 : m < 11 ? 0.0425 : m < 19 ? 0.04 : 0.0425);
-  let contributed = 50_000;
+  const rateAt = (m: number) => (m < 8 ? 0.02 : m < 20 ? 0.03 : m < 44 ? 0.045 : 0.04);
+  let contributed = 20_000;
   let interest = 0;
   const out: Month[] = [];
-  for (let m = 0; m <= 24; m++) {
-    if (m === 6) contributed += 10_000;
-    if (m === 15) contributed -= 5_000;
-    if (m > 0) interest += ((contributed + interest) * rateAt(m)) / 12;
-    const d = new Date(Date.UTC(2026, 11 + m, 1));
-    out.push({ index: m, label: d.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }), contributed, interest });
+  for (let m = 0; m < 60; m++) {
+    if (m > 0) {
+      contributed += 500;
+      if (m === 14) contributed += 15_000;
+      if (m === 33) contributed -= 8_000;
+      if (m === 53) contributed += 10_000;
+      interest += ((contributed + interest) * rateAt(m)) / 12;
+    }
+    out.push({ index: m, label: monthLabel(m), contributed, interest });
   }
   return out;
 }

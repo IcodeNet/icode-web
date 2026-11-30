@@ -8,7 +8,7 @@ Public benchmarks rank coding agents on public code. Your code has its own conve
 
 ## Run the same tickets through every agent
 
-Pick ten to twenty closed tickets that cover the work your team does: a bug fix, a small feature, a refactor, a test-only change. Give each agent the same ticket text, the same repository state and the same rules file. Codex, Claude, Cursor, Copilot and Gemini can all be run this way.
+Pick ten to twenty closed tickets that cover the work your team does: a bug fix, a small feature, a refactor, a test-only change. Give each agent the same ticket text, the same repository state and the same rules file. Claude Code, Codex, Copilot, Cursor, Antigravity and the other agents we use can all be run this way.
 
 ## Score what reviewers care about
 

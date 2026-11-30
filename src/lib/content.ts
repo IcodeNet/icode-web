@@ -67,7 +67,7 @@ export const services: Service[] = [
       "Two to four weeks with your leads and engineers. You end with a ranked list of use cases, a tool choice backed by trials on your own code, and a team that knows how to use it.",
     whatItIs: [
       "Most teams already use AI somewhere. What is usually missing is a shared view of where it helps, which tools are allowed, and how to tell good output from plausible output.",
-      "We run short trials of coding agents (Codex, Claude, Cursor, Copilot, Gemini) on your repositories, score the results with simple evals, and turn what works into a written way of working.",
+      "We run short trials of coding agents (Claude Code, Codex, Copilot, Cursor, Antigravity and others) on your repositories, score the results with simple evals, and turn what works into a written way of working.",
     ],
     pairs: [
       {
@@ -93,7 +93,7 @@ export const services: Service[] = [
       "Two hands-on sessions for engineers and one for product leads",
       "A 90-day plan with owners and measures",
     ],
-    stack: ["Codex", "Claude", "Cursor", "Copilot", "Gemini", "MCP", "Evals"],
+    stack: ["Claude Code", "Codex", "Copilot", "Cursor", "Antigravity", "MCP", "Evals"],
     related: ["icode-workshop", "enterprise-knowledge"],
   },
   {
@@ -116,7 +116,7 @@ export const services: Service[] = [
       },
       {
         task: "Coding-agent setup",
-        system: "Codex, Claude and Cursor configured with rules, MCP servers and safe permissions.",
+        system: "Claude Code, Codex, Copilot and Cursor configured with rules, MCP servers and safe permissions.",
         people: "Your team decides what agents may touch and what needs a person.",
       },
       {
@@ -132,7 +132,7 @@ export const services: Service[] = [
       "The course material, kept by your team after the course",
       "A short written review of where the team is and what to practise next",
     ],
-    stack: ["Icode Workshop", "TypeScript", "Python", ".NET", "Codex", "Claude", "Cursor"],
+    stack: ["Icode Workshop", "TypeScript", "Python", ".NET", "Claude Code", "Codex", "Copilot", "Cursor"],
     related: ["icode-workshop", "azure-ai-search-course", "homer-ai"],
   },
   {
@@ -315,10 +315,10 @@ export interface CaseStudy {
   links: { label: string; href: string }[];
   featured?: boolean;
   /** The picture on the card and at the top of the page: a code-drawn illustration or an image. */
-  cover: { art: ArtKind } | { image: string; alt: string; width: number; height: number };
+  cover: { art: ArtKind } | { image: string; avif?: string; alt: string; width: number; height: number; caption?: string };
   figure?: "humanoid";
   video?: { name: string; caption: string; length: string };
-  images?: { src: string; alt: string; width: number; height: number }[];
+  images?: { src: string; avif?: string; alt: string; width: number; height: number; caption?: string; wide?: boolean }[];
   /** A live demo shown on the case-study page. */
   demo?: "liquidity" | "interest";
 }
@@ -429,7 +429,20 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "ask-byron",
-    cover: { art: "search" },
+    cover: {
+      image: "/images/ask-byron/evals-hero.webp",
+      avif: "/images/ask-byron/evals-hero.avif",
+      alt: "Ask Byron's quality page: golden-set evals run on every change, offline wiring on pull requests and live retrieval and groundedness checks on main, with a live eval dashboard",
+      width: 770,
+      height: 545,
+      caption: "Ask Byron, running with test data.",
+    },
+    images: [
+      { src: "/images/ask-byron/pipeline-rail.webp", avif: "/images/ask-byron/pipeline-rail.avif", alt: "The pipeline rail: guard, vector, search, rank, tools and model stages, each ticked as it completes", width: 805, height: 70, caption: "Ask Byron, running with test data.", wide: true },
+      { src: "/images/ask-byron/mcp-flow.webp", avif: "/images/ask-byron/mcp-flow.avif", alt: "The flow: the visitor asks or picks a tool, the assistant uses RAG or MCP tools on Azure AI Search and Azure OpenAI over the indexed corpus, and a checked answer returns", width: 635, height: 150, caption: "Ask Byron, running with test data.", wide: true },
+      { src: "/images/ask-byron/pipeline-trace.webp", avif: "/images/ask-byron/pipeline-trace.avif", alt: "The pipeline log: hybrid search returns three hits, ranking selects the top three chunks, and the grounded answer streams, each step with its latency", width: 395, height: 815, caption: "Ask Byron, running with test data." },
+      { src: "/images/ask-byron/evals-how.webp", avif: "/images/ask-byron/evals-how.avif", alt: "How the quality platform works: fixed questions, numeric gates and a committed baseline catch retrieval regressions that manual spot checks miss", width: 770, height: 360, caption: "Ask Byron, running with test data." },
+    ],
     title: "Ask Byron: a guarded RAG assistant on Azure",
     kind: "Live demo",
     summary:
@@ -693,3 +706,25 @@ export const clients = [
 export const serviceBySlug = (slug: string) => services.find((s) => s.slug === slug);
 export const workBySlug = (slug: string) => work.find((w) => w.slug === slug);
 export const levelById = (id: LevelId) => levels.find((l) => l.id === id)!;
+
+/** The coding agents and agent tooling the team uses and trains teams on. Tools, not partnerships. */
+export const tools: { group: string; items: string[] }[] = [
+  {
+    group: "Coding agents",
+    items: [
+      "Claude Code",
+      "OpenAI Codex",
+      "Google Antigravity",
+      "Gemini Code Assist",
+      "GitHub Copilot, its CLI and coding agent",
+      "Cursor",
+      "xAI Grok Build",
+      "Amazon Kiro",
+      "Windsurf",
+      "Devin",
+      "Jules",
+      "OpenCode",
+    ],
+  },
+  { group: "Our own agent stack", items: ["Hermes Agent", "Herdr, the terminal multiplexer that watches Hermes", "Ollama for local models"] },
+];

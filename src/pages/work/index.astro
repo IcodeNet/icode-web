@@ -1,8 +1,10 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Closing from "../../components/Closing.astro";
+import InterestDemo from "../../components/InterestDemo.astro";
 import WorkGallery from "../../components/WorkGallery.astro";
 import { work } from "../../lib/content";
+import { url } from "../../lib/url";
 ---
 <Base title="Work" description="Products, courses, open-source tools and anonymised client work by the iCode.net team.">
   <section class="stage first-stage">
@@ -10,6 +12,10 @@ import { work } from "../../lib/content";
       <h1 class="display">Work that runs.</h1>
       <p class="subhead">Each piece of work is described by what it does and how it is tested. Most of it is public, so you can read the code, watch it run and try it.</p>
     </div>
+  </section>
+  <section class="section showcase" aria-label="Featured demo">
+    <div class="wrap"><InterestDemo /></div>
+    <div class="wrap"><p><a class="text-link" href={url("/work/financial-data-products/")}>The financial data products case study, with a second demo ›</a></p></div>
   </section>
   <section class="section">
     <div class="wrap-wide"><WorkGallery items={work} level={2} /></div>
