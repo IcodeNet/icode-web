@@ -35,11 +35,19 @@ npm test          # tokens-only check, build, link check, Playwright and axe
 
 ## Base path
 
-`SITE_BASE` sets the base path (default `/`). For a GitHub Pages project URL use `SITE_BASE=/icode-web/`; `SITE_URL` sets the absolute site URL for canonical links and social cards.
+`SITE_BASE` sets the base path (default `/`). `SITE_URL` sets the absolute site URL for canonical links and social cards.
 
 ## Deploy
 
-`.github/workflows/deploy-pages.yml` deploys to GitHub Pages and runs only by hand.
+The site is hosted on Azure Static Web Apps (Free tier). `.github/workflows/deploy-swa.yml` builds the site on every push to `main` (and by hand) and uploads `dist/`. Until the deployment token exists, the workflow builds the site and stops before deploying.
+
+One-time setup (owner):
+1. In the Azure portal, create a Static Web App: plan **Free**, deployment source **Other**. The Free tier has no running cost.
+2. Copy its deployment token (Overview → Manage deployment token).
+3. In this repository: Settings → Secrets and variables → Actions → New repository secret `AZURE_STATIC_WEB_APPS_API_TOKEN`.
+4. Optional: set the repository variable `SITE_URL` to the public address (for canonical links and social cards), and add a custom domain in the Static Web App.
+
+`public/staticwebapp.config.json` sets security headers, caching for hashed assets and the 404 page.
 
 ## Brand
 
