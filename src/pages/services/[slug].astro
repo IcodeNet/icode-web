@@ -181,7 +181,7 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
         </div>
         <ul class="tools">
           {service.tools.map((t) => (
-            <li class="tool">
+            <li class={t.image ? "tool" : "tool tool-text"}>
               <h3>{t.name}</h3>
               <p class="soft">{t.text}</p>
               <ul class="tool-links">
@@ -423,6 +423,11 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
       grid-template-columns: repeat(2, 1fr);
       gap: var(--ic-space-7) var(--ic-space-6);
       align-items: start;
+    }
+    /* A text-only tile spans the row, so three tools never leave an empty cell. */
+    .tool-text {
+      grid-column: 1 / -1;
+      max-width: var(--ic-layout-prose-max);
     }
   }
   .stack {
