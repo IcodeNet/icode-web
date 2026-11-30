@@ -105,6 +105,13 @@ export const services: Service[] = [
   {
     slug: "ai-strategy-and-enablement",
     art: "strategy",
+    hero: {
+      src: "/images/hq/status-page.webp",
+      width: 1200,
+      height: 1061,
+      alt: "The HQ status page in the dark theme, built from an invented example company: tiles counting projects, decisions waiting for the owner, work in flight and recent progress, then tables of projects, decisions with a recommended default, a pull request in review, and the latest handoff.",
+      caption: "iCode HQ is how we run AI work, and the head office we set up with clients. This is its status page, built from an invented example company.",
+    },
     level: "direction",
     title: "AI strategy and enablement",
     short: "Find the use cases worth building, pick the coding agents and models, and bring the team with you.",
@@ -144,6 +151,14 @@ export const services: Service[] = [
   {
     slug: "training-and-workshops",
     art: "training",
+    hero: {
+      src: "/images/training/workshop-rag-or-agent.webp",
+      width: 1600,
+      height: 1000,
+      alt: "Icode Workshop running the RAG or agent lesson from the Azure AI Search course: the lesson on the left, the code workbench on the right, and all ten tests passing",
+      caption: "Icode Workshop, where the courses run: the lesson beside a code workbench, with the tests passing. A sample lesson.",
+      narrow: { src: "/images/training/workshop-rag-or-agent-narrow.webp", width: 800, height: 400 },
+    },
     level: "direction",
     title: "Training and workshops",
     short: "Hands-on courses that run in Icode Workshop: your engineers write and test real code from the first hour.",
@@ -321,6 +336,13 @@ export const services: Service[] = [
   {
     slug: "rag-and-knowledge-systems",
     art: "rag",
+    hero: {
+      src: "/images/homer/grounded-answers.webp",
+      width: 1200,
+      height: 792,
+      alt: "A dark diagram from the Homer AI course titled fetch the page first, then answer: a question goes to a search step, the five best passages come back, the model reads them and gives a short answer marked with the passage it came from.",
+      caption: "Retrieval, then a cited answer, as taught in our Homer AI course. A stand-in example over two public poems.",
+    },
     level: "build",
     title: "RAG and knowledge systems",
     short: "Search and grounded answers over your own documents, with citations, access rules and the option to say “I don't know”.",
@@ -360,6 +382,13 @@ export const services: Service[] = [
   {
     slug: "agents-and-mcp",
     art: "agents",
+    hero: {
+      src: "/images/homer/mcp-flow.webp",
+      width: 1080,
+      height: 780,
+      alt: "A dark sequence diagram of Claude Code and an MCP server: Claude Code asks what tools exist, the server describes one, Claude Code calls it, the server asks the model, and the text comes back with real lines.",
+      caption: "Who says what, in order, when an agent calls a tool over MCP. From our Homer AI course; a stand-in example.",
+    },
     level: "build",
     title: "Agents and MCP",
     short: "Agents that use your tools through MCP, route work to the right place, and stop for a person when they should.",
@@ -399,6 +428,13 @@ export const services: Service[] = [
   {
     slug: "ai-product-engineering",
     art: "sdk",
+    hero: {
+      src: "/images/factory/dashboard.webp",
+      width: 1040,
+      height: 416,
+      alt: "The AI Software Factory dashboard in the dark theme: counts of waiting, running, done, failed and needs-a-person tickets, and a delivered ticket whose steps and review result are listed.",
+      caption: "A product interface we built: the AI Software Factory dashboard, with clear states for each ticket. Stand-in data.",
+    },
     level: "build",
     title: "AI product engineering",
     short: "The product around the model: fast, accessible front ends, streaming chat and agent UIs, and the tests that keep them working.",
@@ -567,6 +603,13 @@ export const services: Service[] = [
   {
     slug: "ai-software-factory",
     art: "agents",
+    hero: {
+      src: "/images/factory/monitor.webp",
+      width: 1280,
+      height: 900,
+      alt: "The AI Software Factory run monitor in the dark theme: a finished run shown as five connected steps, triage, recall, implement, verify and dispatch, each marked finished, with a replay slider.",
+      caption: "The run monitor in our AI Software Factory replays each step of a run. Stand-in data.",
+    },
     level: "build",
     title: "AI software factory",
     short: "Routine tickets in, verified changes out. Our own AI Software Factory prepares a change, checks it against your tests and build, and a person always decides.",
