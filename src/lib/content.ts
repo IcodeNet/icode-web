@@ -402,15 +402,15 @@ export const work: CaseStudy[] = [
 ];
 
 export const clients = [
-  { name: "Barclays", work: "Front-end and .NET engineering, and leadership of a ten-person team on a regulatory programme" },
-  { name: "Bank of America", work: "Angular and .NET application engineering with real-time updates and full test coverage" },
-  { name: "McLaren Electronic Systems", work: "WPF and .NET software for high-volume sensor data" },
-  { name: "Betfred", work: "Multi-brand React front ends on AWS serverless" },
+  { name: "Barclays", work: "Front-end and .NET engineering for regulatory platforms" },
+  { name: "Bank of America", work: "Angular and .NET application engineering" },
+  { name: "McLaren Electronic Systems", work: "Desktop .NET tooling for telemetry" },
+  { name: "Betfred", work: "React front ends on AWS serverless" },
   { name: "Bet365", work: "Web application engineering" },
   { name: "BBC Worldwide", work: "Web application engineering" },
-  { name: "Dunnhumby", work: "React and .NET analytics applications for pricing and promotions" },
+  { name: "Dunnhumby", work: "React and .NET analytics applications" },
   { name: "Centrica / British Gas", work: "Web application engineering" },
-  { name: "Human Recognition Systems", work: "Service APIs for biometric identity at airports" },
+  { name: "Human Recognition Systems", work: ".NET service APIs for identity systems" },
 ];
 
 export const serviceBySlug = (slug: string) => services.find((s) => s.slug === slug);
