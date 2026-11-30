@@ -291,6 +291,53 @@ export const services: Service[] = [
     stack: ["Langfuse", "Evals", "LLM-as-judge", "OpenTelemetry", "GitHub Actions", "TypeScript"],
     related: ["jeves", "azure-ai-search-course", "eunomia"],
   },
+  {
+    slug: "engineering-intelligence",
+    art: "review",
+    level: "assure",
+    title: "Engineering intelligence",
+    short: "Pull request review and a health check of the whole codebase, run by the iCode Engineering Intelligence Platform (EIP).",
+    inShort:
+      "EIP is our own review service. It checks each pull request before it merges and reports on the health of the whole repository. We set it up on your repositories, tune the rules with your team and hand it over.",
+    whatItIs: [
+      "EIP is a review service for pull requests, together with static analysis of a whole codebase. It gives reviewers a consistent first pass, so people spend their time on the questions that need judgement.",
+      "Before a change merges, repeatable checks run first and give the same answer each time. An advisory AI review then adds comments on the diff. Each team's written policy decides what blocks a merge and what only warns, and the policy is a file in the repository, so changes to it are reviewed like any other change.",
+      "Findings appear on the diff as SARIF annotations, the right reviewer is asked through CODEOWNERS, and every run leaves an audit record of what was checked, found and decided.",
+      "Beyond single changes, EIP opens a weekly repo health report as an issue and posts a daily delivery digest to Microsoft Teams. It runs in GitHub Actions and uses the GitHub CLI (gh) and the Azure DevOps CLI (az boards) to raise issues and work items. n8n is optional.",
+    ],
+    pairs: [
+      {
+        task: "Checks before merging",
+        system: "Runs repeatable checks first, then adds advisory AI comments on the diff.",
+        people: "Reviewers read the findings and decide the change.",
+      },
+      {
+        task: "Merge gates",
+        system: "Applies the team's written policy: some findings block a merge, others only warn.",
+        people: "The team writes the policy and changes it by pull request.",
+      },
+      {
+        task: "Reviewer routing",
+        system: "Asks the right reviewer through CODEOWNERS and records each run.",
+        people: "Code owners review and approve.",
+      },
+      {
+        task: "Reporting",
+        system: "Opens a weekly repo health issue and posts a daily digest to Teams.",
+        people: "Leads choose what to act on.",
+      },
+    ],
+    deliverables: [
+      "EIP set up on your repositories, in GitHub Actions",
+      "A written merge policy, tuned with your team",
+      "SARIF annotations on the diff and reviewer routing through CODEOWNERS",
+      "The weekly repo health issue and the daily Teams digest",
+      "Issue and work-item hooks through gh and az boards",
+      "Handover and pairing, so your team runs it without us",
+    ],
+    stack: ["GitHub Actions", "SARIF", "CODEOWNERS", "GitHub CLI", "Azure DevOps CLI", "Microsoft Teams", "n8n (optional)"],
+    related: ["engineering-intelligence-platform"],
+  },
 ];
 
 export const engagementSteps = [
