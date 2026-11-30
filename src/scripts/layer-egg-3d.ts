@@ -26,6 +26,8 @@ interface Options {
 /** Each shell is this much smaller than the one around it. */
 const RHO = 0.74;
 const PULSES = 5;
+/** How far the top of a shell lifts as it opens. */
+const LIFT = 0.8;
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 
@@ -217,7 +219,8 @@ export function mount(canvas: HTMLCanvasElement, opts: Options): EggScene {
   // The crown of the outer shell: the iCode graph mark, in gold, with its two
   // nodes as glowing stones. It faces the viewer at rest and turns with the egg.
   const crownA = new MeshBasicMaterial({ toneMapped: false }), crownB = new MeshBasicMaterial({ toneMapped: false });
-  const crownGlowA = glowPoints(0.6), crownGlowB = glowPoints(0.34);
+  const crownGlowA = glowPoints(1.1), crownGlowB = glowPoints(0.5);
+  let crown: Group | null = null;
   function buildCrown() {
     const crown = new Group(), u = LOGO.scale, up = new Vector3(0, 1, 0);
     const to = (x: number, y: number) => new Vector3((x - LOGO.stem[0]) * u, (LOGO.base - y) * u, 0);
@@ -242,19 +245,19 @@ export function mount(canvas: HTMLCanvasElement, opts: Options): EggScene {
       block.position.copy(to(x + w / 2, y + h / 2));
       crown.add(block);
     }
-    const stone = (at: Vector3, r: number, detail: number, mat: Material, glowMat: PointsMaterial) => {
-      const gem = new Mesh(new IcosahedronGeometry(r, detail), mat);
+    const stone = (at: Vector3, r: number, mat: Material, glowMat: PointsMaterial) => {
+      const gem = new Mesh(new SphereGeometry(r, 24, 16), mat);
       gem.position.copy(at);
       const g = new BufferGeometry();
       g.setAttribute("position", new Float32BufferAttribute([at.x, at.y, at.z], 3));
       crown.add(gem, new Points(g, glowMat));
     };
-    stone(to(LOGO.node.x, LOGO.node.y), LOGO.node.r * u, 1, crownA, crownGlowA);
+    stone(to(LOGO.node.x, LOGO.node.y), LOGO.node.r * u, crownA, crownGlowA);
     const open = to(LOGO.open.x, LOGO.open.y);
     const hoop = new Mesh(new TorusGeometry(LOGO.open.r * u, (LOGO.stroke / 2) * u, 8, 28), goldMat);
     hoop.position.copy(open);
     crown.add(hoop);
-    stone(open, 2.3 * u, 0, crownB, crownGlowB);
+    stone(open, (LOGO.open.r - LOGO.stroke / 2) * u, crownB, crownGlowB);
     crown.position.y = EGG.a + 0.035;
     return crown;
   }
@@ -297,7 +300,8 @@ export function mount(canvas: HTMLCanvasElement, opts: Options): EggScene {
         end.position.y = EGG.a + 0.01;
         end.scale.set(1, 0.6, 1);
         if (i === 0) {
-          inner.add(buildCrown());
+          crown = buildCrown();
+          inner.add(crown);
         } else {
           const stone = new Mesh(jewel, nerve);
           stone.position.y = EGG.a + 0.12;
@@ -400,16 +404,19 @@ export function mount(canvas: HTMLCanvasElement, opts: Options): EggScene {
       layer.nerve.color.copy(bright);
       layer.glow.color.copy(bright);
       if (layer.core) {
-        layer.enamel.color.copy(srgb(tone).lerp(paper, 0.15));
-        layer.enamel.emissive.copy(srgb(tone)).multiplyScalar(light ? 0.12 : 0.3);
+        // On a light page the gem leans toward the ink instead of the paper, so it keeps its depth.
+        layer.enamel.color.copy(light ? srgb(tone).lerp(dark, 0.5) : srgb(tone).lerp(paper, 0.15));
+        layer.enamel.emissive.copy(srgb(tone)).multiplyScalar(light ? 0.22 : 0.3);
+        layer.enamel.envMapIntensity = light ? 0.65 : 1.3;
         (layer.core.userData.aura as PointsMaterial).color.copy(bright);
       }
     }
-    const hot = srgb(tok("accent")).lerp(paper, light ? 0.08 : 0.35), cool = srgb(tok("info")).lerp(paper, light ? 0.5 : 0.3);
-    crownA.color.copy(hot);
-    crownGlowA.color.copy(hot);
-    crownB.color.copy(cool);
-    crownGlowB.color.copy(cool);
+    // As in Logo.astro: the top node is the accent, the open node takes the page background.
+    const accent = srgb(tok("accent"));
+    crownA.color.copy(accent);
+    crownGlowA.color.copy(accent);
+    crownB.color.copy(bg);
+    crownGlowB.color.copy(accent);
     haloMat.color.copy(srgb(tok("info")).lerp(paper, 0.4));
     rim.color.copy(srgb(tok("info")).lerp(paper, 0.5));
     // A small studio for the metal to reflect: a dim room with soft lamps.
@@ -446,11 +453,26 @@ export function mount(canvas: HTMLCanvasElement, opts: Options): EggScene {
   let reduced = opts.reduced, active = false, raf = 0, last = 0;
 
   // The view centres on the crowned outer shell, then settles on the inner ones.
-  let dist = 8;
+  // While the crown is on view the frame grows to hold it, lifted and all.
+  let dist = 8, aspect = 1;
+  const tan = Math.tan((camera.fov * Math.PI) / 360);
+  const smooth = (x: number) => x * x * (3 - 2 * x);
+  /** How much of the crown is left: it folds away as its shell lifts clear. */
+  const crownSize = (d: number) => 1 - smooth(clamp((d - 0.6) / 0.35, 0, 1));
   function aim() {
-    const y = 0.3 - 0.24 * ease(clamp((depth - 0.35) / 0.65, 0, 1));
-    camera.position.set(0, y + dist * 0.13, dist);
-    camera.lookAt(0, y, 0);
+    const k = ease(clamp((depth - 0.35) / 0.65, 0, 1));
+    let mid = 0.3 - 0.24 * k, half = 1.84;
+    // The top of the crown, in view units: the shell lifts, the crown shrinks, the rig scales up.
+    const f = crownSize(depth);
+    if (f > 0) {
+      const top = ((EGG.a + 0.035 + LIFT * ease(clamp(depth, 0, 1)) + LOGO.base * LOGO.scale * f) * RHO ** -depth) + 0.3;
+      const hi = Math.max(mid + half, top), lo = mid - half;
+      mid = (hi + lo) / 2;
+      half = (hi - lo) / 2;
+    }
+    dist = Math.max(half / tan, 1.62 / (tan * aspect));
+    camera.position.set(0, mid + dist * 0.13, dist);
+    camera.lookAt(0, mid, 0);
   }
 
   function pose(d: number) {
@@ -464,7 +486,7 @@ export function mount(canvas: HTMLCanvasElement, opts: Options): EggScene {
       }
       const e = ease(clamp(o, 0, 1)), extra = Math.max(0, o - 1);
       const [top, bottom] = layer.halves;
-      top.pivot.position.y = seamY + e * 0.95 + extra * 0.9;
+      top.pivot.position.y = seamY + e * LIFT + extra * 0.9;
       top.pivot.rotation.z = -e * 0.42;
       bottom.pivot.position.y = seamY - e * 1.3 - extra * 0.9;
     });
@@ -480,6 +502,11 @@ export function mount(canvas: HTMLCanvasElement, opts: Options): EggScene {
       yaw += dt * 0.14;
     }
     pose(depth);
+    if (crown) {
+      const f = crownSize(depth);
+      crown.visible = f > 0.01;
+      crown.scale.setScalar(Math.max(f, 0.01));
+    }
     rig.rotation.y = yaw;
     tilt.rotation.x = pitch;
     halo.rotation.z = clock * 0.1;
@@ -534,10 +561,7 @@ export function mount(canvas: HTMLCanvasElement, opts: Options): EggScene {
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    // Fit the egg and its ring in both directions.
-    const tan = Math.tan((camera.fov * Math.PI) / 360);
-    dist = Math.max(1.84 / tan, 1.62 / (tan * camera.aspect));
+    camera.aspect = aspect = w / h;
     aim();
     camera.updateProjectionMatrix();
     kick();
@@ -549,7 +573,9 @@ export function mount(canvas: HTMLCanvasElement, opts: Options): EggScene {
   themes.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   const queries = ["(prefers-color-scheme: light)", "(prefers-contrast: more)"].map((q) => matchMedia(q));
   queries.forEach((q) => q.addEventListener("change", recolour));
+  let gone = false, disposed = false;
   const lost = (event: Event) => {
+    gone = true;
     event.preventDefault();
     opts.onLost();
   };
@@ -589,6 +615,8 @@ export function mount(canvas: HTMLCanvasElement, opts: Options): EggScene {
       kick();
     },
     dispose() {
+      if (disposed) return;
+      disposed = true;
       active = false;
       if (raf) cancelAnimationFrame(raf);
       sizes.disconnect();
@@ -604,6 +632,8 @@ export function mount(canvas: HTMLCanvasElement, opts: Options): EggScene {
       sprite.dispose();
       pmrem.dispose();
       renderer.dispose();
+      // Hand the GPU context back now, not when the page is collected.
+      if (!gone) renderer.forceContextLoss();
     },
   };
 }

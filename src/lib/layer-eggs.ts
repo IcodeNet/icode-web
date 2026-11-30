@@ -119,7 +119,7 @@ export const eggs: Record<Egg["id"], Egg> = {
         id: "ranking",
         title: "Ranking and filtering",
         does: "The candidates are ranked again so the most useful passages come first. Filters remove anything the person asking may not see, and anything out of date or replaced.",
-        help: "We carry your existing permissions into the index, so nobody is shown a passage they could not open themselves.",
+        help: "We carry your existing permissions into the index, so people are shown only passages they could open themselves.",
         service: "rag-and-knowledge-systems",
         tone: "warning",
       },
@@ -204,6 +204,6 @@ export const LOGO = {
   blocks: [[25, 27, 14, 12, 4], [25, 45, 14, 13, 4]],
   stroke: 3,
   base: 58,
-  /** Size of one logo unit on the egg, where the egg is 2.6 tall. */
-  scale: 0.014,
+  /** Size of one logo unit on the egg, where the egg is 2.6 tall: the crown stands about 1.3 high. */
+  scale: 0.025,
 } as const;

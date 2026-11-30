@@ -102,7 +102,7 @@ const crown = `translate(${f(tip[0] - LOGO.stem[0] * LOGO.scale * K)} ${f(tip[1]
 ---
 <div class="egg" data-egg={id} data-core={egg.core} data-state="poster" data-tones={egg.layers.map((l) => l.tone).join(",")}>
   <div class="egg-stage" data-egg-stage>
-    <svg class="egg-poster" data-egg-poster role="img" aria-label={`${egg.label} The iCode mark crowns it. The layers are listed beside it.`} viewBox="-195 -222 390 390">
+    <svg class="egg-poster" data-egg-poster role="img" aria-label={`${egg.label} The iCode mark crowns it. The layers are listed beside it.`} viewBox="-222 -275 443 443">
       <defs>
         <radialGradient id={`${gid}-enamel`} cx="36%" cy="26%" r="80%">
           <stop offset="0" class="s-lit" />
@@ -150,7 +150,7 @@ const crown = `translate(${f(tip[0] - LOGO.stem[0] * LOGO.scale * K)} ${f(tip[1]
       <p class="egg-status" data-egg-status aria-live="polite">Layer 1 of {egg.layers.length}</p>
       <button class="button button-primary" type="button" data-egg-deeper>Go deeper</button>
     </div>
-    <p class="egg-tip" data-egg-tip hidden>Tap the egg to open the next shell. Drag it, or use the left and right arrow keys, to turn it.</p>
+    <p class="egg-tip" data-egg-tip hidden>Tap the egg to step through the layers, and tap at the core to close it again. Drag it, or use the left and right arrow keys, to turn it.</p>
     <ol class="egg-layers" aria-label={`${egg.title} The layers, from the outside in`}>
       {egg.layers.map((layer, i) => (
         <li class="egg-layer" data-egg-layer={layer.id} style={`--egg-tone: var(--ic-color-${layer.tone})`}>
@@ -181,6 +181,9 @@ const crown = `translate(${f(tip[0] - LOGO.stem[0] * LOGO.scale * K)} ${f(tip[1]
   import type { EggScene } from "../scripts/layer-egg-3d";
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  // WebGL ignores forced colours, so in that mode the poster (which obeys them) stays.
+  const forced = matchMedia("(forced-colors: active)");
+  const cleanups: (() => boolean)[] = [];
   const roots = [...document.querySelectorAll<HTMLElement>("[data-egg]")];
   const loaders: (() => void)[] = [];
 
@@ -201,7 +204,7 @@ const crown = `translate(${f(tip[0] - LOGO.stem[0] * LOGO.scale * K)} ${f(tip[1]
 
   for (const root of roots) {
     const stage = root.querySelector<HTMLElement>("[data-egg-stage]")!;
-    const canvas = root.querySelector<HTMLCanvasElement>("[data-egg-canvas]")!;
+    let canvas = root.querySelector<HTMLCanvasElement>("[data-egg-canvas]")!;
     const poster = root.querySelector<SVGElement>("[data-egg-poster]")!;
     const bar = root.querySelector<HTMLElement>("[data-egg-bar]")!;
     const back = root.querySelector<HTMLButtonElement>("[data-egg-back]")!;
@@ -211,6 +214,9 @@ const crown = `translate(${f(tip[0] - LOGO.stem[0] * LOGO.scale * K)} ${f(tip[1]
     const tones = root.dataset.tones!.split(",");
     const last = items.length - 1;
     let depth = 0, scene: EggScene | null = null, loading = false, near = false, seen = false;
+    // Every listener outside the egg, and every observer, ends with this signal.
+    const life = new AbortController();
+    const observers: { disconnect(): void }[] = [];
 
     // Each title becomes a button that opens its layer.
     const jumps = items.map((item, i) => {
@@ -262,20 +268,29 @@ const crown = `translate(${f(tip[0] - LOGO.stem[0] * LOGO.scale * K)} ${f(tip[1]
       scene?.setDepth(depth, reduce.matches);
     }
 
-    function fallback() {
-      scene?.dispose();
-      scene = null;
+    // Free the GPU resources and show the poster again, on a fresh canvas that can mount anew.
+    function retire(state: "poster" | "fallback") {
+      if (scene) {
+        scene.dispose();
+        scene = null;
+        const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
+        fresh.hidden = true;
+        canvas.replaceWith(fresh);
+        canvas = fresh;
+      }
       canvas.hidden = true;
       poster.removeAttribute("aria-hidden");
-      root.dataset.state = "fallback";
+      root.dataset.state = state;
     }
+    const fallback = () => retire("fallback");
 
     function load() {
-      if (scene || loading || root.dataset.state === "fallback") return;
+      if (scene || loading || forced.matches || !root.isConnected || root.dataset.state === "fallback") return;
       if (!hasWebgl()) return fallback();
       loading = true;
       import("../scripts/layer-egg-3d")
         .then(({ mount }) => {
+          if (forced.matches || !root.isConnected) return;
           canvas.hidden = false;
           scene = mount(canvas, { tones: tones as never, core: root.dataset.core as "gem" | "stack", reduced: reduce.matches, onLost: fallback });
           scene.setDepth(depth, true);
@@ -354,25 +369,59 @@ const crown = `translate(${f(tip[0] - LOGO.stem[0] * LOGO.scale * K)} ${f(tip[1]
     root.addEventListener("egg:pose", (e) => scene?.setDepth((e as CustomEvent<number>).detail, true));
 
     // Render only while the stage is on screen and the tab is in view.
-    new IntersectionObserver(([entry]) => {
+    const inView = new IntersectionObserver(([entry]) => {
       seen = entry.isIntersecting;
       scene?.setActive(seen && !document.hidden);
-    }).observe(stage);
-    new IntersectionObserver(
+    });
+    const nearView = new IntersectionObserver(
       ([entry]) => {
         near = entry.isIntersecting;
         if (near && armed) load();
       },
       { rootMargin: "300px 0px" },
-    ).observe(stage);
-    document.addEventListener("visibilitychange", () => scene?.setActive(seen && !document.hidden));
-    reduce.addEventListener("change", () => scene?.setReduced(reduce.matches));
-    new MutationObserver(tint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    );
+    inView.observe(stage);
+    nearView.observe(stage);
+    const themes = new MutationObserver(tint);
+    themes.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    observers.push(inView, nearView, themes);
+    const { signal } = life;
+    document.addEventListener("visibilitychange", () => scene?.setActive(seen && !document.hidden), { signal });
+    reduce.addEventListener("change", () => scene?.setReduced(reduce.matches), { signal });
+    // With the theme on "Match system", the poster follows the OS setting too.
+    for (const q of ["(prefers-color-scheme: light)", "(prefers-contrast: more)"]) matchMedia(q).addEventListener("change", tint, { signal });
+    forced.addEventListener(
+      "change",
+      () => {
+        if (forced.matches) retire("poster");
+        else if (near && armed) load();
+      },
+      { signal },
+    );
+    // Leaving the page, or the stage leaving the DOM, frees the renderer, geometries, materials and textures.
+    addEventListener("pagehide", () => retire("poster"), { signal });
+    addEventListener("pageshow", (e) => e.persisted && near && armed && load(), { signal });
+    cleanups.push(() => {
+      if (root.isConnected) return false;
+      retire("poster");
+      observers.forEach((o) => o.disconnect());
+      life.abort();
+      return true;
+    });
 
     root.classList.add("is-live");
     bar.hidden = false;
     root.querySelector<HTMLElement>("[data-egg-tip]")!.hidden = false;
     show(0);
+  }
+
+  // An egg removed from the page lets go of its GPU resources and listeners.
+  if (roots.length) {
+    const gone = new MutationObserver(() => {
+      for (let i = cleanups.length - 1; i >= 0; i--) if (cleanups[i]()) cleanups.splice(i, 1);
+      if (!cleanups.length) gone.disconnect();
+    });
+    gone.observe(document.body, { childList: true, subtree: true });
   }
 
   // The 3D code waits for the first sign of a visitor, so a page that is only
@@ -508,7 +557,7 @@ const crown = `translate(${f(tip[0] - LOGO.stem[0] * LOGO.scale * K)} ${f(tip[1]
     stroke-width: 3;
   }
   .p-crown .p-node {
-    fill: color-mix(in srgb, var(--ic-color-accent) 60%, var(--ic-color-ink));
+    fill: var(--ic-color-accent);
   }
   .p-crown .p-halo {
     fill: var(--ic-color-accent);
@@ -667,6 +716,14 @@ const crown = `translate(${f(tip[0] - LOGO.stem[0] * LOGO.scale * K)} ${f(tip[1]
 
   /* Windows high contrast and other forced-colour modes. */
   @media (forced-colors: active) {
+    /* WebGL ignores system colours, so the poster stands in for the canvas. */
+    .egg-canvas {
+      display: none;
+    }
+    .egg[data-state="live"] .egg-poster {
+      opacity: 1;
+      pointer-events: auto;
+    }
     .p-enamel {
       fill: Canvas;
       stroke: CanvasText;
