@@ -316,11 +316,13 @@ const crown = `translate(${f(tip[0] - LOGO.stem[0] * LOGO.scale * K)} ${f(tip[1]
     // so the page scrolls again once the visitor moves on.
     const disengage = () => {
       engaged = false;
+      stage.dataset.wheel = "page";
       clearTimeout(idle);
     };
     stage.addEventListener("pointerdown", (e) => {
       dragging = true;
       engaged = true;
+      stage.dataset.wheel = "layers";
       clearTimeout(idle);
       idle = window.setTimeout(disengage, 1500);
       moved = 0;

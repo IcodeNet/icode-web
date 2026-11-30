@@ -130,7 +130,8 @@ test("the citations layer points at the RAG service, and the wheel guard lapses 
     return e.defaultPrevented;
   });
   expect(await guarded()).toBe(true);
-  await page.waitForTimeout(1800);
+  // Wait for the lapse without sending more wheel events, which would restart the idle timer.
+  await expect(stage).toHaveAttribute("data-wheel", "page", { timeout: 8000 });
   expect(await guarded()).toBe(false);
 });
 
