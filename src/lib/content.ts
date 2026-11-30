@@ -564,8 +564,8 @@ export const work: CaseStudy[] = [
       "Content-safety checks on media and names",
     ],
     outcomes: [
-      "Citizens send clearer reports in less time, in their own language.",
-      "Staff start from a complete report instead of chasing details.",
+      "Designed so citizens can send a clear report quickly, in their own language.",
+      "Designed so staff start from a complete report instead of chasing details.",
     ],
     stack: ["Expo", "React Native", "React", "Vite", "Express", "PostgreSQL", "Drizzle", "OpenAPI", "TypeScript"],
     links: [],
@@ -573,21 +573,22 @@ export const work: CaseStudy[] = [
   {
     slug: "engineering-intelligence-platform",
     cover: { art: "review" },
-    title: "Engineering Intelligence Platform: governance in every pull request",
+    title: "Engineering Intelligence Platform: a second pair of eyes on every change",
     kind: "Our product",
     summary:
-      "A GitHub-native inspection runtime and policy engine that checks every pull request with deterministic rules first and AI reasoning second, and gates the merge on what it finds.",
+      "EIP is iCode's review service for pull requests. Fixed, repeatable checks run first, an AI reviewer adds advice, and each team's written rules decide whether the change can merge.",
     challenge:
-      "Manual review alone cannot protect architecture boundaries, standards and quality on every change, and an AI reviewer on its own is not dependable enough to block a merge.",
+      "Busy reviewers miss things, and the same mistakes come back. A team wants every change looked at the same way, with an AI that helps reviewers think, while people and rules stay in charge of what ships.",
     approach: [
-      "A .NET review host that loads the repository, computes the diff and runs plugins in parallel.",
-      "Plugins with a strict contract for architecture boundaries, secret detection, test expectations, API contracts, performance and risk, plus optional AI reasoning.",
-      "A declarative, version-controlled policy engine for severity thresholds, gate behaviour and risk scoring. It blocks only on high-confidence findings.",
-      "Findings written as JSON, Markdown and SARIF, published as GitHub checks and sticky comments, with reviewers routed by code ownership.",
-      "An optional n8n layer for tickets, reporting and dashboards in other systems.",
+      "Repeatable checks come first: code that crosses a layer it should not, credentials committed by mistake, changes that arrive without the tests a team expects, and edits that would break an agreed API.",
+      "An AI reviewer reads the change and leaves suggestions. Its comments inform the reviewer and never stop a merge by themselves.",
+      "Each team writes down its own rules: which severity levels matter, what holds a merge and what only warns. The service reads that file, so a change to the rules is reviewed like any other code.",
+      "Findings appear on the diff itself as SARIF annotations, and the right reviewer is asked through CODEOWNERS, alongside the branch protection the team already uses.",
+      "Every run leaves an audit record of what was checked, what was found and what was decided.",
+      "GitHub Actions workflows call the service on each run. Findings worth tracking become issues or work items through the GitHub CLI (gh) or the Azure DevOps CLI (az boards), and a short summary of each run feeds the team's dashboards.",
     ],
-    runs: ["Deterministic checks on the changed code in every pull request", "Merge gates through native GitHub checks", "Structured findings a team can track over time"],
-    stack: [".NET", "GitHub Actions", "SARIF", "n8n"],
+    runs: ["Repeatable checks on every pull request", "Advisory AI comments on the diff", "Merge decisions from each team's written rules"],
+    stack: [".NET", "GitHub Actions", "SARIF", "GitHub CLI", "Azure DevOps CLI"],
     links: [],
   },
   {
