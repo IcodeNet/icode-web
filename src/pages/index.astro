@@ -4,6 +4,7 @@ import Humanoid from "../components/Humanoid.astro";
 import Video from "../components/Video.astro";
 import Illustration from "../components/Illustration.astro";
 import Closing from "../components/Closing.astro";
+import Explode from "../components/Explode.astro";
 import { services, clients, workBySlug } from "../lib/content";
 import { url, mailto } from "../lib/url";
 import { getCollection } from "astro:content";
@@ -115,6 +116,17 @@ const steps = [
     </ul>
   </section>
 
+  <section class="stage" aria-labelledby="inside-heading">
+    <div class="wrap stage-head reveal">
+      <p class="kicker">Look inside</p>
+      <h2 id="inside-heading" class="headline">What it is made of, and how we help.</h2>
+      <p class="subhead">Open each one to see its parts, what each part does, and what we do to make it work for your business.</p>
+    </div>
+    <div class="wrap explode-wrap">
+      <Explode />
+    </div>
+  </section>
+
   <section class="stage" aria-labelledby="ask-heading">
     <div class="wrap-wide split flip">
       <div class="split-text reveal">
@@ -224,6 +236,9 @@ const steps = [
   }
   .steps p {
     color: var(--ic-color-soft);
+  }
+  .explode-wrap {
+    margin-top: var(--ic-space-7);
   }
   .film {
     margin-top: var(--ic-space-7);

@@ -1,6 +1,7 @@
 // Every built page, at a 360 px phone width and a 1280 px desktop width, in
 // dark and light themes: no serious or critical axe violations, and no
-// sideways scrolling.
+// sideways scrolling. Pages are checked with reduced motion, so axe reads the
+// settled page rather than a frame of an entrance animation.
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readdirSync, statSync } from "node:fs";
@@ -14,7 +15,7 @@ const pages = walk("dist")
 for (const width of [360, 1280]) {
   for (const scheme of ["dark", "light"]) {
     test.describe(`${width}px ${scheme}`, () => {
-      test.use({ viewport: { width, height: 800 }, colorScheme: scheme });
+      test.use({ viewport: { width, height: 800 }, colorScheme: scheme, reducedMotion: "reduce" });
       for (const path of pages) {
         test(path, async ({ page }) => {
           await page.goto(path);
@@ -32,7 +33,7 @@ for (const width of [360, 1280]) {
 }
 
 test.describe("360px high contrast", () => {
-  test.use({ viewport: { width: 360, height: 800 } });
+  test.use({ viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
   for (const path of pages) {
     test(path, async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem("icode-theme", "high-contrast"));
@@ -48,7 +49,7 @@ test.describe("360px high contrast", () => {
 });
 
 test.describe("theme and navigation", () => {
-  test.use({ viewport: { width: 360, height: 800 } });
+  test.use({ viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
   test("the mobile menu opens without JavaScript", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 800 } });
     const page = await context.newPage();
@@ -80,5 +81,15 @@ test.describe("theme and navigation", () => {
     await page.selectOption("#theme-select", "system");
     await page.reload();
     await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
+  });
+});
+
+test.describe("motion", () => {
+  test.use({ viewport: { width: 360, height: 800 } });
+  test("the home page does not scroll sideways while animations run", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForTimeout(1500);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 });

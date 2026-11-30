@@ -1,0 +1,235 @@
+---
+// Explode-to-explain: a RAG system, an agent and an eval harness, each shown
+// as one object that breaks into its parts on hover, focus or tap. Every
+// part says what it does and how we help a business build it.
+//
+// - The parts are always in the page, as a list, so screen readers, keyboard
+//   users and visitors without JavaScript get the same content.
+// - Hover and keyboard focus open an object with CSS alone; a tap toggles it
+//   (the button carries aria-expanded when JavaScript runs).
+// - Under reduced motion the parts are simply shown, with no movement.
+interface Part {
+  name: string;
+  does: string;
+  help: string;
+}
+interface Thing {
+  id: string;
+  title: string;
+  line: string;
+  parts: Part[];
+}
+const things: Thing[] = [
+  {
+    id: "rag",
+    title: "A RAG system",
+    line: "Answers from your own documents, with sources.",
+    parts: [
+      { name: "Chunker", does: "Splits documents into passages that keep their meaning and their headings.", help: "We test chunk sizes on your real documents, not on samples." },
+      { name: "Embeddings", does: "Turns each passage and question into numbers, so similar meaning sits close together.", help: "We pick the model by measured recall on your questions, and its cost." },
+      { name: "Index", does: "Stores passages with their vectors, keywords and access fields.", help: "We design the schema, filters and security trimming with you." },
+      { name: "Retriever", does: "Finds the best passages with hybrid keyword and vector search, then ranks them.", help: "We tune hybrid and semantic ranking against a labelled set." },
+      { name: "Model", does: "Writes the answer from the retrieved passages only, and cites them.", help: "We write prompts that abstain when the evidence is thin." },
+      { name: "Guards", does: "Check the question before and the answer after: scope, injection, personal data.", help: "We add guards that fail closed and log why they fired." },
+    ],
+  },
+  {
+    id: "agent",
+    title: "An agent",
+    line: "Takes steps in your systems, within limits you set.",
+    parts: [
+      { name: "Router", does: "Works out what the request is and sends it to the right skill or person.", help: "We map intents from your real requests and tickets." },
+      { name: "Tools (MCP)", does: "Reaches your systems through small, typed tools with their own permissions.", help: "We build MCP servers with least-privilege access to each system." },
+      { name: "Rules", does: "Decide what may happen, so the model writes words, not decisions.", help: "We write your policies as checks the agent cannot skip." },
+      { name: "Approval gate", does: "Stops before anything irreversible and asks a person.", help: "We place gates where a mistake would cost money or trust." },
+      { name: "Memory", does: "Keeps the context of a conversation and what was agreed.", help: "We keep memory scoped, inspectable and easy to forget." },
+      { name: "Trace", does: "Records every step, tool call and decision.", help: "We wire tracing in from day one, so you can audit any answer." },
+    ],
+  },
+  {
+    id: "eval",
+    title: "An eval harness",
+    line: "Shows whether a change made the system better or worse.",
+    parts: [
+      { name: "Labelled set", does: "Real questions with the answers and sources that count as right.", help: "We build it with your experts, free of leakage into training." },
+      { name: "Metrics", does: "Scores retrieval and answers: recall, groundedness, relevance, refusals.", help: "We choose the few metrics that match your risk." },
+      { name: "Judge", does: "A model that grades answers against the evidence, itself checked against people.", help: "We calibrate the judge on your labels before trusting it." },
+      { name: "CI gate", does: "Blocks a release when the scores drop below the bar.", help: "We put the gate in your pipeline, with a clear report." },
+      { name: "Online checks", does: "Watches live traffic and user ratings for drift.", help: "We connect ratings to traces, so a complaint points to its cause." },
+      { name: "Human review", does: "Samples answers for people to check, and turns verdicts into new tests.", help: "We set up review queues sized to your team." },
+    ],
+  },
+];
+---
+<ul class="explode-list">
+  {things.map((t) => (
+    <li class="thing" data-explode>
+      <button class="core" type="button" aria-controls={`parts-${t.id}`}>
+        <span class="core-art" aria-hidden="true">
+          {t.parts.map((_, i) => <span class={`chip chip-${i}`} />)}
+        </span>
+        <span class="core-text">
+          <span class="core-title">{t.title}</span>
+          <span class="core-line">{t.line}</span>
+          <span class="core-hint">Open it up</span>
+        </span>
+      </button>
+      <ol class="parts" id={`parts-${t.id}`}>
+        {t.parts.map((p, i) => (
+          <li class="part" style={`--i: ${i}`}>
+            <h3>{p.name}</h3>
+            <p>{p.does}</p>
+            <p class="help"><span class="label">How we help</span> {p.help}</p>
+          </li>
+        ))}
+      </ol>
+    </li>
+  ))}
+</ul>
+
+<script is:inline>
+  // A tap toggles an object open; hover and focus open it without JavaScript.
+  document.querySelectorAll("[data-explode]").forEach((thing) => {
+    const button = thing.querySelector(".core");
+    if (!button) return;
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", () => {
+      const open = thing.classList.toggle("is-open");
+      button.setAttribute("aria-expanded", String(open));
+    });
+  });
+</script>
+
+<style>
+  .explode-list {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-6);
+  }
+  .thing {
+    display: grid;
+    gap: var(--ic-space-4);
+  }
+  .core {
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--ic-space-5);
+    align-items: center;
+    width: 100%;
+    padding: var(--ic-space-5);
+    border-radius: var(--ic-radius-2xl);
+    background: var(--ic-color-raised);
+    border: var(--ic-border-width) solid var(--ic-color-accent-border);
+  }
+  .core:hover,
+  .thing.is-open .core {
+    background: var(--ic-color-control-hover-bg);
+  }
+  .core-art {
+    position: relative;
+    width: calc(var(--ic-space-9) * 0.9);
+    aspect-ratio: 1;
+    border-radius: var(--ic-radius-xl);
+    background: var(--ic-color-wall);
+    border: var(--ic-border-strong-width) solid var(--ic-color-accent);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--ic-space-1);
+    padding: var(--ic-space-2);
+  }
+  .chip {
+    border-radius: var(--ic-radius-sm);
+    background: var(--ic-color-info);
+    opacity: 0.8;
+    transition: transform var(--ic-duration-reveal) var(--ic-ease-reveal);
+  }
+  .chip:nth-child(odd) {
+    background: var(--ic-color-accent);
+  }
+  .core-text {
+    display: grid;
+    gap: var(--ic-space-1);
+  }
+  .core-title {
+    font-family: var(--ic-font-headline);
+    text-transform: uppercase;
+    font-size: var(--ic-text-3xl);
+    line-height: var(--ic-leading-display);
+    letter-spacing: var(--ic-tracking-headline);
+  }
+  .core-line {
+    color: var(--ic-color-soft);
+  }
+  .core-hint {
+    color: var(--ic-color-accent);
+    font-size: var(--ic-text-xs);
+    text-transform: uppercase;
+    letter-spacing: var(--ic-tracking-label);
+    font-weight: var(--ic-weight-medium);
+  }
+  .parts {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-3);
+  }
+  @media (min-width: 40rem) {
+    .parts {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 64rem) {
+    .parts {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .part {
+    border-radius: var(--ic-radius-xl);
+    background: var(--ic-color-panel);
+    border: var(--ic-border-width) solid var(--ic-color-hairline);
+    padding: var(--ic-space-4);
+    display: grid;
+    gap: var(--ic-space-2);
+    align-content: start;
+  }
+  .part h3 {
+    margin: 0;
+    font-size: var(--ic-text-lg);
+  }
+  .part p {
+    color: var(--ic-color-soft);
+    font-size: var(--ic-text-sm);
+  }
+  .help .label {
+    display: block;
+    color: var(--ic-color-accent);
+    margin-bottom: var(--ic-space-1);
+  }
+
+  /* Closed: the parts are folded into the object. Only when JavaScript runs
+     and motion is allowed; otherwise everything stays open. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .part {
+      transition:
+        opacity var(--ic-duration-reveal) var(--ic-ease-reveal),
+        transform var(--ic-duration-reveal) var(--ic-ease-reveal);
+      transition-delay: calc(var(--i) * var(--ic-duration-fast) * 0.4);
+    }
+    :global(.js) .thing:not(:hover):not(:focus-within):not(.is-open) .part {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--ic-space-7))) scale(0.85);
+      visibility: hidden;
+      transition-delay: 0s;
+    }
+    :global(.js) .thing:not(:hover):not(:focus-within):not(.is-open) .parts {
+      max-height: 0;
+      overflow: hidden;
+    }
+    :global(.js) .thing:is(:hover, :focus-within, .is-open) .chip {
+      transform: scale(0.6);
+    }
+  }
+</style>
