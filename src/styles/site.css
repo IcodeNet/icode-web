@@ -289,6 +289,8 @@ ol {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
   gap: var(--ic-space-2);
 }
 
@@ -297,7 +299,11 @@ ol {
   color: var(--ic-color-soft);
   border: var(--ic-border-width) solid var(--ic-color-hairline);
   border-radius: var(--ic-radius-pill);
-  padding: var(--ic-space-0) var(--ic-space-3);
+  display: inline-flex;
+  align-items: center;
+  line-height: var(--ic-leading-tight);
+  white-space: nowrap;
+  padding: var(--ic-space-1) var(--ic-space-3);
 }
 
 /* Panels: solid surfaces for grouped content. */
