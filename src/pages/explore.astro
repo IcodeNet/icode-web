@@ -1,0 +1,44 @@
+---
+import Base from "../layouts/Base.astro";
+import Closing from "../components/Closing.astro";
+import LayerEgg from "../components/LayerEgg.astro";
+import { eggs } from "../lib/layer-eggs";
+import { url } from "../lib/url";
+---
+<Base title="Inside an agent" description="Open an agent and a RAG system one layer at a time: what each layer does, and what iCode builds or sets up there.">
+  <section class="wrap page-hero hero-in">
+    <p class="crumbs"><a href={url("/services/")}>Services</a> / Explore</p>
+    <h1 class="headline">Inside an agent</h1>
+    <p class="subhead">An agent and a RAG system look simple from the outside. Each is a set of layers, one inside the next, and every layer has its own job. Open them here, shell by shell, to see what each one does and where we help.</p>
+    <p class="jump"><a class="text-link" href="#agent">The agent ›</a> <a class="text-link" href="#rag">The RAG system ›</a></p>
+  </section>
+
+  {[eggs.agent, eggs.rag].map((egg, i) => (
+    <section class:list={["section", { band: i === 1 }]} aria-labelledby={egg.id}>
+      <div class="wrap-wide">
+        <div class="section-head">
+          <h2 id={egg.id}>{egg.title}</h2>
+          <p class="soft">{egg.intro}</p>
+        </div>
+        <LayerEgg egg={egg.id} />
+      </div>
+    </section>
+  ))}
+
+  <Closing heading="Talk to us about the layers you need" subject="About agents and RAG" />
+</Base>
+
+<style>
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ic-space-5);
+  }
+  .band {
+    background: var(--ic-color-surface);
+    border-block: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  h2 {
+    scroll-margin-top: calc(var(--ic-header-height) + var(--ic-space-4));
+  }
+</style>
