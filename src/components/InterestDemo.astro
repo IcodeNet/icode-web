@@ -40,7 +40,7 @@ const id = compact ? "is-compact" : "is-full";
 <figure class:list={["demo", compact && "compact"]} aria-labelledby={`${id}-title`} data-interest-demo data-series={series} data-events={eventsByMonth}>
   <figcaption>
     <Heading id={`${id}-title`}>Portfolio growth</Heading>
-    <p class="note">Illustrative demo, invented data. Five years of monthly saving, with deposits, a withdrawal, rate changes and tax years marked.</p>
+    <p class="note">Five years of monthly saving, with deposits, a withdrawal, rate changes and tax years marked.</p>
   </figcaption>
 
   <dl class="stats">
@@ -78,6 +78,7 @@ const id = compact ? "is-compact" : "is-full";
     <div class="axis" aria-hidden="true">
       <span>{data[0].label}</span><span>{data[30].label}</span><span>{last.label}</span>
     </div>
+    <p class="sample">Sample figures</p>
   </div>
 
   {!compact && (
@@ -96,7 +97,7 @@ const id = compact ? "is-compact" : "is-full";
   <details class="table">
     <summary>Show the numbers as a table</summary>
     <table>
-      <caption>Every sixth month (invented data)</caption>
+      <caption>Every sixth month (sample figures)</caption>
       <thead><tr><th scope="col">Month</th><th scope="col">Contributed</th><th scope="col">Interest so far</th><th scope="col">Value</th></tr></thead>
       <tbody>
         {data.filter((m) => m.index % 6 === 0 || m.index === last.index).map((m) => (
@@ -196,6 +197,11 @@ const id = compact ? "is-compact" : "is-full";
 </script>
 
 <style>
+  .sample {
+    margin: 0;
+    font-size: var(--ic-text-xs);
+    color: var(--ic-color-soft);
+  }
   .demo {
     content-visibility: auto;
     contain-intrinsic-size: auto 60em;

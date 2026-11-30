@@ -23,7 +23,7 @@ d += ` H${W}`;
 <figure class="demo" aria-labelledby="lt-title">
   <figcaption>
     <h2 id="lt-title">When money is available</h2>
-    <p class="note">Illustrative demo, invented data. Open a point to see what becomes available.</p>
+    <p class="note">Open a point to see what becomes available.</p>
   </figcaption>
 
   <ol class="timeline">
@@ -57,12 +57,13 @@ d += ` H${W}`;
       <path d={`${d} V${H} Z`} class="area" />
       <path d={d} class="line" />
     </svg>
+    <p class="sample">Sample figures</p>
   </div>
 
   <details class="table">
     <summary>Show the numbers as a table</summary>
     <table>
-      <caption>Money available by date (invented data)</caption>
+      <caption>Money available by date (sample figures)</caption>
       <thead><tr><th scope="col">Date</th><th scope="col">Accounts</th><th scope="col">Becomes available</th><th scope="col">Available by then</th></tr></thead>
       <tbody>
         {points.map((p, i) => (
@@ -74,6 +75,11 @@ d += ` H${W}`;
 </figure>
 
 <style>
+  .sample {
+    margin: 0;
+    font-size: var(--ic-text-xs);
+    color: var(--ic-color-soft);
+  }
   .demo {
     margin: 0;
     padding: var(--ic-space-5);

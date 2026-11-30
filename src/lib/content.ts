@@ -674,7 +674,7 @@ export const work: CaseStudy[] = [
     cover: { art: "sdk" },
     demo: "liquidity",
     title: "Money over time, made clear",
-    kind: "Illustrative demo, invented data",
+    kind: "Live demo",
     summary:
       "Interactive views that show when savings become available and how a portfolio grows, built to stay clear on a phone and readable without the chart.",
     challenge:
@@ -685,7 +685,7 @@ export const work: CaseStudy[] = [
       "A portfolio growth chart: contributions and interest over time, with deposits, withdrawals and rate changes marked.",
       "Every view has a plain data table, works with a keyboard and a screen reader, and follows the site's themes.",
     ],
-    runs: ["Two live demos on this page, with invented accounts and figures"],
+    runs: ["Two live demos on this page, with sample accounts and figures"],
     stack: ["TypeScript", "SVG", "Design tokens"],
     links: [],
   },

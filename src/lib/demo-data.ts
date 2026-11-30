@@ -1,4 +1,4 @@
-// Invented accounts and figures for the illustrative financial demos. Nothing
+// Invented accounts and figures for the two demos (sample figures). Nothing
 // here comes from a real platform, customer or institution.
 
 export const today = new Date("2026-12-01T00:00:00Z");
