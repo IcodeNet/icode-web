@@ -64,6 +64,9 @@ const card = new URL(url("/brand/social-card.png"), Astro.site);
       <slot />
     </main>
     <Footer />
+    <script>
+      import "../scripts/ambient.ts";
+    </script>
     <script is:inline>
       // Fallback for browsers without scroll-driven animations: reveal each
       // .reveal section as it enters the viewport. Supporting browsers, and

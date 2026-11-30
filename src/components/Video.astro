@@ -17,11 +17,13 @@ const { name, title, caption, length } = Astro.props;
 const poster = url(`/media/${name}-poster.webp`);
 ---
 <figure class="media-frame video">
+  <div class="hud">
   <div class="screen">
     <video controls preload="none" playsinline poster={poster} width="1280" height="720" aria-label={title}>
       <source src={url(`/media/${name}.mp4`)} type="video/mp4" />
       <a href={url(`/media/${name}.mp4`)}>Download the video: {title}</a>
     </video>
+  </div>
   </div>
   <figcaption>
     {caption && <span class="what">{caption}{length && ` (${length})`}</span>}
@@ -30,8 +32,19 @@ const poster = url(`/media/${name}-poster.webp`);
 </figure>
 
 <style>
+  .media-frame > .hud {
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    border-radius: 0;
+  }
   .screen {
     aspect-ratio: 16 / 9;
+    border-radius: var(--ic-radius-xl);
+    overflow: hidden;
+    box-shadow: 0 var(--ic-space-6) var(--ic-space-9) var(--ic-color-media-glow);
+    border: var(--ic-border-width) solid var(--ic-color-hairline);
   }
   video {
     background: var(--ic-color-wall);

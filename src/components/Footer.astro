@@ -4,6 +4,7 @@ import { services } from "../lib/content";
 import Logo from "./Logo.astro";
 const year = new Date().getFullYear();
 ---
+<canvas class="waves footer-waves" data-waves aria-hidden="true"></canvas>
 <footer class="site-footer">
   <div class="wrap grid">
     <div class="about">
@@ -46,7 +47,14 @@ const year = new Date().getFullYear();
 
 
 <style>
+  .footer-waves {
+    position: relative;
+    z-index: 1;
+    margin-top: var(--ic-space-7);
+  }
   .site-footer {
+    position: relative;
+    z-index: 1;
     border-top: var(--ic-border-width) solid var(--ic-color-hairline);
     background: var(--ic-color-wall);
     padding-block: var(--ic-space-7) var(--ic-space-5);
