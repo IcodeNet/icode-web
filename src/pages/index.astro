@@ -113,7 +113,7 @@ const steps = [
     </div>
   </section>
 
-  <section class="stage band" aria-labelledby="services-heading">
+  <section class="stage band services-stage" aria-labelledby="services-heading">
     <div class="wrap stage-head reveal">
       <h2 id="services-heading" class="headline">What we build with you</h2>
       <p class="subhead">Start with direction, build what pays, and assure it from the first day.</p>
@@ -212,6 +212,20 @@ const steps = [
   .stage:not(.hero) {
     content-visibility: auto;
     contain-intrinsic-size: auto 40em;
+  }
+  /* The services list is much taller than the default placeholder, and grows with each service. */
+  .stage.services-stage:not(.hero) {
+    contain-intrinsic-size: auto 230em;
+  }
+  @media (min-width: 48rem) {
+    .stage.services-stage:not(.hero) {
+      contain-intrinsic-size: auto 150em;
+    }
+  }
+  @media (min-width: 72rem) {
+    .stage.services-stage:not(.hero) {
+      contain-intrinsic-size: auto 90em;
+    }
   }
   .hero {
     padding-bottom: 0;

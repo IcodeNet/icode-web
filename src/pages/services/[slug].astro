@@ -18,6 +18,7 @@ const level = levelById(service.level);
 // Two services carry a layer egg: the system they build, opened shell by shell.
 const egg = { "agents-and-mcp": eggs.agent, "rag-and-knowledge-systems": eggs.rag }[service.slug];
 const product = service.product;
+const copy = product?.copy ?? {};
 const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
 ---
 <Base title={service.title} description={service.short}>
@@ -36,7 +37,14 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
       </div>
     </div>
     <figure class="media-frame reveal">
-      <div class="art"><Illustration kind={service.art} /></div>
+      {service.hero ? (
+        <>
+          <div><img src={url(service.hero.src)} alt={service.hero.alt} width={service.hero.width} height={service.hero.height} loading="eager" decoding="async" /></div>
+          <figcaption>{service.hero.caption}</figcaption>
+        </>
+      ) : (
+        <div class="art"><Illustration kind={service.art} /></div>
+      )}
     </figure>
   </section>
 
@@ -88,7 +96,7 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
         <div class="wrap reveal">
           <div class="section-head">
             <h2 id="safeguards">Safeguards, as built</h2>
-            <p class="soft">The factory prepares changes. These six safeguards decide what happens to them.</p>
+            <p class="soft">{copy.safeguardsIntro ?? "The factory prepares changes. These six safeguards decide what happens to them."}</p>
           </div>
           <ol class="safeguards">
             {product.safeguards.map((g) => (
@@ -98,10 +106,11 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
         </div>
       </section>
 
+      {product.improves.length > 0 && (
       <section class="section band" aria-labelledby="improves">
         <div class="wrap reveal">
           <div class="section-head">
-            <h2 id="improves">What "improves itself" means here</h2>
+            <h2 id="improves">{copy.improvesTitle ?? 'What "improves itself" means here'}</h2>
             <p class="soft">{product.improvesSummary}</p>
           </div>
           <div class="improves">
@@ -114,18 +123,19 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
           </div>
         </div>
       </section>
+      )}
 
       <section class="section" aria-labelledby="shots">
         <div class="wrap-wide reveal">
           <div class="section-head">
-            <h2 id="shots">The console</h2>
-            <p class="soft">The factory has a local console. These screens show it with stand-in data.</p>
+            <h2 id="shots">{copy.shotsTitle ?? "The console"}</h2>
+            <p class="soft">{copy.shotsIntro ?? "The factory has a local console. These screens show it with stand-in data."}</p>
           </div>
           <div class="shots">
             {product.shots.map((im, i) => (
               <figure class="media-frame">
                 <div>
-                  <img src={url(im.src)} alt={im.alt} width={im.width} height={im.height} loading={i === 0 ? "eager" : "lazy"} decoding="async" />
+                  <img src={url(im.src)} alt={im.alt} width={im.width} height={im.height} loading={service.hero || i > 0 ? "lazy" : "eager"} decoding="async" />
                 </div>
                 <figcaption>{im.caption}</figcaption>
               </figure>
@@ -137,8 +147,8 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
       <section class="section band" aria-labelledby="fit">
         <div class="wrap reveal">
           <div class="section-head">
-            <h2 id="fit">Who it suits, and who it does not</h2>
-            <p class="soft">It suits work that ends as a change in a git repository that automated checks can verify.</p>
+            <h2 id="fit">{copy.fitTitle ?? "Who it suits, and who it does not"}</h2>
+            <p class="soft">{copy.fitIntro ?? "It suits work that ends as a change in a git repository that automated checks can verify."}</p>
           </div>
           <div class="improves">
             <div class="panel">
@@ -146,7 +156,7 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
               <ul class="points">{product.suits.map((t) => <li>{t}</li>)}</ul>
             </div>
             <div class="panel">
-              <h3>It does not suit</h3>
+              <h3>{copy.suitsNotTitle ?? "It does not suit"}</h3>
               <ul class="points">{product.suitsNot.map((t) => <li>{t}</li>)}</ul>
             </div>
           </div>

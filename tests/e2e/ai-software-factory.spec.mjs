@@ -44,7 +44,7 @@ test.describe("ai software factory content", () => {
   test("is listed on the services index and in the sitemap, and links to the contact page", async ({ page, request }) => {
     await page.goto("/services/");
     await expect(page.locator('main a[href$="/services/ai-software-factory/"]')).toHaveCount(1);
-    await expect(page.getByText("Eight services in three groups")).toBeVisible();
+    await expect(page.getByText("Nine services in three groups")).toBeVisible();
     const sitemap = await (await request.get("/sitemap.xml")).text();
     expect(sitemap).toContain("/services/ai-software-factory/</loc>");
     await page.goto(PATH);
