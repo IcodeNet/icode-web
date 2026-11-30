@@ -3,6 +3,8 @@ import Base from "../../layouts/Base.astro";
 import Closing from "../../components/Closing.astro";
 import { work, services, type CaseStudy } from "../../lib/content";
 import { url } from "../../lib/url";
+import Video from "../../components/Video.astro";
+import Illustration from "../../components/Illustration.astro";
 
 export function getStaticPaths() {
   return work.map((item) => ({ params: { slug: item.slug }, props: { item } }));
@@ -13,8 +15,8 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
 <Base title={item.title} description={item.summary}>
   <section class="wrap page-hero">
     <p class="crumbs"><a href={url("/work/")}>Work</a> / {item.kind}</p>
-    <h1>{item.title}</h1>
-    <p class="lead">{item.summary}</p>
+    <h1 class="headline">{item.title}</h1>
+    <p class="subhead">{item.summary}</p>
     {item.links.length > 0 && (
       <ul class="links">
         {item.links.map((l) => <li><a class="button button-quiet" href={l.href}>{l.label}</a></li>)}
@@ -22,8 +24,33 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
     )}
   </section>
 
+  <section class="wrap media-lead reveal" aria-label="Media">
+    {item.video ? (
+      <Video name={item.video.name} title={item.title} caption={item.video.caption} length={item.video.length} />
+    ) : "image" in item.cover ? (
+      <figure class="media-frame">
+        <div><img src={url(item.cover.image)} alt={item.cover.alt} width={item.cover.width} height={item.cover.height} decoding="async" /></div>
+      </figure>
+    ) : (
+      <figure class="media-frame">
+        <div class="art"><Illustration kind={item.cover.art} /></div>
+        <figcaption>Illustrative.</figcaption>
+      </figure>
+    )}
+  </section>
+
+  {item.images && item.images.length > 0 && (
+    <section class="wrap images reveal" aria-label="Diagrams">
+      {item.images.map((im) => (
+        <figure class="media-frame">
+          <div><img src={url(im.src)} alt={im.alt} width={im.width} height={im.height} loading="lazy" decoding="async" /></div>
+        </figure>
+      ))}
+    </section>
+  )}
+
   <section class="section">
-    <div class="wrap layout">
+    <div class="wrap reveal layout">
       <div class="prose">
         <h2>The challenge</h2>
         <p>{item.challenge}</p>
@@ -55,6 +82,23 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
 </Base>
 
 <style>
+  .media-lead {
+    margin-block: var(--ic-space-5) var(--ic-space-4);
+  }
+  .art {
+    padding: var(--ic-space-5);
+  }
+  .images {
+    display: grid;
+    gap: var(--ic-space-5);
+    margin-top: var(--ic-space-6);
+  }
+  @media (min-width: 48rem) {
+    .images {
+      grid-template-columns: repeat(2, 1fr);
+      align-items: start;
+    }
+  }
   .links {
     list-style: none;
     display: flex;

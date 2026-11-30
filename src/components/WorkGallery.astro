@@ -1,0 +1,94 @@
+---
+// Case studies as a gallery: each one led by real media or an illustration,
+// alternating sides, one idea per row.
+import type { CaseStudy } from "../lib/content";
+import Illustration from "./Illustration.astro";
+import { url } from "../lib/url";
+interface Props {
+  items: CaseStudy[];
+  level?: 2 | 3;
+}
+const { items, level = 2 } = Astro.props;
+const Heading = `h${level}` as "h2" | "h3";
+---
+<ul class="gallery">
+  {items.map((item, i) => (
+    <li class={`row reveal${i % 2 ? " flip" : ""}`}>
+      <a class="cover media-frame" href={url(`/work/${item.slug}/`)} tabindex="-1" aria-hidden="true">
+        <div>
+          {"image" in item.cover ? (
+            <img src={url(item.cover.image)} alt="" width={item.cover.width} height={item.cover.height} loading="lazy" decoding="async" />
+          ) : (
+            <div class="art"><Illustration kind={item.cover.art} /></div>
+          )}
+        </div>
+      </a>
+      <div class="text">
+        <p class="kind">{item.kind}</p>
+        <Heading class="title"><a href={url(`/work/${item.slug}/`)}>{item.title}</a></Heading>
+        <p class="soft">{item.summary}</p>
+        {item.video && <p class="note">Includes a {item.video.length} film</p>}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .gallery {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-8);
+  }
+  .row {
+    display: grid;
+    gap: var(--ic-space-5);
+    align-items: center;
+  }
+  @media (min-width: 56rem) {
+    .row {
+      grid-template-columns: 1.1fr 1fr;
+      gap: var(--ic-space-7);
+    }
+    .row.flip .cover {
+      order: 2;
+    }
+  }
+  .cover {
+    display: block;
+    text-decoration: none;
+  }
+  .cover img {
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+  }
+  .art {
+    aspect-ratio: 16 / 10;
+    display: grid;
+    place-items: center;
+    padding: var(--ic-space-4);
+  }
+  .text {
+    display: grid;
+    gap: var(--ic-space-3);
+    align-content: start;
+  }
+  .kind {
+    color: var(--ic-color-accent);
+    font-weight: var(--ic-weight-bold);
+  }
+  .title {
+    font-size: var(--ic-text-3xl);
+  }
+  .title a {
+    color: var(--ic-color-ink);
+    text-decoration: none;
+  }
+  .title a:hover {
+    text-decoration: underline;
+  }
+  .note {
+    font-size: var(--ic-text-sm);
+    color: var(--ic-color-soft);
+  }
+</style>

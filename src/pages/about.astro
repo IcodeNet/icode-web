@@ -25,7 +25,7 @@ const principles = [
   </section>
 
   <section class="section" aria-labelledby="team">
-    <div class="wrap">
+    <div class="wrap reveal">
       <div class="section-head">
         <h2 id="team">Who you work with</h2>
         <p class="soft">Not every project needs every role. The proposal names who joins, for how long and why.</p>
@@ -39,7 +39,7 @@ const principles = [
   </section>
 
   <section class="section band" aria-labelledby="principles">
-    <div class="wrap">
+    <div class="wrap reveal">
       <div class="section-head"><h2 id="principles">How we work</h2></div>
       <dl class="principles">
         {principles.map((p) => <div><dt>{p.title}</dt><dd>{p.text}</dd></div>)}
@@ -48,7 +48,7 @@ const principles = [
   </section>
 
   <section class="section" id="clients" aria-labelledby="clients-heading">
-    <div class="wrap">
+    <div class="wrap reveal">
       <div class="section-head">
         <h2 id="clients-heading">Clients</h2>
         <p class="soft">Some of the organisations our engineers have delivered for, and the kind of work involved.</p>
@@ -62,7 +62,7 @@ const principles = [
   </section>
 
   <section class="section band" aria-labelledby="join">
-    <div class="wrap prose">
+    <div class="wrap reveal prose">
       <h2 id="join">Work with us</h2>
       <p>We bring in engineers and trainers project by project. If you build AI systems carefully and like to teach what you know, <a href={mailto("Working with iCode")}>write to us</a>.</p>
     </div>

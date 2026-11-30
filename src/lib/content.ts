@@ -52,11 +52,14 @@ export interface Service {
   deliverables: string[];
   stack: string[];
   related: string[];
+  /** The illustration shown beside the service. */
+  art: "search" | "rag" | "agents" | "sdk" | "evals" | "training";
 }
 
 export const services: Service[] = [
   {
     slug: "ai-strategy-and-enablement",
+    art: "training",
     level: "direction",
     title: "AI strategy and enablement",
     short: "Find the use cases worth building, pick the coding agents and models, and bring the team with you.",
@@ -95,6 +98,7 @@ export const services: Service[] = [
   },
   {
     slug: "training-and-workshops",
+    art: "training",
     level: "direction",
     title: "Training and workshops",
     short: "Hands-on courses that run in Icode Workshop: your engineers write and test real code from the first hour.",
@@ -133,6 +137,7 @@ export const services: Service[] = [
   },
   {
     slug: "rag-and-knowledge-systems",
+    art: "rag",
     level: "build",
     title: "RAG and knowledge systems",
     short: "Search and grounded answers over your own documents, with citations, access rules and the option to say “I don't know”.",
@@ -171,6 +176,7 @@ export const services: Service[] = [
   },
   {
     slug: "agents-and-mcp",
+    art: "agents",
     level: "build",
     title: "Agents and MCP",
     short: "Agents that use your tools through MCP, route work to the right place, and stop for a person when they should.",
@@ -209,6 +215,7 @@ export const services: Service[] = [
   },
   {
     slug: "ai-product-engineering",
+    art: "sdk",
     level: "build",
     title: "AI product engineering",
     short: "The product around the model: fast, accessible front ends, streaming chat and agent UIs, and the tests that keep them working.",
@@ -247,6 +254,7 @@ export const services: Service[] = [
   },
   {
     slug: "evaluation-and-observability",
+    art: "evals",
     level: "assure",
     title: "Evaluation and observability",
     short: "Measure answer quality, trace every step, and turn user feedback into checks that fail a build.",
@@ -311,6 +319,7 @@ export interface CaseStudy {
 export const work: CaseStudy[] = [
   {
     slug: "enterprise-knowledge",
+    cover: { art: "rag" },
     title: "Knowledge and insight for an investment platform",
     kind: "Client work, anonymised",
     featured: true,
@@ -343,6 +352,7 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "eunomia",
+    cover: { image: "/media/eunomia-platforms-poster.webp", alt: "Eunomia: a customer conversation where the assistant asks for consent before sketching how savings could be spread", width: 1280, height: 720 },
     title: "Eunomia: a governed AI assistant for savings platforms",
     kind: "Our product",
     summary:
@@ -376,6 +386,7 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "homer-ai",
+    cover: { image: "/media/homer-ai-overview-poster.webp", alt: "Homer AI: Claude calls the laptop-trained model, which writes Greek in the style of the Odyssey", width: 1280, height: 720 },
     title: "Homer AI: build your own LLM",
     kind: "Course, open source",
     summary:
@@ -407,6 +418,7 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "ask-byron",
+    cover: { art: "search" },
     title: "Ask Byron: a guarded RAG assistant on Azure",
     kind: "Live demo",
     summary:
@@ -428,6 +440,7 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "icode-workshop",
+    cover: { image: "/images/workshop-live-preview.webp", alt: "Icode Workshop: a lesson beside the code workbench", width: 1200, height: 750 },
     title: "Icode Workshop",
     kind: "Our product",
     summary: "A local-first learning workbench: each lesson sits beside a live workspace with real code, tests and previews.",
@@ -448,6 +461,7 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "azure-ai-search-course",
+    cover: { art: "training" },
     title: "Azure AI Search for Apps and Agents",
     kind: "Course",
     summary: "A course for senior AI engineers: one governed FAQ knowledge base, built from index design to agents.",
@@ -467,6 +481,7 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "jeves",
+    cover: { image: "/images/jeves/terminal-doctor.webp", alt: "Jeves doctor: a checklist of config, profile, keys, project and ratings, each with its fix", width: 1000, height: 608 },
     title: "Jeves: feedback reports from Langfuse",
     kind: "Open source",
     summary: "A command-line reporter that turns the ratings users give an AI agent into reports a team can act on.",
@@ -483,6 +498,7 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "sovereign-hub",
+    cover: { art: "agents" },
     title: "Enterprise Sovereign Intelligence Hub",
     kind: "Open source and book",
     summary: "A portfolio monorepo built one capability at a time, and the book Building Trustworthy AI Agents that explains it.",

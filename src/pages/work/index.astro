@@ -1,19 +1,23 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Closing from "../../components/Closing.astro";
-import WorkList from "../../components/WorkList.astro";
+import WorkGallery from "../../components/WorkGallery.astro";
 import { work } from "../../lib/content";
 ---
 <Base title="Work" description="Products, courses, open-source tools and anonymised client work by the iCode.net team.">
-  <section class="wrap page-hero">
-    <h1>Work</h1>
-    <p class="lead">Each piece of work is described by what it does and how it is tested. Most of it is public, so you can read the code and run it.</p>
+  <section class="stage first-stage">
+    <div class="wrap stage-head hero-in">
+      <h1 class="display">Work that runs.</h1>
+      <p class="subhead">Each piece of work is described by what it does and how it is tested. Most of it is public, so you can read the code, watch it run and try it.</p>
+    </div>
   </section>
-  <section class="section first">
-    <div class="wrap"><WorkList items={work} level={2} /></div>
+  <section class="section">
+    <div class="wrap-wide"><WorkGallery items={work} level={2} /></div>
   </section>
   <Closing />
 </Base>
 <style>
-  .first { padding-top: 0; }
+  .first-stage {
+    padding-bottom: var(--ic-space-6);
+  }
 </style>

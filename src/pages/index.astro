@@ -16,14 +16,6 @@ const steps = [
   { name: "Automate", text: "An agent built for your domain, data and rules takes those steps, behind approval gates, and saves money from the first weeks." },
   { name: "Measure and grow", text: "Evals and tracing show what it does and what it saves. Each next step is added only when the numbers say it is ready." },
 ];
-const illustrationFor: Record<string, "search" | "rag" | "agents" | "sdk" | "evals" | "training"> = {
-  "ai-strategy-and-enablement": "training",
-  "training-and-workshops": "training",
-  "rag-and-knowledge-systems": "rag",
-  "agents-and-mcp": "agents",
-  "ai-product-engineering": "sdk",
-  "evaluation-and-observability": "evals",
-};
 ---
 <Base title="iCode.net" description="iCode.net Limited builds domain-specific AI agents that take the safe, repetitive work off your team first, so your people do less and deliver more. We also train teams to build them.">
   <section class="stage hero" aria-labelledby="hero-heading">
@@ -113,7 +105,7 @@ const illustrationFor: Record<string, "search" | "rag" | "agents" | "sdk" | "eva
     <ul class="wrap-wide service-tiles">
       {services.map((s) => (
         <li class="tile reveal">
-          <div class="tile-art"><Illustration kind={illustrationFor[s.slug] ?? "agents"} /></div>
+          <div class="tile-art"><Illustration kind={s.art} /></div>
           <h3><a href={url(`/services/${s.slug}/`)}>{s.title}</a></h3>
           <p>{s.short}</p>
         </li>
