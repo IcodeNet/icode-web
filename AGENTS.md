@@ -6,5 +6,4 @@
 - Public contact is byron@icode.net only. No phone numbers, personal addresses or CV details.
 - Clients are named with the general kind of work only: no project details, figures or internal names.
 - Copy is written fresh, in British English and the present tense. Never copy another company's text, names or branding.
-- Do not name or compare with the product that Icode Workshop was originally inspired by.
 - Changes land by small PRs with an independent review and green CI. No force pushes, no secrets. Deploying is an owner decision.
