@@ -106,7 +106,7 @@ const id = compact ? "is-compact" : "is-full";
 
 <script>
   const gbp = (n: number) => `£${Math.round(n).toLocaleString("en-GB")}`;
-  for (const root of document.querySelectorAll<HTMLElement>("[data-interest-demo]")) {
+  const init = (root: HTMLElement) => {
     const series: [string, number, number][] = JSON.parse(root.dataset.series ?? "[]");
     const evs: Record<string, string> = JSON.parse(root.dataset.events ?? "{}");
     const hit = root.querySelector<HTMLElement>("[data-hit]")!;
@@ -158,10 +158,30 @@ const id = compact ? "is-compact" : "is-full";
       e.preventDefault();
     });
     toggle.addEventListener("change", () => root.classList.contains("tipping") && render(index, false));
+  };
+  // Start each chart when it comes near the viewport, so a chart far down
+  // the page costs nothing at load.
+  const roots = document.querySelectorAll<HTMLElement>("[data-interest-demo]");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          io.unobserve(e.target);
+          init(e.target as HTMLElement);
+        }
+      }
+    }, { rootMargin: "50% 0px" });
+    roots.forEach((r) => io.observe(r));
+  } else {
+    roots.forEach(init);
   }
 </script>
 
 <style>
+  .demo {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 60em;
+  }
   .demo {
     margin: 0;
     padding: var(--ic-space-5);
