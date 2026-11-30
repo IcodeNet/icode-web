@@ -8,8 +8,10 @@ import { url } from "../lib/url";
 interface Props {
   title: string;
   description: string;
+  /** Keep the page out of search results (the 404 page). */
+  noindex?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 const fullTitle = title === "iCode.net" ? "iCode.net: AI engineering and training" : `${title} | iCode.net`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const card = new URL(url("/brand/social-card.png"), Astro.site);
@@ -21,7 +23,8 @@ const card = new URL(url("/brand/social-card.png"), Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="sitemap" href={url("/sitemap.xml")} />
     <link rel="icon" href={url("/brand/favicon.svg")} type="image/svg+xml" />
     <link rel="icon" href={url("/brand/favicon-32.png")} sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href={url("/brand/apple-touch-icon.png")} />
@@ -30,8 +33,17 @@ const card = new URL(url("/brand/social-card.png"), Astro.site);
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="iCode.net" />
+    <meta property="og:locale" content="en_GB" />
     <meta property="og:image" content={card} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="iCode.net: AI engineering and training" />
     <meta name="twitter:card" content="summary_large_image" />
+    {/* Browser chrome colour. A meta tag cannot read CSS custom properties, so
+        these repeat --ic-color-bg from the dark and light themes. */}
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
     <script is:inline>
       // Apply a saved theme before first paint. Without JavaScript, or with
       // nothing saved, the system settings choose the theme.

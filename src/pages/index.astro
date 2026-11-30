@@ -15,7 +15,7 @@ const insights = (await getCollection("insights")).sort((a, b) => b.data.date.va
   <section class="wrap hero">
     <div class="hero-text">
       <h1>AI that cites its sources, asks before it acts and proves it works.</h1>
-      <p class="lead">We build retrieval systems, agents and AI products for teams that need them to be right, and we train your engineers to build them too. Every engagement gets a senior team assembled for the work.</p>
+      <p class="lead">We build retrieval systems, agents and AI products for teams that need them to be right, and we train your engineers to build them too. Each engagement gets a senior team assembled for the work.</p>
       <div class="actions">
         <a class="button button-primary" href={mailto()}>Talk to us about your project</a>
         <a class="button button-quiet" href="#levels">How we can help</a>
@@ -38,7 +38,7 @@ const insights = (await getCollection("insights")).sort((a, b) => b.data.date.va
     <div class="wrap">
       <div class="section-head">
         <h2 id="work-heading">Work that runs</h2>
-        <p class="soft">Products, courses and open-source tools you can read, run and test, plus client work we describe without naming the client.</p>
+        <p class="soft">Client work first, described without naming the client. Then our own products, courses and open-source tools, which you can read, run and test.</p>
       </div>
       <WorkList items={work} />
     </div>
@@ -48,12 +48,12 @@ const insights = (await getCollection("insights")).sort((a, b) => b.data.date.va
     <div class="wrap">
       <div class="section-head">
         <h2 id="clients-heading">Twenty years of delivery behind the AI</h2>
-        <p class="soft">Our engineers have built software for banks, betting firms, broadcasters, motorsport and retail analytics. That is where our habits come from: tests first, small changes, nothing shipped without review.</p>
+        <p class="soft">Our engineers build software for banks, betting firms, broadcasters, motorsport and retail analytics. That work shapes our habits: tests first, small changes, nothing shipped without review.</p>
       </div>
       <ul class="clients">
         {clients.map((c) => <li>{c.name}</li>)}
       </ul>
-      <p class="more"><a href={url("/about/#clients")}>What we did for each client</a></p>
+      <p class="more"><a href={url("/about/#clients")}>The kind of work for each client</a></p>
     </div>
   </section>
 

@@ -31,6 +31,22 @@ for (const width of [360, 1280]) {
   }
 }
 
+test.describe("360px high contrast", () => {
+  test.use({ viewport: { width: 360, height: 800 } });
+  for (const path of pages) {
+    test(path, async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem("icode-theme", "high-contrast"));
+      await page.goto(path);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "high-contrast");
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+      const serious = results.violations
+        .filter((v) => v.impact === "serious" || v.impact === "critical")
+        .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+      expect(serious).toEqual([]);
+    });
+  }
+});
+
 test.describe("theme and navigation", () => {
   test.use({ viewport: { width: 360, height: 800 } });
   test("the mobile menu opens without JavaScript", async ({ browser }) => {
@@ -47,6 +63,14 @@ test.describe("theme and navigation", () => {
     await expect(page.locator(".nav-narrow")).toHaveAttribute("open", "");
     await page.keyboard.press("Escape");
     await expect(page.locator(".nav-narrow")).not.toHaveAttribute("open", /.*/);
+  });
+  test("Tab moves from the open menu button into the menu links", async ({ page }) => {
+    await page.goto("/");
+    const toggle = page.getByText("Menu", { exact: true });
+    await toggle.click();
+    await page.keyboard.press("Tab");
+    const focused = await page.evaluate(() => document.activeElement?.closest(".nav-narrow") !== null && document.activeElement?.tagName === "A");
+    expect(focused, "the first Tab after opening lands on a menu link").toBe(true);
   });
   test("the theme control saves a choice", async ({ page }) => {
     await page.goto("/");

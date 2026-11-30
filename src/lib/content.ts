@@ -302,11 +302,45 @@ export interface CaseStudy {
   challenge: string;
   approach: string[];
   runs: string[];
+  outcomes?: string[];
   stack: string[];
   links: { label: string; href: string }[];
+  featured?: boolean;
 }
 
 export const work: CaseStudy[] = [
+  {
+    slug: "enterprise-knowledge",
+    title: "Knowledge and insight for an investment platform",
+    kind: "Client work, anonymised",
+    featured: true,
+    summary:
+      "An AI knowledge layer for an investment platform's engineering team: answers from runbooks and tickets inside the IDE and chat, a feedback loop that keeps the answers honest, and monthly defect insight for product directors.",
+    challenge:
+      "Onboarding notes, runbooks, architecture guidance and incident history sit across Confluence, Azure DevOps and loose documents. Engineers spend time searching instead of fixing, AI suggestions go unchecked, and product directors have no quick view of where defects cluster.",
+    approach: [
+      "Retrieval over Confluence, Azure DevOps and runbooks, indexed in ChromaDB, so onboarding, incident and architecture questions have one source of truth.",
+      "n8n pipelines that ingest the sources, and intent routing that sends every question to the agent or tool that owns it.",
+      "MCP servers that bring live Azure DevOps and Confluence data to the agents.",
+      "An authenticated chat interface, built with MCP-UI and the Vercel AI SDK, where product directors and leads query production data and chart defect trends.",
+      "A VS Code extension where engineers rate each AI suggestion as they work. The ratings feed structured evals, embedding fixes and tuning of locally hosted Ollama models.",
+      "An LLM pipeline that clusters Azure DevOps tickets and production defects into a monthly insight report.",
+      "Day-to-day comparison of Codex, Claude, Cursor and Gemini on the team's own code, with structured evals that inform tool and workflow choices, and regular sessions that coach engineers and product directors on the tools and on reading the results.",
+    ],
+    runs: [
+      "Answers from runbooks and guidance inside the IDE and chat",
+      "Live queries over DevOps and Confluence through MCP",
+      "Ratings on AI suggestions, collected in the IDE every day",
+      "A monthly defect insight report for product directors",
+    ],
+    outcomes: [
+      "Engineers find how-to and incident guidance where they already work, instead of searching across tools.",
+      "Senior engineers correct the AI every day, and the evals show whether a change made it better or worse.",
+      "Product directors prioritise the roadmap from defect trends rather than anecdotes.",
+    ],
+    stack: ["ChromaDB", "Ollama", "n8n", "MCP", "MCP-UI", "Vercel AI SDK", "React", "TypeScript", ".NET", "Azure DevOps", "Confluence"],
+    links: [],
+  },
   {
     slug: "icode-workshop",
     title: "Icode Workshop",
@@ -381,23 +415,6 @@ export const work: CaseStudy[] = [
       { label: "The repository", href: "https://github.com/IcodeNet/enterprise-sovereign-hub" },
       { label: "The book", href: "https://icodenet.github.io/enterprise-sovereign-hub/" },
     ],
-  },
-  {
-    slug: "enterprise-knowledge",
-    title: "Knowledge and insight for an investment platform",
-    kind: "Client work, anonymised",
-    summary: "One source of truth for engineers, and monthly insight reports for product directors.",
-    challenge:
-      "Runbooks, architecture guidance and incident history sit across Confluence, Azure DevOps and documents, and product directors have no quick view of defect trends.",
-    approach: [
-      "RAG over Confluence, Azure DevOps and runbooks, indexed in ChromaDB, with n8n handling ingestion and intent routing.",
-      "MCP servers that bring live DevOps and Confluence data to an authenticated chat interface.",
-      "An IDE extension where engineers rate AI suggestions, feeding evals and model tuning.",
-      "An LLM pipeline that clusters tickets and defects into monthly reports.",
-    ],
-    runs: ["Onboarding and incident answers inside the IDE and chat", "Monthly insight reports for product directors"],
-    stack: ["ChromaDB", "Ollama", "n8n", "MCP", "Vercel AI SDK", "React", ".NET"],
-    links: [],
   },
 ];
 
