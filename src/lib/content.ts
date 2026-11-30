@@ -340,7 +340,7 @@ export const work: CaseStudy[] = [
       "Modules on index design, chunking and embeddings, hybrid and semantic retrieval, governance, evaluation, grounded answers, a React app and agents with MCP.",
     ],
     runs: [
-      "Every step has starter code, a solution and tests in Icode Workshop",
+      "Every hands-on step has a failing starter, tests and a reference solution in Icode Workshop",
       "A review factory checks the course structure on every change",
     ],
     stack: ["Azure AI Search", "Azure OpenAI", "TypeScript", "React", "MCP", "Bicep"],
@@ -364,18 +364,18 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "eunomia",
-    title: "Eunomia: a governed agent pipeline",
+    title: "Enterprise Sovereign Intelligence Hub",
     kind: "Open source and book",
-    summary: "A portfolio monorepo and a book, Building Trustworthy AI Agents, that assemble into one governed agent architecture.",
+    summary: "A portfolio monorepo built one capability at a time, and the book Building Trustworthy AI Agents that explains it.",
     challenge:
       "Demo agents skip the parts production needs: input security, auditing of answers, resilience and tracing.",
     approach: [
-      "A security gate blocks prompt injection and malicious input before any model sees it.",
-      "A reasoning agent uses MCP tools and hybrid Graph-RAG; a second agent audits each draft and can send it back.",
-      "Circuit breakers, concurrency limits and deadlock detection, with every stage traced.",
-      "Built one capability at a time, in Python and TypeScript, with evidence from real runs.",
+      "A monorepo in Python and TypeScript: agent orchestration, resilience, retrieval and integration, each added as one real capability with evidence from an executed run.",
+      "A security gate in front of the models, a reasoning agent with MCP tools and hybrid Graph-RAG, and a second agent that audits each draft.",
+      "Circuit breakers, concurrency limits and deadlock detection, with each stage traced.",
+      "The book gathers the work into a field guide. Its capstone chapter describes Eunomia, an architecture that assembles the pieces; Eunomia's implementation is not part of the repository.",
     ],
-    runs: ["The book, published from the repository", "CI that type-checks, lints, builds and smoke-tests"],
+    runs: ["The book, published from the repository", "CI that type-checks, lints and builds, and runs live smoke tests when an API key is set"],
     stack: ["Python", "Pydantic AI", "FastMCP", "Qdrant", "Next.js", "Vercel AI SDK"],
     links: [
       { label: "The repository", href: "https://github.com/IcodeNet/enterprise-sovereign-hub" },
@@ -388,7 +388,7 @@ export const work: CaseStudy[] = [
     kind: "Client work, anonymised",
     summary: "One source of truth for engineers, and monthly insight reports for product directors.",
     challenge:
-      "Runbooks, architecture guidance and incident history were spread across Confluence, Azure DevOps and documents, and product directors had no quick view of defect trends.",
+      "Runbooks, architecture guidance and incident history sit across Confluence, Azure DevOps and documents, and product directors have no quick view of defect trends.",
     approach: [
       "RAG over Confluence, Azure DevOps and runbooks, indexed in ChromaDB, with n8n handling ingestion and intent routing.",
       "MCP servers that bring live DevOps and Confluence data to an authenticated chat interface.",
