@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Closing from "../components/Closing.astro";
+import Illustration from "../components/Illustration.astro";
 import { url, mailto } from "../lib/url";
 
 const topics = [
@@ -18,17 +19,24 @@ const formats = [
 ];
 ---
 <Base title="Training" description="Hands-on company training in Icode Workshop: AI principles, agentic development, RAG, agents and MCP, and setting up Codex, Claude and Cursor.">
-  <section class="wrap page-hero">
-    <h1>Training that ends in working code</h1>
-    <p class="lead">We train companies on AI and agentic development. Every course runs in Icode Workshop, our local workbench, so each lesson sits beside a live workspace and finishes when the tests pass.</p>
-    <div class="actions">
-      <a class="button button-primary" href={mailto("Training for our team")}>Ask about training</a>
-      <a class="button button-quiet" href={url("/work/icode-workshop/")}>About Icode Workshop</a>
+  <section class="wrap-wide page-hero split training-hero">
+    <div class="split-text hero-in">
+      <p class="label">Training</p>
+      <h1 class="headline">Training that ends in working code</h1>
+      <p class="subhead">We train companies on AI and agentic development. Every course runs in Icode Workshop, our local workbench, so each lesson sits beside a live workspace and finishes when the tests pass.</p>
+      <div class="actions">
+        <a class="button button-primary" href={mailto("Training for our team")}>Ask about training</a>
+        <a class="text-link" href={url("/work/icode-workshop/")}>About Icode Workshop ›</a>
+      </div>
     </div>
+    <figure class="media-frame reveal">
+      <div class="art"><Illustration kind="training" /></div>
+      <figcaption>Illustrative: a lesson beside a live workspace, with its tests passing.</figcaption>
+    </figure>
   </section>
 
   <section class="section" aria-labelledby="topics">
-    <div class="wrap">
+    <div class="wrap reveal">
       <div class="section-head">
         <h2 id="topics">What we teach</h2>
         <p class="soft">Pick the topics your team needs; we shape the exercises around your stack, in TypeScript, Python or .NET.</p>
@@ -42,7 +50,7 @@ const formats = [
   </section>
 
   <section class="section band" aria-labelledby="formats">
-    <div class="wrap">
+    <div class="wrap reveal">
       <div class="section-head"><h2 id="formats">Formats</h2></div>
       <ul class="formats">
         {formats.map((f) => (
@@ -57,7 +65,7 @@ const formats = [
   </section>
 
   <section class="section" aria-labelledby="course">
-    <div class="wrap prose">
+    <div class="wrap reveal prose">
       <h2 id="course">A full course: Azure AI Search for Apps and Agents</h2>
       <p>Our course for senior AI engineers builds one governed FAQ knowledge base from index design to agents. Local modules use deterministic fakes and cost nothing. Live modules check prices first, create one tagged Azure resource group and delete it at the end.</p>
       <p>It covers search foundations, index design, provisioning and loading, chunking and embeddings, retrieval modes, governance and security, evaluation, grounded answers, a React app, agents with MCP, and operations.</p>
@@ -69,6 +77,12 @@ const formats = [
 </Base>
 
 <style>
+  .training-hero {
+    padding-block: var(--ic-space-8);
+  }
+  .art {
+    padding: var(--ic-space-4);
+  }
   .topics {
     display: grid;
     gap: var(--ic-space-5) var(--ic-space-7);

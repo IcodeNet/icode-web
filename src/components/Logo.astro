@@ -1,7 +1,9 @@
 ---
-// The logo for the active theme: the dark artwork by default, the light
-// artwork for a light theme, whether chosen by the system or by data-theme.
-import { url } from "../lib/url";
+// The logo, drawn inline so every colour is a design token: the wordmark in
+// ink, ".net" in soft, the graph mark in the accent with its open node in the
+// page background. It follows the active theme in every combination of
+// system setting and theme switch. The static files in public/brand/ are for
+// the favicon and the social card only.
 interface Props {
   kind?: "lockup" | "mark";
   alt?: string;
@@ -10,42 +12,52 @@ const { kind = "lockup", alt = "" } = Astro.props;
 const [w, h] = kind === "lockup" ? [270, 64] : [64, 64];
 ---
 <span class:list={["logo", kind]}>
-  <img class="on-dark" src={url(`/brand/${kind}-dark.svg`)} alt={alt} width={w} height={h} />
-  <img class="on-light" src={url(`/brand/${kind}-light.svg`)} alt={alt} width={w} height={h} />
+  <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} role={alt ? "img" : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : "true"} focusable="false">
+    <g class="mark-g">
+      <line x1="32" y1="12" x2="32" y2="54" class="accent-stroke" />
+      <line x1="32" y1="33" x2="50" y2="22" class="accent-stroke" />
+      <circle cx="50" cy="22" r="4" class="hole" />
+      <circle cx="32" cy="12" r="7" class="accent-fill" />
+      <rect x="25" y="27" width="14" height="12" rx="4" class="ink-fill" />
+      <rect x="25" y="45" width="14" height="13" rx="4" class="ink-fill" />
+    </g>
+    {kind === "lockup" && (
+      <text x="78" y="44" font-size="34" letter-spacing="-0.5" class="wordmark">iCode<tspan class="tld">.net</tspan></text>
+    )}
+  </svg>
 </span>
 
 <style>
   .logo {
     display: inline-flex;
   }
-  img {
+  svg {
     display: block;
     width: auto;
     height: 100%;
   }
-  .on-light {
-    display: none;
+  .accent-stroke {
+    stroke: var(--ic-color-accent);
+    stroke-width: 3;
   }
-  @media (prefers-color-scheme: light) {
-    :global(html:not([data-theme])) .on-dark {
-      display: none;
-    }
-    :global(html:not([data-theme])) .on-light {
-      display: block;
-    }
+  .accent-fill {
+    fill: var(--ic-color-accent);
   }
-  @media (prefers-contrast: more) {
-    :global(html:not([data-theme])) .on-dark {
-      display: block;
-    }
-    :global(html:not([data-theme])) .on-light {
-      display: none;
-    }
+  .hole {
+    fill: var(--ic-color-bg);
+    stroke: var(--ic-color-accent);
+    stroke-width: 3;
   }
-  :global(html[data-theme="light"]) .on-dark {
-    display: none;
+  .ink-fill {
+    fill: var(--ic-color-ink);
   }
-  :global(html[data-theme="light"]) .on-light {
-    display: block;
+  .wordmark {
+    font-family: var(--ic-font-display);
+    font-weight: var(--ic-weight-heavy);
+    fill: var(--ic-color-ink);
+  }
+  .tld {
+    fill: var(--ic-color-soft);
+    font-weight: var(--ic-weight-medium);
   }
 </style>

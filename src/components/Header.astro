@@ -19,6 +19,17 @@ const current = (href: string) => here.startsWith(url(href));
       <a class="button button-primary" href={mailto()}>Contact us</a>
     </nav>
 
+    <div class="theme" data-theme-control hidden>
+      <label class="visually-hidden" for="theme-select">Theme</label>
+      <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      <select id="theme-select">
+        <option value="system">System</option>
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+        <option value="high-contrast">High contrast</option>
+      </select>
+    </div>
+
     <details class="nav-narrow">
       <summary>Menu</summary>
       <nav aria-label="Main">
@@ -35,6 +46,33 @@ const current = (href: string) => here.startsWith(url(href));
 </header>
 
 <script is:inline>
+  // The theme control appears only when JavaScript runs; without it the
+  // system settings choose the theme.
+  (() => {
+    const box = document.querySelector("[data-theme-control]");
+    const select = document.getElementById("theme-select");
+    if (!box || !select) return;
+    const root = document.documentElement;
+    select.value = root.dataset.theme || "system";
+    box.hidden = false;
+    select.addEventListener("change", () => {
+      const value = select.value;
+      if (value === "system") delete root.dataset.theme;
+      else root.dataset.theme = value;
+      try {
+        if (value === "system") localStorage.removeItem("icode-theme");
+        else localStorage.setItem("icode-theme", value);
+      } catch {}
+    });
+  })();
+  // The header compacts once the page scrolls.
+  (() => {
+    const header = document.querySelector(".site-header");
+    if (!header) return;
+    const update = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+  })();
   // Escape closes the mobile menu and returns focus to its button.
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
@@ -47,24 +85,82 @@ const current = (href: string) => here.startsWith(url(href));
 
 <style>
   .site-header {
-    border-bottom: var(--ic-border-width) solid var(--ic-color-hairline);
-    background: var(--ic-color-surface);
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 5;
+    background: var(--ic-color-header-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(var(--ic-blur-header));
+    backdrop-filter: saturate(180%) blur(var(--ic-blur-header));
+    border-bottom: var(--ic-border-width) solid transparent;
+    transition: border-color var(--ic-duration-base) var(--ic-ease-standard);
+  }
+  .site-header.is-scrolled {
+    border-bottom-color: var(--ic-color-hairline);
   }
   .bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--ic-space-4);
-    min-height: var(--ic-space-8);
+    min-height: var(--ic-header-height);
+    font-size: var(--ic-text-sm);
   }
   .brand {
     display: inline-flex;
     flex: none;
+    margin-right: auto;
   }
   .brand :global(.logo) {
-    height: var(--ic-space-6);
+    height: var(--ic-space-5);
+  }
+  .theme {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    color: var(--ic-color-soft);
+  }
+  .theme[hidden] {
+    display: none;
+  }
+  .theme-icon {
+    position: absolute;
+    left: var(--ic-space-2);
+    width: var(--ic-space-4);
+    height: var(--ic-space-4);
+    pointer-events: none;
+  }
+  .theme select {
+    appearance: none;
+    font: inherit;
+    color: var(--ic-color-ink);
+    background: transparent;
+    border: var(--ic-border-width) solid var(--ic-color-control-border);
+    border-radius: var(--ic-radius-pill);
+    min-height: var(--ic-space-6);
+    padding: 0 var(--ic-space-3) 0 var(--ic-space-6);
+    cursor: pointer;
+  }
+  .theme select:hover {
+    background: var(--ic-color-control-hover-bg);
+  }
+  /* On narrow phones the switch shows its icon only, so the bar always fits. */
+  @media (max-width: 29.99rem) {
+    .theme select {
+      width: var(--ic-space-7);
+      padding: 0;
+      color: transparent;
+    }
+    .theme-icon {
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--ic-color-ink);
+    }
+    .bar {
+      gap: var(--ic-space-3);
+    }
+  }
+  .theme option {
+    background: var(--ic-color-bg);
+    color: var(--ic-color-ink);
   }
   ul {
     list-style: none;
@@ -82,6 +178,11 @@ const current = (href: string) => here.startsWith(url(href));
     color: var(--ic-color-ink);
     text-decoration-thickness: var(--ic-border-strong-width);
   }
+  .nav-wide .button {
+    min-height: var(--ic-space-6);
+    padding-block: 0;
+    font-size: var(--ic-text-sm);
+  }
   .nav-wide a:not(.button),
   .nav-narrow a:not(.button) {
     color: var(--ic-color-soft);
@@ -98,14 +199,14 @@ const current = (href: string) => here.startsWith(url(href));
   .nav-narrow summary {
     cursor: pointer;
     list-style: none;
-    padding: var(--ic-space-2) var(--ic-space-4);
+    padding: 0 var(--ic-space-4);
     border: var(--ic-border-width) solid var(--ic-color-control-border);
-    border-radius: var(--ic-radius-md);
     font-weight: var(--ic-weight-medium);
     color: var(--ic-color-ink);
-    min-height: var(--ic-space-7);
+    min-height: var(--ic-space-6);
     display: flex;
     align-items: center;
+    border-radius: var(--ic-radius-pill);
   }
   .nav-narrow summary::-webkit-details-marker {
     display: none;

@@ -1,0 +1,62 @@
+---
+// A self-hosted video: the poster loads as a modern image, the film only when
+// the visitor presses play (preload="none"), and nothing ever plays by itself.
+// Every film carries its music and narration credit.
+import { url } from "../lib/url";
+
+interface Props {
+  /** File stem in public/media/, for example "eunomia-platforms". */
+  name: string;
+  /** What the film shows, for the accessible name and the caption. */
+  title: string;
+  caption?: string;
+  /** Running time shown in the caption, for example "2:23". */
+  length?: string;
+}
+const { name, title, caption, length } = Astro.props;
+const poster = url(`/media/${name}-poster.webp`);
+---
+<figure class="media-frame video">
+  <div class="hud">
+  <div class="screen">
+    <video controls preload="none" playsinline poster={poster} width="1280" height="720" aria-label={title}>
+      <source src={url(`/media/${name}.mp4`)} type="video/mp4" />
+      <track kind="captions" srclang="en" label="English" src={url(`/media/${name}.vtt`)} default />
+      <a href={url(`/media/${name}.mp4`)}>Download the video: {title}</a>
+    </video>
+  </div>
+  </div>
+  <figcaption>
+    {caption && <span class="what">{caption}{length && ` (${length})`}</span>}
+    <a class="transcript" href={url(`/transcripts/${name}/`)}>Read the transcript<span class="visually-hidden">: {title}</span></a>
+    <span class="credit">Music: "Inspired" by Kevin MacLeod (incompetech.com), CC BY 4.0. Narration: AI-generated voice (Kokoro-82M).</span>
+  </figcaption>
+</figure>
+
+<style>
+  .media-frame > .hud {
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    border-radius: 0;
+  }
+  .screen {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--ic-radius-xl);
+    overflow: hidden;
+    box-shadow: 0 var(--ic-space-6) var(--ic-space-9) var(--ic-color-media-glow);
+    border: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  video {
+    background: var(--ic-color-wall);
+  }
+  figcaption {
+    display: grid;
+    gap: var(--ic-space-1);
+  }
+  .what {
+    font-size: var(--ic-text-sm);
+    color: var(--ic-color-soft);
+  }
+</style>

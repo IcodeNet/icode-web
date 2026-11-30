@@ -1,0 +1,346 @@
+---
+// Original, code-drawn illustrations for the AI work we do. Every colour is a
+// design token, so each picture follows the dark, light and high-contrast
+// themes. They are decorative: the text beside them says what they show.
+interface Props {
+  kind: "search" | "rag" | "agents" | "sdk" | "evals" | "training" | "strategy";
+}
+const { kind } = Astro.props;
+---
+<svg class={`ill ill-${kind}`} viewBox="0 0 480 300" aria-hidden="true" focusable="false">
+  {kind === "search" && (
+    <g>
+      {/* A question, the index it searches, and ranked results with scores. */}
+      <rect x="24" y="24" width="432" height="44" rx="22" class="field" />
+      <circle cx="52" cy="46" r="9" class="stroke-accent" />
+      <line x1="59" y1="53" x2="67" y2="61" class="stroke-accent" />
+      <rect x="80" y="40" width="190" height="12" rx="6" class="text" />
+      <rect x="380" y="34" width="62" height="24" rx="12" class="pill" />
+      <g class="grid">
+        {Array.from({ length: 5 }).flatMap((_, r) =>
+          Array.from({ length: 6 }).map((__, c) => (
+            <rect x={28 + c * 30} y={96 + r * 36} width="22" height="22" rx="5" class={(r + c) % 4 === 0 ? "cell hit" : "cell"} />
+          )),
+        )}
+      </g>
+      <path d="M212 160 C236 160 236 118 262 118" class="flow" />
+      <path d="M212 170 C238 170 238 182 262 182" class="flow" />
+      <path d="M212 180 C236 180 236 246 262 246" class="flow" />
+      {[0, 1, 2].map((i) => (
+        <g>
+          <rect x="262" y={96 + i * 64} width="194" height="48" rx="12" class="card" />
+          <rect x="278" y={110 + i * 64} width={120 - i * 24} height="8" rx="4" class="text" />
+          <rect x="278" y={124 + i * 64} width={90 - i * 10} height="8" rx="4" class="text faint" />
+          <rect x={410} y={108 + i * 64} width="32" height="24" rx="8" class={i === 0 ? "score top" : "score"} />
+        </g>
+      ))}
+    </g>
+  )}
+
+  {kind === "rag" && (
+    <g>
+      {/* Retrieved passages flow into the model and come out as one cited answer. */}
+      {[0, 1, 2].map((i) => (
+        <g>
+          <rect x="24" y={36 + i * 80} width="130" height="60" rx="12" class="card" />
+          <rect x="38" y={52 + i * 80} width="84" height="7" rx="3.5" class="text" />
+          <rect x="38" y={65 + i * 80} width="100" height="7" rx="3.5" class="text faint" />
+          <rect x="38" y={78 + i * 80} width="60" height="7" rx="3.5" class="text faint" />
+          <circle cx="140" cy={50 + i * 80} r="8" class="dot-accent" />
+          <path d={`M154 ${66 + i * 80} C190 ${66 + i * 80} 190 150 214 150`} class="flow" />
+        </g>
+      ))}
+      <circle cx="244" cy="150" r="34" class="core" />
+      <circle cx="244" cy="150" r="20" class="stroke-info" />
+      <circle cx="244" cy="150" r="7" class="dot-accent" />
+      <path d="M278 150 H306" class="flow" />
+      <rect x="306" y="74" width="150" height="152" rx="16" class="card strong" />
+      <rect x="322" y="94" width="110" height="8" rx="4" class="text" />
+      <rect x="322" y="110" width="94" height="8" rx="4" class="text" />
+      <rect x="322" y="126" width="104" height="8" rx="4" class="text" />
+      <rect x="322" y="142" width="70" height="8" rx="4" class="text" />
+      {[0, 1, 2].map((i) => (
+        <g>
+          <rect x={322 + i * 38} y="168" width="30" height="20" rx="10" class="pill" />
+          <rect x={331 + i * 38} y="175" width="12" height="6" rx="3" class="pill-text" />
+        </g>
+      ))}
+      <path d="M326 204 l6 6 l12 -12" class="tick" />
+    </g>
+  )}
+
+  {kind === "agents" && (
+    <g>
+      {/* An agent at the centre, tools around it through MCP, and an approval gate before any action. */}
+      {[
+        [88, 70],
+        [88, 230],
+        [240, 40],
+        [392, 70],
+      ].map(([x, y]) => (
+        <g>
+          <line x1="240" y1="150" x2={x} y2={y} class="flow" />
+          <rect x={x - 34} y={y - 22} width="68" height="44" rx="12" class="card" />
+          <rect x={x - 20} y={y - 4} width="40" height="8" rx="4" class="text" />
+        </g>
+      ))}
+      <circle cx="240" cy="150" r="42" class="core" />
+      <circle cx="240" cy="150" r="26" class="stroke-info" />
+      <circle cx="226" cy="146" r="4" class="dot-accent" />
+      <circle cx="254" cy="146" r="4" class="dot-accent" />
+      <path d="M228 162 q12 8 24 0" class="stroke-accent" />
+      <line x1="282" y1="168" x2="350" y2="214" class="flow" />
+      <path d="M392 182 l38 14 v28 c0 24 -18 38 -38 46 c-20 -8 -38 -22 -38 -46 v-28 z" class="gate" />
+      <path d="M378 226 l10 10 l18 -20" class="tick" />
+    </g>
+  )}
+
+  {kind === "sdk" && (
+    <g>
+      {/* A streaming chat: the reply arrives token by token, with a tool call shown inline. */}
+      <rect x="40" y="20" width="400" height="260" rx="20" class="card strong" />
+      <circle cx="64" cy="42" r="5" class="dot-soft" />
+      <circle cx="80" cy="42" r="5" class="dot-soft" />
+      <circle cx="96" cy="42" r="5" class="dot-soft" />
+      <rect x="230" y="66" width="186" height="34" rx="17" class="pill" />
+      <rect x="248" y="79" width="140" height="8" rx="4" class="pill-text" />
+      <rect x="64" y="116" width="210" height="30" rx="10" class="tool" />
+      <rect x="78" y="127" width="14" height="8" rx="2" class="dot-accent" />
+      <rect x="100" y="127" width="150" height="8" rx="4" class="text" />
+      <rect x="64" y="160" width="280" height="86" rx="14" class="bubble" />
+      <rect x="80" y="176" width="236" height="8" rx="4" class="text" />
+      <rect x="80" y="192" width="210" height="8" rx="4" class="text" />
+      <rect x="80" y="208" width="120" height="8" rx="4" class="text" />
+      <rect x="206" y="206" width="4" height="12" class="cursor" />
+      <rect x="80" y="226" width="34" height="12" rx="6" class="pill" />
+    </g>
+  )}
+
+  {kind === "evals" && (
+    <g>
+      {/* A trace of spans over time, and the checks that pass or block a release. */}
+      <line x1="40" y1="250" x2="300" y2="250" class="axis" />
+      {[
+        [40, 40, 260, "span"],
+        [60, 76, 120, "span info"],
+        [190, 76, 100, "span"],
+        [80, 112, 60, "span faint"],
+        [150, 112, 30, "span accent"],
+        [210, 148, 70, "span info"],
+        [230, 184, 40, "span accent"],
+      ].map(([x, y, w, c]) => (
+        <rect x={x} y={y} width={w} height="24" rx="6" class={c as string} />
+      ))}
+      {[0, 1, 2, 3].map((i) => (
+        <g>
+          <rect x="330" y={40 + i * 54} width="120" height="40" rx="12" class="card" />
+          <rect x="370" y={56 + i * 54} width="64" height="8" rx="4" class="text" />
+          {i === 2 ? (
+            <path d={`M344 ${53 + i * 54} l14 14 m0 -14 l-14 14`} class="cross" />
+          ) : (
+            <path d={`M343 ${60 + i * 54} l6 6 l12 -12`} class="tick" />
+          )}
+        </g>
+      ))}
+    </g>
+  )}
+
+  {kind === "strategy" && (
+    <g>
+      {/* Candidate use cases scored and ranked, and the first one chosen for a roadmap. */}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g>
+          <rect x="24" y={34 + i * 48} width="132" height="34" rx="10" class={i === 0 ? "card strong" : "card"} />
+          <rect x="38" y={46 + i * 48} width={86 - i * 8} height="8" rx="4" class="text" />
+          <rect x="172" y={42 + i * 48} width={150 - i * 24} height="18" rx="9" class={i === 0 ? "pill" : "bar"} />
+        </g>
+      ))}
+      <path d="M340 51 C372 51 372 120 404 120" class="flow" />
+      <rect x="360" y="120" width="96" height="120" rx="16" class="card strong" />
+      {[0, 1, 2].map((i) => (
+        <g>
+          <circle cx="382" cy={146 + i * 32} r="7" class={i === 0 ? "dot-accent" : "dot-soft"} />
+          <rect x="396" y={142 + i * 32} width="46" height="8" rx="4" class="text" />
+        </g>
+      ))}
+    </g>
+  )}
+
+  {kind === "training" && (
+    <g>
+      {/* A lesson beside a live workspace, with tests going green. */}
+      <rect x="24" y="30" width="170" height="240" rx="16" class="card" />
+      <rect x="42" y="52" width="110" height="12" rx="6" class="text" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect x="42" y={82 + i * 18} width={120 - (i % 2) * 30} height="7" rx="3.5" class="text faint" />
+      ))}
+      <rect x="42" y="190" width="100" height="28" rx="14" class="pill" />
+      <rect x="210" y="30" width="246" height="240" rx="16" class="card strong" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <rect x={232 + (i % 3) * 14} y={56 + i * 20} width={120 - i * 8} height="8" rx="4" class={i % 2 ? "text faint" : "code"} />
+      ))}
+      {[0, 1, 2].map((i) => (
+        <g>
+          <circle cx={244 + i * 60} cy="230" r="14" class="pass" />
+          <path d={`M${237 + i * 60} 230 l5 5 l10 -10`} class="tick" />
+        </g>
+      ))}
+    </g>
+  )}
+</svg>
+
+<style>
+  .ill {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .field,
+  .card {
+    fill: var(--ic-color-panel);
+    stroke: var(--ic-color-line);
+    stroke-width: 1.5;
+  }
+  .card.strong {
+    fill: var(--ic-color-bg);
+    stroke: var(--ic-color-accent-border);
+  }
+  .bubble {
+    fill: var(--ic-color-panel);
+  }
+  .tool {
+    fill: none;
+    stroke: var(--ic-color-info);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+  }
+  .text {
+    fill: var(--ic-color-soft);
+  }
+  .text.faint {
+    opacity: 0.5;
+  }
+  .code {
+    fill: var(--ic-color-info);
+  }
+  .pill {
+    fill: var(--ic-color-accent);
+  }
+  .pill-text {
+    fill: var(--ic-color-on-accent);
+    opacity: 0.7;
+  }
+  .cell {
+    fill: var(--ic-color-panel);
+    stroke: var(--ic-color-line);
+  }
+  .cell.hit {
+    fill: var(--ic-color-accent-tint);
+    stroke: var(--ic-color-accent);
+  }
+  .bar {
+    fill: var(--ic-color-info);
+    opacity: 0.55;
+  }
+  .score {
+    fill: var(--ic-color-panel-2);
+    stroke: var(--ic-color-line);
+  }
+  .score.top {
+    fill: var(--ic-color-accent);
+    stroke: var(--ic-color-accent);
+  }
+  .flow {
+    fill: none;
+    stroke: var(--ic-color-accent-border);
+    stroke-width: 2;
+    stroke-dasharray: 2 6;
+    stroke-linecap: round;
+  }
+  .core {
+    fill: var(--ic-color-wall);
+    stroke: var(--ic-color-accent);
+    stroke-width: 2.5;
+  }
+  .stroke-info,
+  .stroke-accent {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .stroke-info {
+    stroke: var(--ic-color-info);
+  }
+  .stroke-accent {
+    stroke: var(--ic-color-accent);
+  }
+  .dot-accent {
+    fill: var(--ic-color-accent);
+  }
+  .dot-soft {
+    fill: var(--ic-color-line);
+  }
+  .gate {
+    fill: var(--ic-color-accent-tint);
+    stroke: var(--ic-color-accent);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  .tick,
+  .cross {
+    fill: none;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tick {
+    stroke: var(--ic-color-success);
+  }
+  .cross {
+    stroke: var(--ic-color-danger);
+  }
+  .pass {
+    fill: none;
+    stroke: var(--ic-color-success);
+    stroke-width: 2.5;
+  }
+  .axis {
+    stroke: var(--ic-color-line);
+    stroke-width: 2;
+  }
+  .span {
+    fill: var(--ic-color-panel);
+    stroke: var(--ic-color-line);
+  }
+  .span.info {
+    fill: var(--ic-color-info);
+    opacity: 0.55;
+  }
+  .span.accent {
+    fill: var(--ic-color-accent);
+  }
+  .span.faint {
+    opacity: 0.5;
+  }
+  .cursor {
+    fill: var(--ic-color-accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .flow {
+      animation: ill-flow 3s linear infinite;
+    }
+    .cursor {
+      animation: ill-blink 1s steps(2) infinite;
+    }
+  }
+  @keyframes ill-flow {
+    to {
+      stroke-dashoffset: -32;
+    }
+  }
+  @keyframes ill-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>

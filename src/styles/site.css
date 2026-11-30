@@ -10,6 +10,7 @@
 
 html {
   background: var(--ic-color-bg);
+  scroll-padding-top: var(--ic-header-height);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -28,6 +29,62 @@ body {
 
 main {
   flex: 1;
+  position: relative;
+  z-index: 1;
+  overflow-x: clip;
+}
+
+/* The constellation sits behind everything, never takes the pointer. */
+.constellation {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.waves {
+  display: block;
+  width: 100%;
+  height: var(--ic-space-9);
+  pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+  .waves {
+    height: calc(var(--ic-space-9) * 1.5);
+  }
+}
+
+/* HUD corners: small brackets that frame key media. */
+.hud {
+  position: relative;
+}
+
+.hud::before,
+.hud::after {
+  content: "";
+  position: absolute;
+  width: var(--ic-space-5);
+  height: var(--ic-space-5);
+  border: var(--ic-border-strong-width) solid var(--ic-color-info);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hud::before {
+  top: calc(-1 * var(--ic-space-1));
+  left: calc(-1 * var(--ic-space-1));
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.hud::after {
+  bottom: calc(-1 * var(--ic-space-1));
+  right: calc(-1 * var(--ic-space-1));
+  border-left: 0;
+  border-top: 0;
 }
 
 img,
@@ -41,19 +98,38 @@ h2,
 h3 {
   font-family: var(--ic-font-display);
   line-height: var(--ic-leading-tight);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--ic-tracking-heading);
   margin: 0;
   text-wrap: balance;
 }
 
+/* Headlines: condensed capitals (Bebas Neue). Body text stays the system font. */
+h1,
+h2 {
+  font-family: var(--ic-font-headline);
+  font-weight: var(--ic-weight-regular);
+  text-transform: uppercase;
+  letter-spacing: var(--ic-tracking-headline);
+  line-height: var(--ic-leading-display);
+}
+
 h1 {
-  font-size: var(--ic-text-4xl);
-  font-weight: var(--ic-weight-heavy);
+  font-size: var(--ic-text-5xl);
 }
 
 h2 {
-  font-size: var(--ic-text-3xl);
-  font-weight: var(--ic-weight-heavy);
+  font-size: var(--ic-text-4xl);
+}
+
+/* Small labels: capitals with wide spacing. */
+.kicker,
+.kind,
+.crumbs,
+.label {
+  text-transform: uppercase;
+  letter-spacing: var(--ic-tracking-label);
+  font-size: var(--ic-text-xs);
+  font-weight: var(--ic-weight-medium);
 }
 
 h3 {
@@ -172,7 +248,7 @@ ol {
   justify-content: center;
   min-height: var(--ic-space-7);
   padding: var(--ic-space-2) var(--ic-space-5);
-  border-radius: var(--ic-radius-md);
+  border-radius: var(--ic-radius-pill);
   border: var(--ic-border-width) solid var(--ic-color-accent);
   font-weight: var(--ic-weight-medium);
   text-decoration: none;
@@ -279,6 +355,7 @@ ol {
 
 .step-number {
   font-family: var(--ic-font-mono);
+  letter-spacing: var(--ic-tracking-body);
   color: var(--ic-color-accent);
   font-size: var(--ic-text-sm);
   font-weight: var(--ic-weight-medium);
@@ -330,4 +407,222 @@ td {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* ---------- Product-page layout (visual direction C) ---------- */
+
+/* A full-width wrapper for wide media sections. */
+.wrap-wide {
+  width: 100%;
+  max-width: var(--ic-layout-wide-max);
+  margin-inline: auto;
+  padding-inline: var(--ic-space-4);
+}
+
+@media (min-width: 48rem) {
+  .wrap-wide {
+    padding-inline: var(--ic-space-6);
+  }
+}
+
+/* One idea per screen: large, centred sections with generous space. */
+.stage {
+  padding-block: var(--ic-layout-section-gap);
+}
+
+.stage-head {
+  display: grid;
+  gap: var(--ic-space-4);
+  justify-items: center;
+  text-align: center;
+  max-width: var(--ic-layout-content-max);
+  margin-inline: auto;
+}
+
+.stage-head > .headline {
+  max-width: 20ch;
+}
+
+.stage-head > .subhead {
+  max-width: var(--ic-layout-prose-max);
+}
+
+.display {
+  font-size: var(--ic-text-6xl);
+  line-height: var(--ic-leading-display);
+}
+
+.headline {
+  font-size: var(--ic-text-5xl);
+}
+
+.subhead {
+  font-size: var(--ic-text-subhead);
+  line-height: var(--ic-leading-snug);
+  color: var(--ic-color-soft);
+  font-weight: var(--ic-weight-medium);
+}
+
+.accent-text {
+  color: var(--ic-color-accent);
+}
+
+/* A text link styled as the quiet partner of the primary button. */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ic-space-7);
+  font-weight: var(--ic-weight-medium);
+  text-decoration: none;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+}
+
+.actions-centre {
+  justify-content: center;
+  align-items: center;
+}
+
+/* Split: text beside media, alternating sides on wide screens. */
+.split {
+  display: grid;
+  gap: var(--ic-space-6);
+  align-items: center;
+}
+
+.split-text {
+  display: grid;
+  gap: var(--ic-space-4);
+  align-content: start;
+}
+
+.split-text p {
+  font-size: var(--ic-text-lg);
+  color: var(--ic-color-soft);
+}
+
+@media (min-width: 64rem) {
+  .split {
+    grid-template-columns: 1fr 1.15fr;
+    gap: var(--ic-space-8);
+  }
+  .split.flip > :first-child {
+    order: 2;
+  }
+}
+
+/* Media frames: real screenshots, video and illustrations, with the glow. */
+.media-frame {
+  margin: 0;
+  display: grid;
+  gap: var(--ic-space-2);
+}
+
+.media-frame > :first-child {
+  border-radius: var(--ic-radius-xl);
+  overflow: hidden;
+  box-shadow: 0 var(--ic-space-6) var(--ic-space-9) var(--ic-color-media-glow);
+  border: var(--ic-border-width) solid var(--ic-color-hairline);
+  background: var(--ic-color-panel-2);
+}
+
+.media-frame img,
+.media-frame video,
+.media-frame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.media-frame figcaption {
+  font-size: var(--ic-text-xs);
+  color: var(--ic-color-soft);
+}
+
+/* Tiles: rounded surfaces for short facts in a grid. */
+.tiles {
+  list-style: none;
+  display: grid;
+  gap: var(--ic-space-4);
+}
+
+@media (min-width: 48rem) {
+  .tiles {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30ch), 1fr));
+  }
+}
+
+.tile {
+  border-radius: var(--ic-radius-2xl);
+  background: var(--ic-color-raised);
+  border: var(--ic-border-width) solid var(--ic-color-hairline);
+  padding: var(--ic-space-6) var(--ic-space-5);
+  display: grid;
+  gap: var(--ic-space-2);
+  align-content: start;
+}
+
+.tile h3 {
+  font-size: var(--ic-text-2xl);
+  letter-spacing: var(--ic-tracking-heading);
+}
+
+.tile p {
+  color: var(--ic-color-soft);
+}
+
+/* ---------- Motion ----------
+   Sections marked .reveal rise into place as they enter the viewport.
+   Scroll-driven animations where supported; elsewhere a small script adds
+   .is-visible. Without JavaScript, and under reduced motion, everything is
+   simply shown. Only transform and opacity animate. */
+@keyframes ic-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--ic-space-6));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .reveal {
+      animation: ic-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+
+  @supports not ((animation-timeline: view()) and (animation-range: entry)) {
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(var(--ic-space-6));
+      transition:
+        opacity var(--ic-duration-reveal) var(--ic-ease-reveal),
+        transform var(--ic-duration-reveal) var(--ic-ease-reveal);
+    }
+    .js .reveal.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* The one orchestrated moment: the hero lines arrive in turn. */
+  .hero-in > * {
+    animation: ic-rise var(--ic-duration-reveal) var(--ic-ease-reveal) both;
+  }
+  .hero-in > :nth-child(2) {
+    animation-delay: calc(var(--ic-duration-fast) * 1);
+  }
+  .hero-in > :nth-child(3) {
+    animation-delay: calc(var(--ic-duration-fast) * 2);
+  }
+  .hero-in > :nth-child(4) {
+    animation-delay: calc(var(--ic-duration-fast) * 3);
+  }
 }

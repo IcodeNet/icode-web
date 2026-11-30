@@ -1,6 +1,6 @@
 # Vendored design tokens
 
-`icodenet-icode-design-tokens-0.1.0.tgz` is `npm pack` of IcodeNet/icode-design-tokens at the commit in `TOKENS_COMMIT` (53f5b69). The tokens repository is private, so CI installs this tarball and needs no secrets.
+`icodenet-icode-design-tokens-0.2.0.tgz` is `npm pack` of IcodeNet/icode-design-tokens at the commit in `TOKENS_COMMIT` (3575211, v0.2 on main). The tokens repository is private, so CI installs this tarball and needs no secrets.
 
 It is replaced by the private GitHub Packages package once that is set up: change the one `@icodenet/icode-design-tokens` line in `package.json`. Imports use the package name, so no source file changes.
 

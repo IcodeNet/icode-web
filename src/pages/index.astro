@@ -1,99 +1,187 @@
 ---
 import Base from "../layouts/Base.astro";
-import HeroTrace from "../components/HeroTrace.astro";
-import LevelsTrace from "../components/LevelsTrace.astro";
-import StepsTrace from "../components/StepsTrace.astro";
-import WorkList from "../components/WorkList.astro";
+import Humanoid from "../components/Humanoid.astro";
+import Video from "../components/Video.astro";
+import Illustration from "../components/Illustration.astro";
 import Closing from "../components/Closing.astro";
-import { work, clients } from "../lib/content";
+import Explode from "../components/Explode.astro";
+import { services, clients, workBySlug } from "../lib/content";
 import { url, mailto } from "../lib/url";
 import { getCollection } from "astro:content";
 
 const insights = (await getCollection("insights")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+const enterprise = workBySlug("enterprise-knowledge")!;
+const steps = [
+  { name: "Map", text: "We sit with the people who run the process and write down how it really works, exceptions included." },
+  { name: "Validate", text: "Together we pick the steps that are safe to hand over: reversible, well bounded and done many times a day." },
+  { name: "Automate", text: "An agent built for your domain, data and rules takes those steps, behind approval gates, and saves money from the first weeks." },
+  { name: "Measure and grow", text: "Evals and tracing show what it does and what it saves. Each next step is added only when the numbers say it is ready." },
+];
 ---
-<Base title="iCode.net" description="iCode.net Limited builds retrieval systems, agents and AI products that cite their sources, ask before they act and prove they work, and trains teams to build them.">
-  <section class="wrap hero">
-    <div class="hero-text">
-      <h1>AI that cites its sources, asks before it acts and proves it works.</h1>
-      <p class="lead">We build retrieval systems, agents and AI products for teams that need them to be right, and we train your engineers to build them too. Each engagement gets a senior team assembled for the work.</p>
-      <div class="actions">
+<Base title="iCode.net" description="iCode.net Limited builds domain-specific AI agents that take the safe, repetitive work off your team first, so your people do less and deliver more. We also train teams to build them.">
+  <section class="stage hero" aria-labelledby="hero-heading">
+    <div class="wrap stage-head hero-in">
+      <p class="label hero-label">Domain-specific AI agents</p>
+      <h1 id="hero-heading" class="display">Do less.<br /><span class="accent-text">Deliver more.</span></h1>
+      <p class="subhead">Agents tailored to how your business really runs, starting with the safe work.</p>
+      <div class="actions actions-centre">
         <a class="button button-primary" href={mailto()}>Talk to us about your project</a>
-        <a class="button button-quiet" href="#levels">How we can help</a>
+        <a class="text-link" href="#safe-work">How we start ›</a>
       </div>
     </div>
-    <HeroTrace />
-  </section>
-
-  <section class="section" id="levels" aria-labelledby="levels-heading">
-    <div class="wrap two-col">
-      <div class="section-head sticky">
-        <h2 id="levels-heading">Direction, Build, Assure</h2>
-        <p class="soft">Start wherever you are. Most clients begin with direction, some arrive with a system to build, and some need to know whether the one they have can be trusted.</p>
-      </div>
-      <LevelsTrace />
+    <div class="wrap hero-art reveal">
+      <Humanoid label="Illustration: a head in profile, human at the front and AI machinery at the back, sending out passages that each carry a citation, with a check mark" />
     </div>
+    <canvas class="waves hero-waves" data-waves aria-hidden="true"></canvas>
   </section>
 
-  <section class="section band" aria-labelledby="work-heading">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="work-heading">Work that runs</h2>
-        <p class="soft">Client work first, described without naming the client. Then our own products, courses and open-source tools, which you can read, run and test.</p>
+  <section class="stage" id="safe-work" aria-labelledby="safe-heading">
+    <div class="wrap-wide split">
+      <div class="split-text reveal">
+        <h2 id="safe-heading" class="headline">We start with the safe work.</h2>
+        <p>Your people spend hours on steps a well-built agent can do: looking things up, checking, copying between systems, drafting the same reply. We take those off them first, so they have time for the work only they can do.</p>
+        <p>Every engagement is run by a senior team assembled for your domain.</p>
       </div>
-      <WorkList items={work} />
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="clients-heading">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="clients-heading">Twenty years of delivery behind the AI</h2>
-        <p class="soft">Our engineers build software for banks, betting firms, broadcasters, motorsport and retail analytics. That work shapes our habits: tests first, small changes, nothing shipped without review.</p>
-      </div>
-      <ul class="clients">
-        {clients.map((c) => <li>{c.name}</li>)}
-      </ul>
-      <p class="more"><a href={url("/about/#clients")}>The kind of work for each client</a></p>
+      <ol class="steps reveal">
+        {steps.map((s, i) => (
+          <li>
+            <span class="step-number">{String(i + 1).padStart(2, "0")}</span>
+            <h3>{s.name}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
-  <section class="section band" aria-labelledby="how-heading">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="how-heading">How an engagement runs</h2>
-        <p class="soft">Nothing is built before you agree a written proposal, and every step ends with something you can see working.</p>
-      </div>
-      <StepsTrace />
+  <section class="stage band" aria-labelledby="eunomia-heading">
+    <div class="wrap stage-head reveal">
+      <p class="kicker">Eunomia, our governed assistant</p>
+      <h2 id="eunomia-heading" class="headline">Every answer checked, before it reaches your customer.</h2>
+      <p class="subhead">Figures from the customer's own records, checked against the evidence, consent and a human reviewer before anything goes further, and every turn traced.</p>
+    </div>
+    <div class="wrap film reveal">
+      <Video name="eunomia-platforms" title="Eunomia for savings platforms" caption="Eunomia for savings platforms, filmed from the running product" length="2:23" />
+    </div>
+    <div class="wrap centre reveal">
+      <a class="button button-quiet" href={url("/work/eunomia/")}>How Eunomia works</a>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="training-heading">
-    <div class="wrap two-col">
-      <div class="section-head">
-        <h2 id="training-heading">Training your team, hands on</h2>
-        <p class="soft">We train companies on AI principles, agentic development, RAG, agents and MCP, and on setting up Codex, Claude and Cursor for a whole team. Every course runs in Icode Workshop, so engineers write and test real code from the first hour.</p>
-        <p><a class="button button-quiet" href={url("/training/")}>See the training</a></p>
+  <section class="stage" aria-labelledby="client-heading">
+    <div class="wrap-wide split flip">
+      <div class="split-text reveal">
+        <p class="kicker">{enterprise.kind}</p>
+        <h2 id="client-heading" class="headline">Knowledge where engineers already work.</h2>
+        <p>For an investment platform: answers from runbooks and tickets inside the IDE and chat, a rating on every AI suggestion that keeps the answers honest, and a monthly defect report for product directors.</p>
+        <p><a class="text-link" href={url("/work/enterprise-knowledge/")}>Read the case study ›</a></p>
       </div>
-      <figure class="panel shot">
+      <figure class="media-frame reveal">
+        <div class="art"><Illustration kind="rag" /></div>
+        <figcaption>Illustrative: passages retrieved from runbooks and tickets become one cited answer.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="stage" aria-labelledby="homer-heading">
+    <div class="wrap-wide split">
+      <div class="split-text reveal">
+        <p class="kicker">Homer AI, a free course</p>
+        <h2 id="homer-heading" class="headline">Build your own LLM. On a laptop.</h2>
+        <p>A GPT-style model from scratch, trained on Homer's Greek in minutes with no GPU, then called by Claude through MCP. The fastest way we know to understand what every AI agent runs on.</p>
+        <p class="links-row">
+          <a class="text-link" href={url("/work/homer-ai/")}>About the course ›</a>
+          <a class="text-link" href="https://github.com/IcodeNet/homer-ai">Homer AI on GitHub ›</a>
+        </p>
+      </div>
+      <div class="reveal">
+        <Video name="homer-ai-overview" title="Homer AI overview" caption="Homer AI: why build a tiny LLM, and the five steps" length="1:42" />
+      </div>
+    </div>
+  </section>
+
+  <section class="stage band" aria-labelledby="services-heading">
+    <div class="wrap stage-head reveal">
+      <h2 id="services-heading" class="headline">What we build with you</h2>
+      <p class="subhead">Start with direction, build what pays, and assure it from the first day.</p>
+    </div>
+    <ul class="wrap-wide service-tiles">
+      {services.map((s) => (
+        <li class="tile reveal">
+          <div class="tile-art"><Illustration kind={s.art} /></div>
+          <h3><a href={url(`/services/${s.slug}/`)}>{s.title}</a></h3>
+          <p>{s.short}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="stage" aria-labelledby="inside-heading">
+    <div class="wrap stage-head reveal">
+      <p class="kicker">Look inside</p>
+      <h2 id="inside-heading" class="headline">What it is made of, and how we help.</h2>
+      <p class="subhead">Open each one to see its parts, what each part does, and what we do to make it work for your business.</p>
+    </div>
+    <div class="wrap explode-wrap">
+      <Explode />
+    </div>
+  </section>
+
+  <section class="stage" aria-labelledby="ask-heading">
+    <div class="wrap-wide split flip">
+      <div class="split-text reveal">
+        <p class="kicker">Live demo</p>
+        <h2 id="ask-heading" class="headline">Ask it anything. It shows its working.</h2>
+        <p>Ask Byron is a guarded RAG assistant on Azure: guards before the model, hybrid search in Azure AI Search, a grounded answer streamed back and checked for personal data, with each stage shown as it runs.</p>
+        <p class="links-row">
+          <a class="text-link" href="https://thankful-bay-0edf68503.7.azurestaticapps.net/">Try Ask Byron ›</a>
+          <a class="text-link" href={url("/work/ask-byron/")}>How it is built ›</a>
+        </p>
+      </div>
+      <figure class="media-frame reveal">
+        <div class="art"><Illustration kind="search" /></div>
+        <figcaption>Illustrative: a question, hybrid search over the index, and ranked passages.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="stage band" aria-labelledby="clients-heading">
+    <div class="wrap stage-head reveal">
+      <h2 id="clients-heading" class="headline">Twenty years of delivery behind the AI.</h2>
+      <p class="subhead">Our engineers build software for banks, betting firms, broadcasters, motorsport and retail analytics.</p>
+    </div>
+    <ul class="wrap clients reveal">
+      {clients.map((c) => <li>{c.name}</li>)}
+    </ul>
+    <p class="wrap centre"><a class="text-link" href={url("/about/#clients")}>The kind of work for each client ›</a></p>
+  </section>
+
+  <section class="stage" aria-labelledby="training-heading">
+    <div class="wrap-wide split">
+      <div class="split-text reveal">
+        <p class="kicker">Training</p>
+        <h2 id="training-heading" class="headline">Your team, hands on.</h2>
+        <p>We train companies on AI principles, agentic development, RAG, agents and MCP, and on setting up Codex, Claude and Cursor for a whole team. Every course runs in Icode Workshop, so engineers write and test real code from the first hour.</p>
+        <p><a class="text-link" href={url("/training/")}>See the training ›</a></p>
+      </div>
+      <figure class="media-frame reveal">
         <a href={url("/images/workshop-live-preview.webp")}>
           <picture>
             <source media="(max-width: 47.99rem)" srcset={url("/images/workshop-live-preview-narrow.webp")} width="800" height="395" />
             <img src={url("/images/workshop-live-preview.webp")} alt="Icode Workshop: a lesson beside the code workbench, with Run tests, file actions and the editor" width="1200" height="750" loading="lazy" decoding="async" />
           </picture>
         </a>
-        <figcaption class="illustrative">Icode Workshop, captured from its automated learner journeys. Select the image to open it full size.</figcaption>
+        <figcaption>Icode Workshop, captured from its automated learner journeys. Select the image to open it full size.</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="section band" aria-labelledby="insights-heading">
+  <section class="stage band" aria-labelledby="insights-heading">
     <div class="wrap">
-      <div class="section-head">
-        <h2 id="insights-heading">Insights</h2>
-      </div>
+      <h2 id="insights-heading" class="headline centre-text reveal">Insights</h2>
       <ul class="insights">
         {insights.map((post) => (
-          <li>
+          <li class="reveal">
             <h3><a href={url(`/insights/${post.id}/`)}>{post.data.title}</a></h3>
             <p class="soft">{post.data.description}</p>
           </li>
@@ -102,72 +190,129 @@ const insights = (await getCollection("insights")).sort((a, b) => b.data.date.va
     </div>
   </section>
 
-  <Closing />
+  <Closing heading="Tell us what you would like to stop doing" text="Bring a process, a worry or a codebase. We come back with a short written view of what we would automate first, what it would save and what it would take." />
 </Base>
 
 <style>
   .hero {
-    display: grid;
-    gap: var(--ic-space-7);
-    padding-block: var(--ic-space-8);
-    align-items: center;
+    padding-bottom: 0;
   }
-  .hero-text {
-    display: grid;
-    gap: var(--ic-space-5);
+  .hero + .stage {
+    padding-top: var(--ic-space-6);
   }
-  @media (min-width: 64rem) {
-    .hero {
-      grid-template-columns: 1.25fr 1fr;
-      padding-block: var(--ic-space-9);
+  @media (min-width: 48rem) {
+    .hero + .stage {
+      padding-top: var(--ic-layout-section-gap);
     }
   }
-  .two-col {
-    display: grid;
-    gap: var(--ic-space-6);
+  .hero-label {
+    color: var(--ic-color-soft);
   }
-  @media (min-width: 64rem) {
-    .two-col {
-      grid-template-columns: 1fr 1.4fr;
-      gap: var(--ic-space-8);
-      align-items: start;
-    }
-    .sticky {
-      position: sticky;
-      top: var(--ic-space-6);
-    }
+  .hero-art {
+    max-width: var(--ic-layout-prose-max);
+    margin-top: var(--ic-space-7);
+  }
+  .kicker {
+    color: var(--ic-color-accent);
+    font-size: var(--ic-text-sm);
   }
   .band {
     background: var(--ic-color-surface);
     border-block: var(--ic-border-width) solid var(--ic-color-hairline);
   }
+  .steps {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-4);
+  }
+  @media (min-width: 48rem) {
+    .steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .steps li {
+    border-radius: var(--ic-radius-2xl);
+    background: var(--ic-color-raised);
+    border: var(--ic-border-width) solid var(--ic-color-hairline);
+    padding: var(--ic-space-5);
+    display: grid;
+    gap: var(--ic-space-2);
+    align-content: start;
+  }
+  .steps h3 {
+    font-size: var(--ic-text-2xl);
+  }
+  .steps p {
+    color: var(--ic-color-soft);
+  }
+  .explode-wrap {
+    margin-top: var(--ic-space-7);
+  }
+  .film {
+    margin-top: var(--ic-space-7);
+    max-width: var(--ic-layout-wide-max);
+  }
+  .centre,
+  .centre-text {
+    text-align: center;
+  }
+  .centre {
+    margin-top: var(--ic-space-6);
+  }
+  .art {
+    padding: var(--ic-space-4);
+  }
+  .links-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ic-space-2) var(--ic-space-5);
+  }
+  .service-tiles {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-4);
+    margin-top: var(--ic-space-7);
+  }
+  @media (min-width: 48rem) {
+    .service-tiles {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 72rem) {
+    .service-tiles {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .service-tiles a {
+    color: var(--ic-color-ink);
+    text-decoration: none;
+  }
+  .service-tiles a:hover {
+    text-decoration: underline;
+  }
+  .tile-art {
+    border-radius: var(--ic-radius-xl);
+    background: var(--ic-color-panel-2);
+    padding: var(--ic-space-3);
+    margin-bottom: var(--ic-space-3);
+  }
   .clients {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: var(--ic-space-3) var(--ic-space-6);
+    margin-top: var(--ic-space-7);
     font-family: var(--ic-font-display);
     font-size: var(--ic-text-xl);
     font-weight: var(--ic-weight-bold);
     color: var(--ic-color-soft);
   }
-  .more {
-    margin-top: var(--ic-space-5);
-  }
-  .shot {
-    margin: 0;
-    padding: var(--ic-space-3);
-    display: grid;
-    gap: var(--ic-space-2);
-  }
-  .shot img {
-    border-radius: var(--ic-radius-md);
-    display: block;
-  }
   .insights {
     list-style: none;
     display: grid;
     gap: var(--ic-space-6);
+    margin-top: var(--ic-space-7);
   }
   @media (min-width: 48rem) {
     .insights {
