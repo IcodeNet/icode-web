@@ -1,0 +1,196 @@
+---
+import Base from "../../layouts/Base.astro";
+import Closing from "../../components/Closing.astro";
+import LevelsTrace from "../../components/LevelsTrace.astro";
+import StepsTrace from "../../components/StepsTrace.astro";
+import WorkList from "../../components/WorkList.astro";
+import { services, levelById, workBySlug, type Service, type CaseStudy } from "../../lib/content";
+import { url, mailto } from "../../lib/url";
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}
+const { service } = Astro.props as { service: Service };
+const level = levelById(service.level);
+const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
+---
+<Base title={service.title} description={service.short}>
+  <section class="wrap page-hero">
+    <p class="crumbs"><a href={url("/services/")}>Services</a> / {level.name}</p>
+    <h1>{service.title}</h1>
+    <p class="lead">{service.short}</p>
+    <div class="in-short panel">
+      <h2 class="in-short-title">The short version</h2>
+      <p>{service.inShort}</p>
+    </div>
+    <div class="actions">
+      <a class="button button-primary" href={mailto(`About ${service.title}`)}>Talk to us about your project</a>
+      <a class="button button-quiet" href="#how">How an engagement runs</a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="what">
+    <div class="wrap prose">
+      <h2 id="what">What this covers</h2>
+      {service.whatItIs.map((p) => <p>{p}</p>)}
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="split">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="split">What the system does, and what your people keep</h2>
+        <p class="soft">Every system we build has a clear line between what it does on its own and what stays with a person.</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <caption class="visually-hidden">What the system does and what your people keep, by task</caption>
+          <thead>
+            <tr><th scope="col">Task</th><th scope="col">The system</th><th scope="col">Your people</th></tr>
+          </thead>
+          <tbody>
+            {service.pairs.map((p) => (
+              <tr><th scope="row">{p.task}</th><td data-label="The system">{p.system}</td><td data-label="Your people">{p.people}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="get">
+    <div class="wrap two">
+      <div>
+        <h2 id="get">Deliverables</h2>
+        <p class="soft get-note">The exact scope is in the written proposal. These are the usual deliverables.</p>
+      </div>
+      <ul class="deliverables">
+        {service.deliverables.map((d) => <li>{d}</li>)}
+      </ul>
+    </div>
+    <div class="wrap stack">
+      <h3>Typical stack</h3>
+      <ul class="tags">
+        {service.stack.map((t) => <li>{t}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how">How an engagement runs</h2>
+        <p class="soft">Nothing is built before you agree the proposal. A senior team, assembled for your requirements, stays with the work from first slice to handover.</p>
+      </div>
+      <StepsTrace />
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="section" aria-labelledby="related">
+      <div class="wrap">
+        <div class="section-head"><h2 id="related">Related work</h2></div>
+        <WorkList items={related} />
+      </div>
+    </section>
+  )}
+
+  <section class="section band" aria-labelledby="fits">
+    <div class="wrap">
+      <div class="section-head"><h2 id="fits">How it connects</h2></div>
+      <LevelsTrace current={service.level} />
+    </div>
+  </section>
+
+  <Closing heading={`Talk to us about ${service.title.toLowerCase()}`} subject={`About ${service.title}`} />
+</Base>
+
+<style>
+  .in-short {
+    display: grid;
+    gap: var(--ic-space-2);
+    max-width: var(--ic-layout-prose-max);
+    border-left: var(--ic-border-strong-width) solid var(--ic-color-accent);
+  }
+  .in-short-title {
+    font-size: var(--ic-text-body);
+    font-family: var(--ic-font-ui);
+    letter-spacing: normal;
+    color: var(--ic-color-accent);
+  }
+  .band {
+    background: var(--ic-color-surface);
+    border-block: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  .two {
+    display: grid;
+    gap: var(--ic-space-5);
+  }
+  @media (min-width: 64rem) {
+    .two {
+      grid-template-columns: 1fr 2fr;
+      column-gap: var(--ic-space-8);
+    }
+  }
+  .get-note {
+    margin-top: var(--ic-space-2);
+  }
+  .deliverables {
+    list-style: none;
+    counter-reset: d;
+    display: grid;
+    gap: var(--ic-space-4);
+  }
+  .deliverables li {
+    counter-increment: d;
+    display: grid;
+    grid-template-columns: var(--ic-space-7) 1fr;
+    font-size: var(--ic-text-lg);
+  }
+  .deliverables li::before {
+    content: counter(d, decimal-leading-zero);
+    font-family: var(--ic-font-mono);
+    color: var(--ic-color-accent);
+    font-size: var(--ic-text-sm);
+    padding-top: var(--ic-space-1);
+  }
+  @media (max-width: 47.99rem) {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    table,
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+    }
+    tr {
+      padding-block: var(--ic-space-4);
+      border-bottom: var(--ic-border-width) solid var(--ic-color-hairline);
+    }
+    th,
+    td {
+      border: 0;
+      padding: var(--ic-space-1) 0;
+    }
+    th {
+      font-size: var(--ic-text-lg);
+    }
+    td::before {
+      content: attr(data-label);
+      display: block;
+      color: var(--ic-color-accent);
+      font-weight: var(--ic-weight-medium);
+    }
+  }
+  .stack {
+    margin-top: var(--ic-space-7);
+    display: grid;
+    gap: var(--ic-space-3);
+  }
+</style>

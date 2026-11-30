@@ -1,0 +1,70 @@
+---
+import { levels, services, type LevelId } from "../lib/content";
+import { url } from "../lib/url";
+interface Props {
+  current?: LevelId;
+  headingLevel?: "h2" | "h3";
+}
+const { current, headingLevel = "h3" } = Astro.props;
+const H = headingLevel;
+---
+<ol class="trace levels">
+  {levels.map((level) => (
+    <li class:list={{ "is-current": level.id === current }}>
+      <div class="level">
+        <p class="step-number">{level.marker}</p>
+        <H class="name">
+          {level.name}
+          {level.id === current && <span class="here">This service</span>}
+        </H>
+        <p class="soft">{level.summary}</p>
+        <ul class="level-services">
+          {services.filter((s) => s.level === level.id).map((s) => (
+            <li><a href={url(`/services/${s.slug}/`)}>{s.title}</a></li>
+          ))}
+        </ul>
+        <p class="bridge">{level.bridge}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .levels {
+    gap: var(--ic-space-7);
+  }
+  .level {
+    display: grid;
+    gap: var(--ic-space-2);
+    max-width: var(--ic-layout-prose-max);
+  }
+  .name {
+    font-size: var(--ic-text-2xl);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--ic-space-3);
+  }
+  .here {
+    font-family: var(--ic-font-ui);
+    font-size: var(--ic-text-sm);
+    font-weight: var(--ic-weight-medium);
+    letter-spacing: normal;
+    color: var(--ic-color-on-accent);
+    background: var(--ic-color-accent);
+    border-radius: var(--ic-radius-pill);
+    padding: 0 var(--ic-space-3);
+  }
+  .level-services {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ic-space-2) var(--ic-space-5);
+    font-weight: var(--ic-weight-medium);
+  }
+  .bridge {
+    font-size: var(--ic-text-sm);
+    color: var(--ic-color-soft);
+    font-style: italic;
+  }
+</style>

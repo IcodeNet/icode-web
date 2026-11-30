@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+import { CONTACT_EMAIL, mailto } from "../lib/url";
+---
+<Base title="Accessibility" description="Accessibility statement for the iCode.net website.">
+  <section class="wrap page-hero"><h1>Accessibility</h1></section>
+  <section class="section first">
+    <div class="wrap prose">
+      <p>We aim for this website to meet WCAG 2.2 at level AA.</p>
+      <ul>
+        <li>Every text colour is checked against its background for AA contrast in the dark, light and high-contrast themes.</li>
+        <li>Every page is tested with axe on a narrow phone screen and a desktop screen, in dark and light themes, on every change.</li>
+        <li>The site works with a keyboard, without JavaScript, and follows your system's light, dark, high-contrast and reduced-motion settings.</li>
+        <li>Pages reflow to a 360-pixel-wide screen without sideways scrolling.</li>
+      </ul>
+      <p>If something does not work for you, email <a href={mailto("Accessibility")}>{CONTACT_EMAIL}</a> with the page and what happened, and we will fix it.</p>
+    </div>
+  </section>
+</Base>
+<style>.first { padding-top: 0; }</style>

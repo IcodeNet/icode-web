@@ -1,0 +1,148 @@
+---
+import { url, CONTACT_EMAIL, mailto } from "../lib/url";
+import { services } from "../lib/content";
+import Logo from "./Logo.astro";
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div class="about">
+      <span class="mark"><Logo kind="mark" /></span>
+      <p>iCode.net Limited builds and teaches AI systems: retrieval, agents and the evaluation that keeps them honest. We assemble a senior team for each engagement.</p>
+    </div>
+    <nav aria-label="Explore">
+      <h2>Explore</h2>
+      <ul>
+        <li><a href={url("/services/")}>Services</a></li>
+        <li><a href={url("/work/")}>Work</a></li>
+        <li><a href={url("/training/")}>Training</a></li>
+        <li><a href={url("/about/")}>About</a></li>
+        <li><a href={url("/insights/")}>Insights</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Services">
+      <h2>Services</h2>
+      <ul>
+        {services.map((s) => <li><a href={url(`/services/${s.slug}/`)}>{s.title}</a></li>)}
+      </ul>
+    </nav>
+    <div>
+      <h2>Connect</h2>
+      <ul>
+        <li><a href={mailto()}>{CONTACT_EMAIL}</a></li>
+        <li><a href="https://github.com/IcodeNet">GitHub</a></li>
+        <li><a href={url("/contact/")}>Contact</a></li>
+      </ul>
+      <div class="theme" data-theme-control hidden>
+        <label for="theme-select">Theme</label>
+        <select id="theme-select">
+          <option value="system">System</option>
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+          <option value="high-contrast">High contrast</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="wrap legal">
+    <p>© {year} iCode.net Limited</p>
+    <ul>
+      <li><a href={url("/privacy/")}>Privacy</a></li>
+      <li><a href={url("/accessibility/")}>Accessibility</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script is:inline>
+  // The theme control appears only when JavaScript runs.
+  (() => {
+    const box = document.querySelector("[data-theme-control]");
+    const select = document.getElementById("theme-select");
+    if (!box || !select) return;
+    const root = document.documentElement;
+    select.value = root.dataset.theme || "system";
+    box.hidden = false;
+    select.addEventListener("change", () => {
+      const value = select.value;
+      if (value === "system") delete root.dataset.theme;
+      else root.dataset.theme = value;
+      try {
+        if (value === "system") localStorage.removeItem("icode-theme");
+        else localStorage.setItem("icode-theme", value);
+      } catch {}
+    });
+  })();
+</script>
+
+<style>
+  .site-footer {
+    border-top: var(--ic-border-width) solid var(--ic-color-hairline);
+    background: var(--ic-color-wall);
+    padding-block: var(--ic-space-7) var(--ic-space-5);
+    font-size: var(--ic-text-sm);
+    color: var(--ic-color-soft);
+  }
+  .grid {
+    display: grid;
+    gap: var(--ic-space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22ch), 1fr));
+  }
+  .mark :global(.logo) {
+    height: var(--ic-space-7);
+  }
+  .about {
+    display: grid;
+    gap: var(--ic-space-3);
+    align-content: start;
+  }
+  h2 {
+    font-family: var(--ic-font-ui);
+    font-size: var(--ic-text-sm);
+    font-weight: var(--ic-weight-bold);
+    letter-spacing: normal;
+    color: var(--ic-color-ink);
+    margin-bottom: var(--ic-space-3);
+  }
+  ul {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-2);
+  }
+  a {
+    color: var(--ic-color-soft);
+  }
+  a:hover {
+    color: var(--ic-color-ink);
+  }
+  .theme {
+    margin-top: var(--ic-space-4);
+    display: grid;
+    gap: var(--ic-space-1);
+    justify-items: start;
+  }
+  .theme[hidden] {
+    display: none;
+  }
+  select {
+    font: inherit;
+    color: var(--ic-color-control-ink);
+    background: var(--ic-color-bg);
+    border: var(--ic-border-width) solid var(--ic-color-control-border);
+    border-radius: var(--ic-radius-md);
+    padding: var(--ic-space-2) var(--ic-space-3);
+    min-height: var(--ic-space-7);
+  }
+  .legal {
+    margin-top: var(--ic-space-6);
+    padding-top: var(--ic-space-4);
+    border-top: var(--ic-border-width) solid var(--ic-color-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ic-space-4);
+    justify-content: space-between;
+  }
+  .legal ul {
+    display: flex;
+    gap: var(--ic-space-4);
+  }
+</style>

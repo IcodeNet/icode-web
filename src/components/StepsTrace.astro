@@ -1,0 +1,24 @@
+---
+import { engagementSteps } from "../lib/content";
+---
+<ol class="trace steps">
+  {engagementSteps.map((step, i) => (
+    <li>
+      <p class="step-number">Step {i + 1}</p>
+      <h3>{step.name}</h3>
+      <p class="soft">{step.text}</p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  @media (min-width: 48rem) {
+    .steps {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--ic-space-7);
+    }
+  }
+  h3 {
+    margin-block: var(--ic-space-1);
+  }
+</style>

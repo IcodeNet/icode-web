@@ -1,0 +1,45 @@
+---
+import Base from "../../layouts/Base.astro";
+import Closing from "../../components/Closing.astro";
+import { getCollection } from "astro:content";
+import { url } from "../../lib/url";
+const posts = (await getCollection("insights")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
+---
+<Base title="Insights" description="Short, practical articles on evaluating coding agents, governed retrieval and turning feedback into checks.">
+  <section class="wrap page-hero">
+    <h1>Insights</h1>
+    <p class="lead">Short, practical notes from the work: what we do, why, and how to try it yourself.</p>
+  </section>
+  <section class="section first">
+    <ul class="wrap posts">
+      {posts.map((post) => (
+        <li>
+          <time datetime={post.data.date.toISOString().slice(0, 10)}>{fmt.format(post.data.date)}</time>
+          <h2><a href={url(`/insights/${post.id}/`)}>{post.data.title}</a></h2>
+          <p class="soft">{post.data.description}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <Closing />
+</Base>
+<style>
+  .first { padding-top: 0; }
+  .posts {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-6);
+  }
+  .posts li {
+    display: grid;
+    gap: var(--ic-space-2);
+    max-width: var(--ic-layout-prose-max);
+    padding-top: var(--ic-space-5);
+    border-top: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  h2 { font-size: var(--ic-text-2xl); }
+  h2 a { color: var(--ic-color-ink); }
+  h2 a:hover { color: var(--ic-color-link); }
+  time { font-size: var(--ic-text-sm); color: var(--ic-color-soft); }
+</style>

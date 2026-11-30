@@ -1,0 +1,23 @@
+---
+import { mailto, url } from "../lib/url";
+interface Props {
+  heading?: string;
+  text?: string;
+  subject?: string;
+}
+const {
+  heading = "Tell us what you want AI to do",
+  text = "There is no charge for the first call. Bring a use case, a worry or a codebase; we come back with a short written view of what we would do and what it would take.",
+  subject = "About a project",
+} = Astro.props;
+---
+<section class="section closing" aria-labelledby="closing-heading">
+  <div class="wrap closing-inner">
+    <h2 id="closing-heading">{heading}</h2>
+    <p class="lead">{text}</p>
+    <div class="actions">
+      <a class="button button-primary" href={mailto(subject)}>Talk to us about your project</a>
+      <a class="button button-quiet" href={url("/services/")}>See all services</a>
+    </div>
+  </div>
+</section>

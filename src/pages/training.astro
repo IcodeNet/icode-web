@@ -1,0 +1,120 @@
+---
+import Base from "../layouts/Base.astro";
+import Closing from "../components/Closing.astro";
+import { url, mailto } from "../lib/url";
+
+const topics = [
+  { title: "AI principles for engineering teams", text: "How models, embeddings and retrieval work, where they fail, and how to tell good output from plausible output." },
+  { title: "Setting up coding agents", text: "Codex, Claude and Cursor configured for a whole team: rules files, MCP servers, safe permissions and what an agent may change without asking." },
+  { title: "Agentic development", text: "Working with agents day to day: specs, small pull requests, independent review, and evals that catch regressions." },
+  { title: "RAG and retrieval", text: "Index design, chunking, hybrid and semantic ranking, access filters and grounded answers with citations." },
+  { title: "Agents and MCP", text: "Tool design, intent routing, approval gates, memory and multi-agent routers, with security testing for prompt injection." },
+  { title: "Evaluation and observability", text: "Labelled sets, LLM-judge harnesses, CI quality gates and tracing." },
+];
+const formats = [
+  { name: "Briefing", length: "Half a day", text: "For leaders and product owners: what AI can do for you, what it costs and how to keep it safe." },
+  { name: "Workshop", length: "Two days", text: "For engineers: hands-on exercises on one topic, on your own machines, with tests that pass when the work is done." },
+  { name: "Programme", length: "Four to eight weeks", text: "For teams adopting AI: weekly sessions, exercises on your codebase and reviews of real work between sessions." },
+];
+---
+<Base title="Training" description="Hands-on company training in Icode Workshop: AI principles, agentic development, RAG, agents and MCP, and setting up Codex, Claude and Cursor.">
+  <section class="wrap page-hero">
+    <h1>Training that ends in working code</h1>
+    <p class="lead">We train companies on AI and agentic development. Every course runs in Icode Workshop, our local workbench, so each lesson sits beside a live workspace and finishes when the tests pass.</p>
+    <div class="actions">
+      <a class="button button-primary" href={mailto("Training for our team")}>Ask about training</a>
+      <a class="button button-quiet" href={url("/work/icode-workshop/")}>About Icode Workshop</a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="topics">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="topics">What we teach</h2>
+        <p class="soft">Pick the topics your team needs; we shape the exercises around your stack, in TypeScript, Python or .NET.</p>
+      </div>
+      <dl class="topics">
+        {topics.map((t) => (
+          <div><dt>{t.title}</dt><dd>{t.text}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="formats">
+    <div class="wrap">
+      <div class="section-head"><h2 id="formats">Formats</h2></div>
+      <ul class="formats">
+        {formats.map((f) => (
+          <li class="panel">
+            <h3>{f.name}</h3>
+            <p class="length">{f.length}</p>
+            <p class="soft">{f.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="course">
+    <div class="wrap prose">
+      <h2 id="course">A full course: Azure AI Search for Apps and Agents</h2>
+      <p>Our course for senior AI engineers builds one governed FAQ knowledge base from index design to agents. Local modules are free and use deterministic fakes; live modules create one tagged Azure resource group and delete it at the end, with prices checked before anything is created.</p>
+      <p>It covers search foundations, index design, provisioning and loading, chunking and embeddings, retrieval modes, governance and security, evaluation, grounded answers, a React app, agents with MCP, and operations.</p>
+      <p><a href={url("/work/azure-ai-search-course/")}>Read about the course</a></p>
+    </div>
+  </section>
+
+  <Closing heading="Plan training for your team" subject="Training for our team" text="Tell us who would attend and what they work on. We reply with a suggested outline, format and price." />
+</Base>
+
+<style>
+  .topics {
+    display: grid;
+    gap: var(--ic-space-5) var(--ic-space-7);
+    margin: 0;
+  }
+  @media (min-width: 48rem) {
+    .topics {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .topics div {
+    display: grid;
+    gap: var(--ic-space-1);
+    border-left: var(--ic-border-strong-width) solid var(--ic-color-accent-border);
+    padding-left: var(--ic-space-4);
+  }
+  dt {
+    font-family: var(--ic-font-display);
+    font-weight: var(--ic-weight-bold);
+    font-size: var(--ic-text-lg);
+  }
+  dd {
+    margin: 0;
+    color: var(--ic-color-soft);
+  }
+  .band {
+    background: var(--ic-color-surface);
+    border-block: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  .formats {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-4);
+  }
+  @media (min-width: 48rem) {
+    .formats {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .formats li {
+    display: grid;
+    gap: var(--ic-space-2);
+    align-content: start;
+  }
+  .length {
+    color: var(--ic-color-accent);
+    font-weight: var(--ic-weight-medium);
+  }
+</style>

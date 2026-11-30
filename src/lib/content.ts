@@ -1,0 +1,418 @@
+// Site content that more than one page uses: the three levels, the services,
+// the engagement steps, the case studies and the clients.
+
+export type LevelId = "direction" | "build" | "assure";
+
+export interface Level {
+  id: LevelId;
+  marker: string;
+  name: string;
+  summary: string;
+  bridge: string;
+}
+
+export const levels: Level[] = [
+  {
+    id: "direction",
+    marker: "Start here",
+    name: "Direction",
+    summary: "Decide where AI pays off, choose the tools, and get your team using them safely.",
+    bridge: "With a direction agreed, we build the first system that proves it.",
+  },
+  {
+    id: "build",
+    marker: "Then",
+    name: "Build",
+    summary: "Retrieval, agents and the product around them, built into the software you already run.",
+    bridge: "Whatever we build, we measure, so you can trust it in production.",
+  },
+  {
+    id: "assure",
+    marker: "Throughout",
+    name: "Assure",
+    summary: "Evaluation, tracing and governance that show what the system does and stop it when it drifts.",
+    bridge: "What the measurements show feeds the next round of direction.",
+  },
+];
+
+export interface Pair {
+  task: string;
+  system: string;
+  people: string;
+}
+
+export interface Service {
+  slug: string;
+  level: LevelId;
+  title: string;
+  short: string;
+  inShort: string;
+  whatItIs: string[];
+  pairs: Pair[];
+  deliverables: string[];
+  stack: string[];
+  related: string[];
+}
+
+export const services: Service[] = [
+  {
+    slug: "ai-strategy-and-enablement",
+    level: "direction",
+    title: "AI strategy and enablement",
+    short: "Find the use cases worth building, pick the coding agents and models, and bring the team with you.",
+    inShort:
+      "Two to four weeks with your leads and engineers. You end with a ranked list of use cases, a tool choice backed by trials on your own code, and a team that knows how to use it.",
+    whatItIs: [
+      "Most teams already use AI somewhere. What is usually missing is a shared view of where it helps, which tools are allowed, and how to tell good output from plausible output.",
+      "We run short trials of coding agents (Codex, Claude, Cursor, Copilot, Gemini) on your repositories, score the results with simple evals, and turn what works into a written way of working.",
+    ],
+    pairs: [
+      {
+        task: "Use-case triage",
+        system: "Scores candidate use cases on value, data readiness and risk.",
+        people: "Your leads decide which ones to fund.",
+      },
+      {
+        task: "Coding-agent trials",
+        system: "Agents attempt real tickets on your code; results are scored the same way each time.",
+        people: "Senior engineers review every change and set the pass bar.",
+      },
+      {
+        task: "Ways of working",
+        system: "Shared rules files, prompts and MCP connections for every developer.",
+        people: "The team owns the rules and changes them as they learn.",
+      },
+    ],
+    deliverables: [
+      "A ranked use-case list with the reasoning behind each score",
+      "A coding-agent comparison on your own code, with the eval scripts",
+      "Team rules files, permission settings and a starter MCP set",
+      "Two hands-on sessions for engineers and one for product leads",
+      "A 90-day plan with owners and measures",
+    ],
+    stack: ["Codex", "Claude", "Cursor", "Copilot", "Gemini", "MCP", "Evals"],
+    related: ["icode-workshop", "enterprise-knowledge"],
+  },
+  {
+    slug: "training-and-workshops",
+    level: "direction",
+    title: "Training and workshops",
+    short: "Hands-on courses that run in Icode Workshop: your engineers write and test real code from the first hour.",
+    inShort:
+      "From a half-day briefing to a multi-week programme. Every session is hands-on, runs on your engineers' own machines, and leaves them with working code and tests.",
+    whatItIs: [
+      "Slides do not change how a team works; practice does. Our courses run in Icode Workshop, a local workbench where each lesson sits beside a live workspace with tests that pass when the exercise is done.",
+      "Topics range from the principles of AI and setting up coding agents to RAG, agents, MCP and evaluation, and we tailor the exercises to your stack.",
+    ],
+    pairs: [
+      {
+        task: "Exercises",
+        system: "Each step has a starter, a solution and tests that run locally.",
+        people: "Engineers write the code and see their own tests pass.",
+      },
+      {
+        task: "Coding-agent setup",
+        system: "Codex, Claude and Cursor configured with rules, MCP servers and safe permissions.",
+        people: "Your team decides what agents may touch and what needs a person.",
+      },
+      {
+        task: "Progress",
+        system: "Completion and check questions are saved on each machine.",
+        people: "Trainers review the work and adjust the pace.",
+      },
+    ],
+    deliverables: [
+      "A course plan shaped around your stack and goals",
+      "Icode Workshop set up on every attendee's machine",
+      "Hands-on sessions led by practising engineers",
+      "The course material, kept by your team after the course",
+      "A short written review of where the team is and what to practise next",
+    ],
+    stack: ["Icode Workshop", "TypeScript", "Python", ".NET", "Codex", "Claude", "Cursor"],
+    related: ["icode-workshop", "azure-ai-search-course"],
+  },
+  {
+    slug: "rag-and-knowledge-systems",
+    level: "build",
+    title: "RAG and knowledge systems",
+    short: "Search and grounded answers over your own documents, with citations, access rules and the option to say “I don't know”.",
+    inShort:
+      "We design the index, the retrieval and the answer step together, so answers cite their sources, respect who may see what, and abstain when the evidence is thin.",
+    whatItIs: [
+      "Retrieval-augmented generation (RAG) answers questions from your documents instead of from a model's memory. The hard part is not the model; it is the index, the access rules and knowing when retrieval has failed.",
+      "We build on Azure AI Search, Qdrant or ChromaDB, combine keyword, vector and semantic ranking, and test retrieval on a labelled set before any answer reaches a user.",
+    ],
+    pairs: [
+      {
+        task: "Retrieval",
+        system: "Finds the passages most likely to answer, filtered by the user's access.",
+        people: "Content owners decide what is indexed and who may see it.",
+      },
+      {
+        task: "Answers",
+        system: "Writes an answer that cites each passage it uses, or abstains.",
+        people: "Users see the sources and can check them.",
+      },
+      {
+        task: "Approval",
+        system: "Holds new or changed content until it is approved.",
+        people: "Reviewers approve what goes live.",
+      },
+    ],
+    deliverables: [
+      "An index design with field, analyzer and chunking choices explained",
+      "Loading pipelines for your sources, with access filters",
+      "A grounded-answer API with citations and abstention",
+      "A labelled evaluation set and retrieval metrics in CI",
+      "Cost estimates and a shutdown plan for every cloud resource",
+    ],
+    stack: ["Azure AI Search", "Azure OpenAI", "Qdrant", "ChromaDB", "TypeScript", "Python"],
+    related: ["azure-ai-search-course", "enterprise-knowledge", "eunomia"],
+  },
+  {
+    slug: "agents-and-mcp",
+    level: "build",
+    title: "Agents and MCP",
+    short: "Agents that use your tools through MCP, route work to the right place, and stop for a person when they should.",
+    inShort:
+      "An agent is a model that chooses its next step and calls tools to take it. We build agents with clear limits: scoped tools, approval gates, tracing and a way to switch them off.",
+    whatItIs: [
+      "A chatbot answers; an agent acts. That makes the design questions different: which tools it may call, with what permissions, and which actions need a person to approve.",
+      "We connect agents to your systems through the Model Context Protocol (MCP), add intent routing so each request reaches the right agent, and start every agent with the least autonomy that does the job.",
+    ],
+    pairs: [
+      {
+        task: "Routing",
+        system: "Reads the request and sends it to the agent or tool that handles it.",
+        people: "Teams define which agent owns which kind of work.",
+      },
+      {
+        task: "Tools",
+        system: "Calls MCP tools with scoped, read-first permissions.",
+        people: "Owners grant write access one tool at a time.",
+      },
+      {
+        task: "Actions",
+        system: "Prepares changes and waits at an approval gate.",
+        people: "A named person approves or rejects each action.",
+      },
+    ],
+    deliverables: [
+      "An agent design: scope, tools, limits and approval points",
+      "MCP servers for the systems the agent needs",
+      "Intent routing and a shared approval gate",
+      "Tracing for every step, tool call and decision",
+      "Red-team tests for prompt injection and unsafe tool use",
+    ],
+    stack: ["MCP", "Vercel AI SDK", "Pydantic AI", "n8n", "Azure AI Foundry", "TypeScript", "Python"],
+    related: ["eunomia", "enterprise-knowledge", "azure-ai-search-course"],
+  },
+  {
+    slug: "ai-product-engineering",
+    level: "build",
+    title: "AI product engineering",
+    short: "The product around the model: fast, accessible front ends, streaming chat and agent UIs, and the tests that keep them working.",
+    inShort:
+      "Our engineers have built front ends and platforms for banks, betting firms and analytics companies for two decades. We bring that discipline to AI products.",
+    whatItIs: [
+      "Most of an AI product is not AI. It is the interface, the API between the interface and the services, the auth, the tests and the release process.",
+      "We build React and TypeScript front ends on .NET or Node back ends, with streaming answers, safe citation links, design-token component systems and end-to-end tests.",
+    ],
+    pairs: [
+      {
+        task: "Interface",
+        system: "Streams answers as they are written and shows their sources.",
+        people: "Designers and product owners shape the experience.",
+      },
+      {
+        task: "Platform",
+        system: "A backend-for-frontend joins services and enforces access.",
+        people: "Your platform team owns the contracts.",
+      },
+      {
+        task: "Quality",
+        system: "Playwright, component and mutation tests run on every change.",
+        people: "Reviewers merge only on green builds.",
+      },
+    ],
+    deliverables: [
+      "A React and TypeScript front end built on your design tokens",
+      "Streaming chat or agent UI with accessible states",
+      "A backend-for-frontend in .NET or Node",
+      "End-to-end, accessibility and mutation tests in CI",
+      "Handover documentation and pairing with your team",
+    ],
+    stack: ["React", "TypeScript", "Next.js", "Astro", ".NET", "Vercel AI SDK", "Playwright"],
+    related: ["icode-workshop", "enterprise-knowledge"],
+  },
+  {
+    slug: "evaluation-and-observability",
+    level: "assure",
+    title: "Evaluation and observability",
+    short: "Measure answer quality, trace every step, and turn user feedback into checks that fail a build.",
+    inShort:
+      "We give your AI system the same safety net as the rest of your software: tests that run on every change, traces you can read, and alerts when quality drops.",
+    whatItIs: [
+      "A model that answers well today can answer badly after a prompt edit, a new document or a model update. Without measurement, nobody notices until users complain.",
+      "We build labelled evaluation sets, LLM-judge harnesses for groundedness and relevance, tracing with Langfuse, and reports that join user ratings to the exact answers they rated.",
+    ],
+    pairs: [
+      {
+        task: "Evaluation",
+        system: "Scores retrieval and answers against a labelled set on every change.",
+        people: "Domain experts write and review the labels.",
+      },
+      {
+        task: "Tracing",
+        system: "Records each step, tool call, cost and latency.",
+        people: "Engineers read traces to find causes, not symptoms.",
+      },
+      {
+        task: "Feedback",
+        system: "Joins each rating to its question and answer, with personal data masked.",
+        people: "Product owners decide what to fix first.",
+      },
+    ],
+    deliverables: [
+      "A labelled evaluation set, built so test data does not leak into training or prompts",
+      "LLM-judge checks for groundedness and relevance, with calibration notes",
+      "A CI quality gate with agreed thresholds",
+      "Tracing and dashboards for cost, latency and quality",
+      "Feedback reports your product owners can act on",
+    ],
+    stack: ["Langfuse", "Evals", "LLM-as-judge", "OpenTelemetry", "GitHub Actions", "TypeScript"],
+    related: ["jeves", "azure-ai-search-course", "eunomia"],
+  },
+];
+
+export const engagementSteps = [
+  { name: "Discover", text: "A call about what you need, then a short look at your goals, data and constraints." },
+  { name: "Propose", text: "A written proposal with scope, team, cost and how we will measure success." },
+  { name: "Prove", text: "A small working slice on your systems within the first weeks." },
+  { name: "Build", text: "Short iterations with demos, reviewed pull requests and green builds." },
+  { name: "Hand over", text: "Documentation, pairing and training, so your team runs it without us." },
+  { name: "Support", text: "Optional check-ins, reviews and help when the next question comes." },
+];
+
+export interface CaseStudy {
+  slug: string;
+  title: string;
+  kind: string;
+  summary: string;
+  challenge: string;
+  approach: string[];
+  runs: string[];
+  stack: string[];
+  links: { label: string; href: string }[];
+}
+
+export const work: CaseStudy[] = [
+  {
+    slug: "icode-workshop",
+    title: "Icode Workshop",
+    kind: "Our product",
+    summary: "A local-first learning workbench: each lesson sits beside a live workspace with real code, tests and previews.",
+    challenge:
+      "Engineers learn by doing, but most training puts the lesson in one window and the work in another, with no way to check progress or compare against a solution.",
+    approach: [
+      "Lessons, a file tree and an editor in one view, with real Node.js, Python, .NET, Rust, Jupyter and Docker runs.",
+      "Previews of the learner's app on a separate sandbox origin, with locked-down headers.",
+      "Diffs between any two versions of a step, saved playgrounds, check questions and progress saved on disk.",
+      "Dark, light and high-contrast themes, keyboard shortcuts and automated accessibility checks.",
+    ],
+    runs: [
+      "Automated learner journeys in Chromium, from failing starter to passing solution, on every change",
+      "Courses authored as folders of Markdown, code and tests",
+    ],
+    stack: ["React", "Node.js", "Vite", "Playwright", "axe"],
+    links: [{ label: "Icode Workshop on GitHub", href: "https://github.com/IcodeNet/Icode-workshop" }],
+  },
+  {
+    slug: "azure-ai-search-course",
+    title: "Azure AI Search for Apps and Agents",
+    kind: "Course",
+    summary: "A course for senior AI engineers: one governed FAQ knowledge base, built from index design to agents.",
+    challenge:
+      "Retrieval is where most RAG systems fail, yet most material skips index design, access control, evaluation and cost.",
+    approach: [
+      "One project throughout, Northbank Support, so each module builds on the last.",
+      "Free local modules with deterministic fakes, and live Azure modules that create one tagged resource group and delete it at the end.",
+      "Modules on index design, chunking and embeddings, hybrid and semantic retrieval, governance, evaluation, grounded answers, a React app and agents with MCP.",
+    ],
+    runs: [
+      "Every hands-on step has a failing starter, tests and a reference solution in Icode Workshop",
+      "A review factory checks the course structure on every change",
+    ],
+    stack: ["Azure AI Search", "Azure OpenAI", "TypeScript", "React", "MCP", "Bicep"],
+    links: [{ label: "The course on GitHub", href: "https://github.com/IcodeNet/senior-ai-engineer-labs" }],
+  },
+  {
+    slug: "jeves",
+    title: "Jeves: feedback reports from Langfuse",
+    kind: "Open source",
+    summary: "A command-line reporter that turns the ratings users give an AI agent into reports a team can act on.",
+    challenge:
+      "Reading a month of thumbs-up and thumbs-down means opening conversations one by one, and ratings rarely reach the build pipeline.",
+    approach: [
+      "Joins every rating to the exact question and answer it rated, with the reasons the user ticked.",
+      "Masks user ids, emails, phone and card numbers by default, and only ever reads from Langfuse.",
+      "Writes Excel, CSV or JSON, and runs saved query rules that set an exit code a pipeline can act on.",
+    ],
+    runs: ["A demo mode on built-in sample data", "A doctor command that checks every link from config to ratings"],
+    stack: ["TypeScript", "Node.js", "Langfuse", "Vitest"],
+    links: [{ label: "Jeves on GitHub", href: "https://github.com/IcodeNet/langfuse-reporter" }],
+  },
+  {
+    slug: "eunomia",
+    title: "Enterprise Sovereign Intelligence Hub",
+    kind: "Open source and book",
+    summary: "A portfolio monorepo built one capability at a time, and the book Building Trustworthy AI Agents that explains it.",
+    challenge:
+      "Demo agents skip the parts production needs: input security, auditing of answers, resilience and tracing.",
+    approach: [
+      "A monorepo in Python and TypeScript: agent orchestration, resilience, retrieval and integration, each added as one real capability with evidence from an executed run.",
+      "A security gate in front of the models, a reasoning agent with MCP tools and hybrid Graph-RAG, and a second agent that audits each draft.",
+      "Circuit breakers, concurrency limits and deadlock detection, with each stage traced.",
+      "The book gathers the work into a field guide. Its capstone chapter describes Eunomia, an architecture that assembles the pieces; Eunomia's implementation is not part of the repository.",
+    ],
+    runs: ["The book, published from the repository", "CI that type-checks, lints and builds, and runs live smoke tests when an API key is set"],
+    stack: ["Python", "Pydantic AI", "FastMCP", "Qdrant", "Next.js", "Vercel AI SDK"],
+    links: [
+      { label: "The repository", href: "https://github.com/IcodeNet/enterprise-sovereign-hub" },
+      { label: "The book", href: "https://icodenet.github.io/enterprise-sovereign-hub/" },
+    ],
+  },
+  {
+    slug: "enterprise-knowledge",
+    title: "Knowledge and insight for an investment platform",
+    kind: "Client work, anonymised",
+    summary: "One source of truth for engineers, and monthly insight reports for product directors.",
+    challenge:
+      "Runbooks, architecture guidance and incident history sit across Confluence, Azure DevOps and documents, and product directors have no quick view of defect trends.",
+    approach: [
+      "RAG over Confluence, Azure DevOps and runbooks, indexed in ChromaDB, with n8n handling ingestion and intent routing.",
+      "MCP servers that bring live DevOps and Confluence data to an authenticated chat interface.",
+      "An IDE extension where engineers rate AI suggestions, feeding evals and model tuning.",
+      "An LLM pipeline that clusters tickets and defects into monthly reports.",
+    ],
+    runs: ["Onboarding and incident answers inside the IDE and chat", "Monthly insight reports for product directors"],
+    stack: ["ChromaDB", "Ollama", "n8n", "MCP", "Vercel AI SDK", "React", ".NET"],
+    links: [],
+  },
+];
+
+export const clients = [
+  { name: "Barclays", work: "Front-end and .NET engineering for regulatory platforms" },
+  { name: "Bank of America", work: "Angular and .NET application engineering" },
+  { name: "McLaren Electronic Systems", work: "Desktop .NET tooling for telemetry" },
+  { name: "Betfred", work: "React front ends on AWS serverless" },
+  { name: "Bet365", work: "Web application engineering" },
+  { name: "BBC Worldwide", work: "Web application engineering" },
+  { name: "Dunnhumby", work: "React and .NET analytics applications" },
+  { name: "Centrica / British Gas", work: "Web application engineering" },
+  { name: "Human Recognition Systems", work: ".NET service APIs for identity systems" },
+];
+
+export const serviceBySlug = (slug: string) => services.find((s) => s.slug === slug);
+export const workBySlug = (slug: string) => work.find((w) => w.slug === slug);
+export const levelById = (id: LevelId) => levels.find((l) => l.id === id)!;

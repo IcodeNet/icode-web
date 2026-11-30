@@ -1,0 +1,35 @@
+{
+  "name": "icode-web",
+  "version": "0.1.0",
+  "description": "The iCode.net Limited website.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test:tokens": "node --test tests/tokens-only.test.mjs",
+    "test:links": "node tests/check-links.mjs",
+    "test:e2e": "playwright test",
+    "test": "npm run test:tokens && npm run build && npm run test:links && npm run test:e2e",
+    "tokens:vendor": "node scripts/vendor-tokens.mjs",
+    "brand": "node scripts/brand.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IcodeNet/icode-web.git"
+  },
+  "license": "UNLICENSED",
+  "homepage": "https://github.com/IcodeNet/icode-web#readme",
+  "dependencies": {
+    "@icodenet/icode-design-tokens": "file:vendor/icodenet-icode-design-tokens-0.1.0.tgz",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  }
+}

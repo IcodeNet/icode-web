@@ -1,0 +1,31 @@
+---
+import Base from "../../layouts/Base.astro";
+import Closing from "../../components/Closing.astro";
+import { getCollection, render } from "astro:content";
+import { url } from "../../lib/url";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("insights");
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const fmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
+---
+<Base title={post.data.title} description={post.data.description}>
+  <article class="wrap">
+    <header class="page-hero">
+      <p class="crumbs"><a href={url("/insights/")}>Insights</a> / <time datetime={post.data.date.toISOString().slice(0, 10)}>{fmt.format(post.data.date)}</time></p>
+      <h1>{post.data.title}</h1>
+      <p class="lead">{post.data.description}</p>
+    </header>
+    <div class="prose body"><Content /></div>
+  </article>
+  <Closing />
+</Base>
+<style>
+  .body {
+    padding-bottom: var(--ic-space-8);
+    font-size: var(--ic-text-lg);
+  }
+</style>
