@@ -1,10 +1,11 @@
-# Deploys the site to Azure Static Web Apps (Free tier) on every push to main,
-# and by hand. Until the AZURE_STATIC_WEB_APPS_API_TOKEN secret exists, the
-# workflow builds the site and stops before deploying.
+# Deploys the site to Azure Static Web Apps (Free tier). Manual only for now:
+# the owner deploys by hand (Actions > Deploy to Azure Static Web Apps > Run
+# workflow, or `gh workflow run deploy-swa.yml --repo IcodeNet/icode-web`).
+# Deploy-on-push to main is switched back on when the site is signed off.
+# Until the AZURE_STATIC_WEB_APPS_API_TOKEN secret exists, the workflow builds
+# the site and stops before deploying.
 name: Deploy to Azure Static Web Apps
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
