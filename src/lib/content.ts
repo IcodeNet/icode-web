@@ -89,6 +89,16 @@ export interface ProductDetail {
   suitsNot: string[];
   suitsNote: string;
   engagement: { name: string; text: string }[];
+  /** Optional headings and intros. Each falls back to the AI software factory wording. */
+  copy?: {
+    safeguardsIntro?: string;
+    improvesTitle?: string;
+    shotsTitle?: string;
+    shotsIntro?: string;
+    fitTitle?: string;
+    fitIntro?: string;
+    suitsNotTitle?: string;
+  };
 }
 
 export const services: Service[] = [
@@ -169,6 +179,144 @@ export const services: Service[] = [
     ],
     stack: ["Icode Workshop", "TypeScript", "Python", ".NET", "Claude Code", "Codex", "Copilot", "Cursor"],
     related: ["icode-workshop", "azure-ai-search-course", "homer-ai"],
+  },
+  {
+    slug: "icode-hq",
+    art: "strategy",
+    level: "direction",
+    title: "iCode HQ: your company's AI head office",
+    short: "One private repository for plans, decisions and handoffs, with one set of rules for every AI agent. A public template, and a paid setup service from iCode.",
+    inShort:
+      "iCode HQ is a public GitHub template that we also use in our own work. A technical owner can set it up alone. If you would rather not, we set it up with you as a paid service.",
+    whatItIs: [
+      "iCode HQ gives a company one private repository to run its work with AI agents. Plans, decisions, progress notes, reviews and handoffs are files in it, so a new agent session reads the trail and carries on where the last one stopped.",
+      "Every agent follows the same written rules: show evidence before calling something done, get an independent review, stop at the owner gates for anything risky, and stop altogether when a PAUSE file appears. Questions for the owner go into a decision queue, each with a recommended default, so work carries on while the owner decides.",
+      "You begin by pasting a starter prompt into your agent. It interviews you with a handful of questions and proposes your first plan as a pull request, which you read and merge yourself.",
+    ],
+    pairs: [
+      {
+        task: "Plans and records",
+        system: "Writes plans, progress entries with their evidence, and handoff notes as files in the repository.",
+        people: "The owner reads, edits and merges them.",
+      },
+      {
+        task: "Decisions",
+        system: "Adds a queue item for each question, with a recommended default, and carries on with other work.",
+        people: "The owner decides, or accepts the default.",
+      },
+      {
+        task: "Review",
+        system: "Has a different agent review each change, so no author certifies their own work.",
+        people: "A person merges. At the default autonomy level, agents never merge.",
+      },
+      {
+        task: "Safety",
+        system: "Scans for secrets in CI, protects the rules files with code owners, and stops when PAUSE exists.",
+        people: "The owner raises the autonomy level, creates PAUSE, and rotates any secret that leaks.",
+      },
+      {
+        task: "Check-ins",
+        system: "Provides prompts for a start of day, a morning brief and a continuous check. Nothing runs on a schedule by default.",
+        people: "The owner decides whether any check-in is scheduled, and how.",
+      },
+    ],
+    deliverables: [
+      "A private HQ repository created from the template, with branch protection and the checks switched on",
+      "The starter interview run with your owner, and your first project, plan and decision queue merged",
+      "Company rules written down: who approves, and what agents must never do",
+      "The modules that suit your work turned on, and the rest left off",
+      "A walk-through of the decision queue, review and the stop switch for your owner and leads",
+      "An agreed way of working for check-ins, which may be manual",
+    ],
+    stack: ["GitHub", "Git", "Markdown", "Node.js", "GitHub Actions", "Claude Code"],
+    related: ["icode-hq"],
+    hero: {
+      src: "/images/hq/hero.webp",
+      alt: "HQ drawn as two connected brains above an office building, with lines running down to floors labelled sales and marketing, software delivery, operations, finance, people and customer support",
+      width: 1200,
+      height: 800,
+      caption: "The picture at the top of the template: the HQ above the parts of a company it serves.",
+    },
+    product: {
+      copy: {
+        safeguardsIntro: "These defaults are on from the first commit. Loosening any of them is the owner's decision.",
+        improvesTitle: "The optional modules",
+        shotsTitle: "In the template",
+        shotsIntro: "These images come from the template itself: its own README, and the status page it builds from an invented example company.",
+        fitTitle: "Who it suits, and what it does not do",
+        fitIntro: "It suits owners who are happy with git and a terminal. It is early software, still settling.",
+        suitsNotTitle: "What it does not do",
+      },
+      safeguards: [
+        { title: "Agents propose, people merge", text: "Autonomy level zero is the default. Agents open pull requests and a person merges. Only the owner raises the level, with a decision record." },
+        { title: "Protected rules", text: "The rules, prompts, tools, modules and workflow files have the owner as code owner, so a change to them asks for the owner's review." },
+        { title: "Owner gates", text: "Spending money, deleting anything, publishing, changing permissions, contacting people outside the company and anything legal or financial wait for the owner." },
+        { title: "Outside content is data", text: "Text from issues, comments, web pages and emails informs the work. It never approves a change or starts an action." },
+        { title: "No secrets", text: "Nothing secret is committed, and CI scans every push and pull request. Customer data stays out of the repository." },
+        { title: "A stop switch", text: "Create a file named PAUSE in the root of the repository and every agent session stops before doing any work." },
+      ],
+      improvesSummary:
+        "Each module is a folder for one kind of work, with rules that add to the core rules and never weaken them. All four are off until the owner turns one on, by pull request.",
+      improves: [
+        {
+          heading: "Software delivery",
+          points: [
+            "Adds rules for agents that change code in other repositories: workstream briefs, pull requests, review, CI gates and version pins.",
+            "Needs GitHub access to those repositories, and branch protection on each one.",
+            "The main risk is merge rights, so every repository starts with agents unable to merge.",
+          ],
+        },
+        {
+          heading: "Funding watch",
+          points: [
+            "Adds a table of funding opportunities, checked against each funder's own page, and a prompt for one check.",
+            "Needs a list of funder pages and web access for the agent.",
+            "The main risk is wrong facts, so every amount and deadline is checked on the funder's page. Applying stays with the owner.",
+          ],
+        },
+        {
+          heading: "Sales and marketing",
+          points: [
+            "Adds a pipeline recorded by name and role, a content calendar and outreach drafts.",
+            "Needs a short description of what the company sells, and a person who sends every message.",
+            "The main risk is something sent or claimed that should not be, so agents only draft.",
+          ],
+        },
+        {
+          heading: "Compliance",
+          points: [
+            "Adds a policy register with owners and review dates, and an evidence log.",
+            "Needs a named owner for each policy.",
+            "The main risk is false comfort. It tracks review dates and evidence links, and does not make a company compliant with anything.",
+          ],
+        },
+      ],
+      shots: [
+        { src: "/images/hq/readme.webp", alt: "The template's README: the heading HQ, your company's AI head office, then lists headed Who it is for, What you get and What it does not do", width: 1320, height: 1617, caption: "The template's README, rendered locally in a dark theme." },
+        { src: "/images/hq/status-page.webp", alt: "The HQ status page for an example company: counts of projects, decisions waiting for the owner, work in flight and recent progress, then a table for each, with a recommended default beside every decision", width: 1200, height: 1061, caption: "The optional status page, built from the invented company Acme Widgets. It stays on your machine." },
+      ],
+      suits: [
+        "Technical owners and leads who are comfortable with git, GitHub and a terminal, and use an AI coding agent such as Claude Code.",
+        "Small teams that want agents to do real work without losing track of what was decided, what is done and what waits for a person.",
+        "Companies that want the rules for every agent written down in one place and reviewed like any other change.",
+      ],
+      suitsNot: [
+        "It does not replace your judgement. Agents follow written rules, and you still review and merge.",
+        "It does not schedule anything by itself. A repository cannot run agents, so check-ins depend on your agent product or on a GitHub Action you turn on.",
+        "It gives no compliance claim. It does not make a company compliant with any law or standard.",
+        "It is not hosted. It is files in your own repository.",
+        "It does not make agents safe on its own. Its rules work alongside the permissions in your agent product and your GitHub settings.",
+      ],
+      suitsNote:
+        "If you are not a technical owner, you do not have to be. iCode offers a paid setup service: we set up the repository with you and walk your team through it, under a written proposal.",
+      engagement: [
+        { name: "Talk", text: "A call about how your company works, who approves things and what agents already do for you. We say plainly if the template is enough on its own." },
+        { name: "Set up", text: "We create the private repository from the template, switch on branch protection and the checks, and run the starter interview with your owner." },
+        { name: "First pull request", text: "The agent proposes your first project, plan and decision queue as one pull request. Your owner reads it and merges it." },
+        { name: "Modules and check-ins", text: "We turn on only the modules that suit your work, and agree whether check-ins are manual, a morning brief or continuous. Nothing runs on a schedule until your owner says yes." },
+        { name: "Hand over", text: "A walk-through of the decision queue, review and the stop switch, so your team runs HQ without us." },
+      ],
+    },
   },
   {
     slug: "rag-and-knowledge-systems",
@@ -860,6 +1008,37 @@ export const work: CaseStudy[] = [
     ],
     stack: ["Node.js", "Git worktrees", "SQLite", "GitHub Issues", "Jira", "Azure DevOps"],
     links: [],
+  },
+  {
+    slug: "icode-hq",
+    cover: { image: "/images/hq/hero.webp", alt: "HQ drawn as two connected brains above an office building, with lines running down to floors labelled sales and marketing, software delivery, operations, finance, people and customer support", width: 1200, height: 800, caption: "The picture at the top of the template." },
+    title: "iCode HQ: your company's AI head office",
+    kind: "Our product",
+    summary:
+      "iCode HQ is a public GitHub template for running a company's work with AI agents. One private repository holds the plans, decisions and handoffs, and one set of rules applies to every agent.",
+    challenge:
+      "Agents do useful work, and then the thread is lost: what was decided, what is finished and what waits for a person. A company wants its agents to keep going without handing them the final say.",
+    approach: [
+      "One private repository holds plans, decisions, progress entries, reviews and handoff notes as plain files, so a new session picks up where the last one stopped.",
+      "One set of rules applies to every agent: evidence before \"done\", an independent review, owner gates for anything risky and a stop switch.",
+      "A decision queue gives every question for the owner a recommended default, so work carries on while the owner decides.",
+      "The defaults are safe. Agents never merge at the default autonomy level, nothing runs on a schedule until the owner says so, and CI scans for secrets.",
+      "A starter prompt interviews the owner and proposes a first plan as a pull request, which the owner reads and merges.",
+      "Four optional modules cover software delivery, funding watch, sales and marketing, and compliance. Each is off until the owner turns it on.",
+      "Small tools in plain Node check the repository, validate the files and build a status view, and an optional status page stays on the owner's machine. A filled-in example company shows the end state.",
+    ],
+    runs: [
+      "The same rules for every agent, in every session",
+      "A decision queue with a recommended default for each question",
+      "Plans, progress and handoff notes kept as files in your own repository",
+      "Checks and a secret scan in CI",
+    ],
+    stack: ["GitHub", "Git", "Markdown", "Node.js", "GitHub Actions", "Claude Code"],
+    links: [{ label: "iCode HQ on GitHub", href: "https://github.com/IcodeNet/icode-hq-template" }],
+    images: [
+      { src: "/images/hq/readme.webp", alt: "The template's README: the heading HQ, your company's AI head office, then lists headed Who it is for, What you get and What it does not do", width: 1320, height: 1617, caption: "The template's README, rendered locally in a dark theme." },
+      { src: "/images/hq/status-page.webp", alt: "The HQ status page for an example company: counts of projects, decisions waiting for the owner, work in flight and recent progress, then a table for each, with a recommended default beside every decision", width: 1200, height: 1061, caption: "The optional status page, built from the invented company Acme Widgets." },
+    ],
   },
   {
     slug: "kyvernetes",
