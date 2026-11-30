@@ -16,22 +16,22 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
 ---
 <Base title={service.title} description={service.short}>
   <section class="wrap page-hero">
-    <p class="crumbs"><a href={url("/services/")}>Services</a> / Level {level.number}, {level.name}</p>
+    <p class="crumbs"><a href={url("/services/")}>Services</a> / {level.name}</p>
     <h1>{service.title}</h1>
     <p class="lead">{service.short}</p>
     <div class="in-short panel">
-      <h2 class="in-short-title">In short</h2>
+      <h2 class="in-short-title">The short version</h2>
       <p>{service.inShort}</p>
     </div>
     <div class="actions">
-      <a class="button button-primary" href={mailto(`About ${service.title}`)}>Book a first conversation</a>
-      <a class="button button-quiet" href="#how">How we work</a>
+      <a class="button button-primary" href={mailto(`About ${service.title}`)}>Talk to us about your project</a>
+      <a class="button button-quiet" href="#how">How an engagement runs</a>
     </div>
   </section>
 
   <section class="section" aria-labelledby="what">
     <div class="wrap prose">
-      <h2 id="what">What it is</h2>
+      <h2 id="what">What this covers</h2>
       {service.whatItIs.map((p) => <p>{p}</p>)}
     </div>
   </section>
@@ -61,7 +61,7 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
   <section class="section" aria-labelledby="get">
     <div class="wrap two">
       <div>
-        <h2 id="get">What you get</h2>
+        <h2 id="get">Deliverables</h2>
         <p class="soft get-note">The exact scope is in the written proposal. These are the usual deliverables.</p>
       </div>
       <ul class="deliverables">
@@ -79,7 +79,7 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
   <section class="section band" aria-labelledby="how">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="how">How we work</h2>
+        <h2 id="how">How an engagement runs</h2>
         <p class="soft">Nothing is built before you agree the proposal. A senior team, assembled for your requirements, stays with the work from first slice to handover.</p>
       </div>
       <StepsTrace />
@@ -97,7 +97,7 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
 
   <section class="section band" aria-labelledby="fits">
     <div class="wrap">
-      <div class="section-head"><h2 id="fits">Where it fits</h2></div>
+      <div class="section-head"><h2 id="fits">How it connects</h2></div>
       <LevelsTrace current={service.level} />
     </div>
   </section>

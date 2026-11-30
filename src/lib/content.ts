@@ -5,7 +5,7 @@ export type LevelId = "direction" | "build" | "assure";
 
 export interface Level {
   id: LevelId;
-  number: string;
+  marker: string;
   name: string;
   summary: string;
   bridge: string;
@@ -14,21 +14,21 @@ export interface Level {
 export const levels: Level[] = [
   {
     id: "direction",
-    number: "01",
+    marker: "Start here",
     name: "Direction",
     summary: "Decide where AI pays off, choose the tools, and get your team using them safely.",
     bridge: "With a direction agreed, we build the first system that proves it.",
   },
   {
     id: "build",
-    number: "02",
+    marker: "Then",
     name: "Build",
     summary: "Retrieval, agents and the product around them, built into the software you already run.",
     bridge: "Whatever we build, we measure, so you can trust it in production.",
   },
   {
     id: "assure",
-    number: "03",
+    marker: "Throughout",
     name: "Assure",
     summary: "Evaluation, tracing and governance that show what the system does and stop it when it drifts.",
     bridge: "What the measurements show feeds the next round of direction.",
@@ -286,7 +286,7 @@ export const services: Service[] = [
 ];
 
 export const engagementSteps = [
-  { name: "Discover", text: "A first conversation, then a short look at your goals, data and constraints." },
+  { name: "Discover", text: "A call about what you need, then a short look at your goals, data and constraints." },
   { name: "Propose", text: "A written proposal with scope, team, cost and how we will measure success." },
   { name: "Prove", text: "A small working slice on your systems within the first weeks." },
   { name: "Build", text: "Short iterations with demos, reviewed pull requests and green builds." },

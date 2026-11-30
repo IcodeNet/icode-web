@@ -6,5 +6,5 @@ export function url(path = "/"): string {
 }
 
 export const CONTACT_EMAIL = "byron@icode.net";
-export const mailto = (subject = "A first conversation") =>
+export const mailto = (subject = "About a project") =>
   `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`;

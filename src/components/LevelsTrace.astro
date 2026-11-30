@@ -12,10 +12,10 @@ const H = headingLevel;
   {levels.map((level) => (
     <li class:list={{ "is-current": level.id === current }}>
       <div class="level">
-        <p class="step-number">Level {level.number}</p>
+        <p class="step-number">{level.marker}</p>
         <H class="name">
           {level.name}
-          {level.id === current && <span class="here">You are here</span>}
+          {level.id === current && <span class="here">This service</span>}
         </H>
         <p class="soft">{level.summary}</p>
         <ul class="level-services">
