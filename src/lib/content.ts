@@ -913,7 +913,7 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "azure-ai-search-course",
-    cover: { art: "training" },
+    cover: { image: "/images/training/workshop-rag-or-agent.webp", alt: "Icode Workshop in the dark theme, showing the RAG or agent step of the Azure AI Search course: the lesson on the left, a code workbench on the right and all ten tests passing", width: 1600, height: 1000, caption: "The course runs in Icode Workshop. A stand-in example." },
     title: "Azure AI Search for Apps and Agents",
     kind: "Course",
     summary: "A course for senior AI engineers: one governed FAQ knowledge base, built from index design to agents.",
@@ -1027,7 +1027,7 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "ai-software-factory",
-    cover: { art: "agents" },
+    cover: { image: "/images/factory/monitor.webp", alt: "The run monitor in the AI Software Factory console, in the dark theme: a ticket-to-pull-request run replayed as five finished steps, triage, recall, implement, verify and dispatch", width: 1280, height: 900, caption: "The factory console, running with stand-in data." },
     title: "iCode AI Software Factory: routine tickets in, verified changes out",
     kind: "Our product",
     summary:
