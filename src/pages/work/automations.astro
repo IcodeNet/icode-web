@@ -1,0 +1,155 @@
+---
+// /work/automations/: the kinds of workflow automation we build, drawn as
+// workflow canvases with a step-by-step text alternative for each.
+import Base from "../../layouts/Base.astro";
+import Closing from "../../components/Closing.astro";
+import WorkflowDiagram from "../../components/WorkflowDiagram.astro";
+import { workflows, moreAutomations } from "../../lib/automations";
+import { url } from "../../lib/url";
+
+const icon: Record<string, string> = {
+  plug: "M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-10 0zM12 17v4",
+  globe: "M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+  play: "M4 5h16v14H4zM10 9l5 3-5 3z",
+  graph: "M4 4h6v6H4zM14 14h6v6h-6zM14 4h6v6h-6zM7 10v7h7M10 7h4",
+};
+---
+<Base title="Workflow automations" description="The kinds of n8n workflow automation iCode.net builds: an invoice agent, client onboarding, support triage and a voice and text assistant, each drawn as a workflow with the steps in plain English.">
+  <section class="wrap page-hero">
+    <div class="hero-in intro">
+      <p class="crumbs"><a href={url("/work/")}>Work</a> / Automations</p>
+      <h1 class="headline">Automations that take the busywork</h1>
+      <p class="subhead">We build workflow automations on n8n that join chat, forms, email, calendars, spreadsheets and storage, with AI agents where judgement helps. Here are four patterns we build, drawn the way they run.</p>
+      <ul class="jump">
+        {workflows.map((w) => <li><a class="button button-quiet" href={`#${w.id}`}>{w.title}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap legend-wrap" aria-labelledby="reading">
+    <div class="panel legend">
+      <h2 id="reading">How to read the drawings</h2>
+      <p>Each drawing reads from the trigger, the card with the lightning mark, along the curved links. Wide cards are AI steps; the round sub-nodes on dashed links below them are the model, memory, output parser and tools that step uses. Every name is generic, and each drawing has its steps written out beneath it.</p>
+    </div>
+  </section>
+
+  {workflows.map((w, i) => (
+    <section class:list={["section", { band: i % 2 === 0 }]} aria-labelledby={w.id}>
+      <div class="wrap-wide reveal stack">
+        <div class="section-head">
+          <p class="kicker">Pattern {i + 1} · {w.kicker}</p>
+          <h2 id={w.id}>{w.title}</h2>
+          <p class="lead">{w.summary}</p>
+        </div>
+        <WorkflowDiagram flow={w} />
+        <div class="notes">
+          <div class="tile">
+            <h3>What it saves</h3>
+            <p>{w.saves}</p>
+          </div>
+          <div class="tile">
+            <h3>Safety</h3>
+            <ul class="safety">
+              {w.safety.map((s) => <li>{s}</li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section" aria-labelledby="more">
+    <div class="wrap reveal stack">
+      <div class="section-head">
+        <p class="kicker">Smaller patterns</p>
+        <h2 id="more">More automations we build</h2>
+      </div>
+      <ul class="tiles">
+        {moreAutomations.map((m) => (
+          <li class="tile">
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={icon[m.icon]} /></svg>
+            <h3>{m.title}</h3>
+            <p>{m.text}</p>
+            <p class="saves"><strong>What it saves:</strong> {m.saves}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="small soft">n8n is an independent workflow platform. These drawings are our own; they are not made, sponsored or endorsed by n8n.</p>
+    </div>
+  </section>
+
+  <Closing heading="Which job would you hand to a workflow?" subject="Workflow automation" text="Tell us the task your team repeats every week. We assemble a team to automate it safely, with approvals where they matter, and show your people how to run it." />
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    gap: var(--ic-space-4);
+  }
+  .jump {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ic-space-3);
+  }
+  .legend-wrap {
+    margin-bottom: var(--ic-space-6);
+  }
+  .legend {
+    display: grid;
+    gap: var(--ic-space-2);
+    max-width: var(--ic-layout-prose-max);
+  }
+  .legend h2 {
+    font-size: var(--ic-text-xl);
+  }
+  .legend p {
+    color: var(--ic-color-soft);
+  }
+  .band {
+    background: var(--ic-color-surface);
+    border-block: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  .stack {
+    display: grid;
+    gap: var(--ic-space-6);
+  }
+  .stack > .section-head {
+    margin-bottom: 0;
+  }
+  .notes {
+    display: grid;
+    gap: var(--ic-space-4);
+  }
+  @media (min-width: 48rem) {
+    .notes {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .notes h3,
+  .tiles h3 {
+    font-size: var(--ic-text-xl);
+  }
+  .safety {
+    padding-left: var(--ic-space-5);
+    display: grid;
+    gap: var(--ic-space-2);
+    color: var(--ic-color-soft);
+  }
+  .card-icon {
+    width: var(--ic-space-7);
+    height: var(--ic-space-7);
+    fill: none;
+    stroke: var(--ic-color-accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .saves strong {
+    color: var(--ic-color-ink);
+    font-weight: var(--ic-weight-medium);
+  }
+  .small {
+    font-size: var(--ic-text-sm);
+  }
+</style>
