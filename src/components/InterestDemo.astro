@@ -51,13 +51,17 @@ const id = compact ? "is-compact" : "is-full";
 
   <div class="chart-wrap">
     <label class="toggle"><input type="checkbox" checked data-toggle /> Show accrued interest</label>
+    <div class="readout" aria-hidden="true">
+      <p class="hint" data-hint>The figures for every six months are in the table below the chart.</p>
+      <div class="tip" data-tip></div>
+    </div>
     <div class="pins" aria-hidden="true">
       {events.map((e, i) => (
         <span class:list={["pin", kindClass(e.kind)]} style={`--at: ${pct(e.month)}%; --row: ${rows[i]}`}>{i + 1}</span>
       ))}
     </div>
     <div class="plot">
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Portfolio value grows from ${money(data[0].contributed)} to ${money(last.contributed + last.interest)} over five years: ${money(last.contributed)} contributed and ${money(last.interest)} interest. The events are listed below the chart.`}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Portfolio value grows from ${money(data[0].contributed)} to ${money(last.contributed + last.interest)} over five years: ${money(last.contributed)} contributed and ${money(last.interest)} interest. ${compact ? "The table below gives the figures every six months; the case study lists each event." : "The events are listed below the chart."}`}>
         <path d={contribArea} class="contrib-area" />
         <g class="interest-layer">
           <path d={interestArea} class="interest-area" />
@@ -66,9 +70,8 @@ const id = compact ? "is-compact" : "is-full";
         <path d={contrib} class="contrib-line" />
         {events.map((e) => <line class="marker" x1={x(e.month)} x2={x(e.month)} y1="0" y2={H} />)}
       </svg>
-      <div class="hit" tabindex="0" role="group" aria-label="Chart detail. Use the left and right arrow keys to move through the months." data-hit hidden>
+      <div class="hit" tabindex="0" role="slider" aria-label="Month" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax={data.length - 1} aria-valuenow={data.length - 1} aria-valuetext={`${last.label}: contributed ${money(last.contributed)}, interest ${money(last.interest)}`} data-hit hidden>
         <span class="guide" data-guide></span>
-        <div class="tip" data-tip></div>
       </div>
       <p class="sr-only" aria-live="polite" data-live></p>
     </div>
@@ -115,6 +118,7 @@ const id = compact ? "is-compact" : "is-full";
     const live = root.querySelector<HTMLElement>("[data-live]")!;
     const toggle = root.querySelector<HTMLInputElement>("[data-toggle]")!;
     hit.hidden = false;
+    root.querySelector<HTMLElement>("[data-hint]")!.textContent = "Hover over the chart, or focus it and use the arrow keys, to read each month.";
     let index = series.length - 1;
     const render = (i: number, announce: boolean) => {
       index = Math.max(0, Math.min(series.length - 1, i));
@@ -122,8 +126,11 @@ const id = compact ? "is-compact" : "is-full";
       const showInterest = toggle.checked;
       const at = (index / (series.length - 1)) * 100;
       guide.style.left = `${at}%`;
+      // The tooltip follows the pointer across its own band above the plot,
+      // sliding from left-aligned to right-aligned so it never leaves the
+      // chart and never covers the lines or the event markers.
       tip.style.left = `${at}%`;
-      tip.classList.toggle("flip", at > 55);
+      tip.style.transform = `translateX(-${at}%)`;
       const ev = evs[String(index)];
       tip.replaceChildren();
       const add = (text: string, cls: string) => {
@@ -138,7 +145,12 @@ const id = compact ? "is-compact" : "is-full";
       add(`Value ${gbp(showInterest ? c + int : c)}`, "tip-total");
       if (ev) add(ev, "tip-event");
       root.classList.add("tipping");
-      if (announce) live.textContent = `${label}: contributed ${gbp(c)}${showInterest ? `, interest ${gbp(int)}` : ""}${ev ? `. ${ev}` : ""}.`;
+      const reading = `${label}: contributed ${gbp(c)}${showInterest ? `, interest ${gbp(int)}` : ""}${ev ? `. ${ev}` : ""}`;
+      hit.setAttribute("aria-valuenow", String(index));
+      hit.setAttribute("aria-valuetext", reading);
+      // The slider announces its own value; the live region speaks only when
+      // something else changes the reading, such as the interest toggle.
+      if (announce) live.textContent = `${reading}.`;
     };
     const fromPointer = (e: PointerEvent) => {
       const r = hit.getBoundingClientRect();
@@ -147,17 +159,23 @@ const id = compact ? "is-compact" : "is-full";
     hit.addEventListener("pointermove", fromPointer);
     hit.addEventListener("pointerdown", fromPointer);
     hit.addEventListener("pointerleave", () => root.classList.remove("tipping"));
-    hit.addEventListener("focus", () => render(index, true));
+    hit.addEventListener("focus", () => render(index, false));
     hit.addEventListener("blur", () => root.classList.remove("tipping"));
     hit.addEventListener("keydown", (e) => {
-      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : e.key === "PageUp" ? 12 : e.key === "PageDown" ? -12 : 0;
-      if (e.key === "Home") render(0, true);
-      else if (e.key === "End") render(series.length - 1, true);
-      else if (step) render(index + step, true);
+      // Slider convention: arrows move one month; PageUp moves a year
+      // forward (later) and PageDown a year back, like a larger arrow step.
+      const step = e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : e.key === "PageUp" ? 12 : e.key === "PageDown" ? -12 : 0;
+      if (e.key === "Home") render(0, false);
+      else if (e.key === "End") render(series.length - 1, false);
+      else if (step) render(index + step, false);
       else return;
       e.preventDefault();
     });
-    toggle.addEventListener("change", () => root.classList.contains("tipping") && render(index, false));
+    toggle.addEventListener("change", () => {
+      render(index, true);
+      live.textContent = `Accrued interest ${toggle.checked ? "shown" : "hidden"}. ${live.textContent}`;
+      if (document.activeElement !== hit) root.classList.remove("tipping");
+    });
   };
   // Start each chart when it comes near the viewport, so a chart far down
   // the page costs nothing at load.
@@ -181,6 +199,24 @@ const id = compact ? "is-compact" : "is-full";
   .demo {
     content-visibility: auto;
     contain-intrinsic-size: auto 60em;
+  }
+  .demo.compact {
+    contain-intrinsic-size: auto 40em;
+  }
+  .readout {
+    position: relative;
+    min-height: calc(var(--ic-text-sm) * 7.5 + var(--ic-space-4));
+  }
+  .hint {
+    position: absolute;
+    bottom: 0;
+    margin: 0;
+    font-size: var(--ic-text-sm);
+    color: var(--ic-color-soft);
+    transition: opacity var(--ic-duration-fast) var(--ic-ease-standard);
+  }
+  .tipping .hint {
+    opacity: 0;
   }
   .demo {
     margin: 0;
@@ -359,7 +395,7 @@ const id = compact ? "is-compact" : "is-full";
     position: absolute;
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--ic-duration-fast) var(--ic-ease-standard), left var(--ic-duration-fast) var(--ic-ease-standard);
+    transition: opacity var(--ic-duration-fast) var(--ic-ease-standard), left var(--ic-duration-fast) var(--ic-ease-standard), transform var(--ic-duration-fast) var(--ic-ease-standard);
   }
   .tipping .guide,
   .tipping .tip {
@@ -371,8 +407,7 @@ const id = compact ? "is-compact" : "is-full";
     border-left: var(--ic-border-width) solid var(--ic-color-ink);
   }
   .tip {
-    top: var(--ic-space-3);
-    transform: translateX(var(--ic-space-3));
+    bottom: 0;
     min-width: calc(var(--ic-space-9) * 1.7);
     max-width: calc(var(--ic-space-9) * 2.4);
     padding: var(--ic-space-2) var(--ic-space-3);
@@ -381,9 +416,6 @@ const id = compact ? "is-compact" : "is-full";
     border: var(--ic-border-width) solid var(--ic-color-accent-border);
     box-shadow: var(--ic-elevation-2);
     font-size: var(--ic-text-sm);
-  }
-  .tip.flip {
-    transform: translateX(calc(-100% - var(--ic-space-3)));
   }
   .tip :global(p) {
     margin: 0;

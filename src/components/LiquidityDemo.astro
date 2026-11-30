@@ -3,6 +3,7 @@
 // Each milestone is a <details> element, so it opens with a tap, a click or
 // the keyboard, with or without JavaScript. Wide screens lay the milestones
 // along a line in proportion to time; phones stack them top to bottom.
+// They share a name, so opening one closes the others.
 import { milestones, yearMarkers, position, money, day } from "../lib/demo-data";
 const points = milestones();
 const years = yearMarkers();
@@ -31,7 +32,7 @@ d += ` H${W}`;
     ))}
     {points.map((p, i) => (
       <li class="point" style={`--at: ${position(p.date).toFixed(2)}%`} data-row={i % 2 ? "low" : "high"}>
-        <details>
+        <details name="liquidity-milestone">
           <summary>
             <span class="dot" aria-hidden="true"></span>
             <span class="when">{i === 0 ? "Today" : day(p.date)}</span>
