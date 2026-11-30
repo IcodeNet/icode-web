@@ -109,6 +109,32 @@ for (const width of [360, 1280]) {
   });
 }
 
+test("the citations layer points at the RAG service, and the wheel guard lapses after a pause", async ({ page }) => {
+  await page.goto("/explore/");
+  const egg = page.locator('[data-egg="rag"]');
+  const links = egg.locator('[data-egg-layer="answer"] .egg-help a');
+  await expect(links).toHaveCount(1);
+  await expect(links.first()).toHaveAttribute("href", /\/services\/rag-and-knowledge-systems\/$/);
+  await expect(egg.locator('a[href$="/services/evaluation-and-observability/"]').first()).toHaveAttribute("href", /evaluation/);
+  // After a press the wheel steps the layers; after a pause the page scrolls again.
+  const stage = egg.locator("[data-egg-stage]");
+  await stage.scrollIntoViewIfNeeded();
+  const box = await stage.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.up();
+  const guarded = () => page.evaluate(() => {
+    const s = document.querySelector('[data-egg="rag"] [data-egg-stage]');
+    const e = new WheelEvent("wheel", { deltaY: 1, bubbles: true, cancelable: true });
+    s.dispatchEvent(e);
+    return e.defaultPrevented;
+  });
+  expect(await guarded()).toBe(true);
+  // Wait for the lapse without sending more wheel events, which would restart the idle timer.
+  await expect(stage).toHaveAttribute("data-wheel", "page", { timeout: 8000 });
+  expect(await guarded()).toBe(false);
+});
+
 test("the 3D stage loads only after the visitor acts, and replaces the poster", async ({ page }) => {
   test.slow();
   const errors = watch(page);
