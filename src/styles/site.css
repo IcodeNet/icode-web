@@ -47,14 +47,34 @@ h3 {
   text-wrap: balance;
 }
 
+/* Headlines: condensed capitals (Bebas Neue). Body text stays the system font. */
+h1,
+h2 {
+  font-family: var(--ic-font-headline);
+  font-weight: var(--ic-weight-regular);
+  text-transform: uppercase;
+  letter-spacing: var(--ic-tracking-headline);
+  line-height: var(--ic-leading-display);
+}
+
 h1 {
-  font-size: var(--ic-text-4xl);
-  font-weight: var(--ic-weight-heavy);
+  font-size: var(--ic-text-5xl);
 }
 
 h2 {
-  font-size: var(--ic-text-3xl);
-  font-weight: var(--ic-weight-heavy);
+  font-size: var(--ic-text-4xl);
+}
+
+/* Small labels: capitals with wide spacing. */
+.kicker,
+.kind,
+.crumbs,
+.label,
+.step-number {
+  text-transform: uppercase;
+  letter-spacing: var(--ic-tracking-label);
+  font-size: var(--ic-text-xs);
+  font-weight: var(--ic-weight-medium);
 }
 
 h3 {
@@ -372,16 +392,12 @@ td {
 }
 
 .display {
-  font-size: var(--ic-text-5xl);
+  font-size: var(--ic-text-6xl);
   line-height: var(--ic-leading-display);
-  letter-spacing: var(--ic-tracking-display);
-  font-weight: var(--ic-weight-heavy);
 }
 
 .headline {
-  font-size: var(--ic-text-4xl);
-  letter-spacing: var(--ic-tracking-display);
-  font-weight: var(--ic-weight-heavy);
+  font-size: var(--ic-text-5xl);
 }
 
 .subhead {

@@ -22,6 +22,7 @@
   "license": "UNLICENSED",
   "homepage": "https://github.com/IcodeNet/icode-web#readme",
   "dependencies": {
+    "@fontsource/bebas-neue": "^5.3.0",
     "@icodenet/icode-design-tokens": "file:vendor/icodenet-icode-design-tokens-0.2.0.tgz",
     "astro": "^7.4.13"
   },
