@@ -2,11 +2,12 @@
 import Base from "../layouts/Base.astro";
 import Closing from "../components/Closing.astro";
 import Illustration from "../components/Illustration.astro";
+import ToolsList from "../components/ToolsList.astro";
 import { url, mailto } from "../lib/url";
 
 const topics = [
   { title: "AI principles for engineering teams", text: "How models, embeddings and retrieval work, where they fail, and how to tell good output from plausible output." },
-  { title: "Setting up coding agents", text: "Codex, Claude and Cursor configured for a whole team: rules files, MCP servers, safe permissions and what an agent may change without asking." },
+  { title: "Setting up coding agents", text: "Claude Code, Codex, Copilot, Cursor and the other agents below, configured for a whole team: rules files, MCP servers, safe permissions and what an agent may change without asking." },
   { title: "Agentic development", text: "Working with agents day to day: specs, small pull requests, independent review, and evals that catch regressions." },
   { title: "RAG and retrieval", text: "Index design, chunking, hybrid and semantic ranking, access filters and grounded answers with citations." },
   { title: "Agents and MCP", text: "Tool design, intent routing, approval gates, memory and multi-agent routers, with security testing for prompt injection." },
@@ -18,7 +19,7 @@ const formats = [
   { name: "Programme", length: "Four to eight weeks", text: "For teams adopting AI: weekly sessions, exercises on your codebase and reviews of real work between sessions." },
 ];
 ---
-<Base title="Training" description="Hands-on company training in Icode Workshop: AI principles, agentic development, RAG, agents and MCP, and setting up Codex, Claude and Cursor.">
+<Base title="Training" description="Hands-on company training in Icode Workshop: AI principles, agentic development, RAG, agents and MCP, and setting up Claude Code, Codex, Copilot, Cursor and other coding agents.">
   <section class="wrap-wide page-hero split training-hero">
     <div class="split-text hero-in">
       <p class="label">Training</p>
@@ -46,6 +47,12 @@ const formats = [
           <div><dt>{t.title}</dt><dd>{t.text}</dd></div>
         ))}
       </dl>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tools">
+    <div class="wrap reveal">
+      <ToolsList headingId="tools" />
     </div>
   </section>
 

@@ -53,7 +53,7 @@ export interface Service {
   stack: string[];
   related: string[];
   /** The illustration shown beside the service. */
-  art: "search" | "rag" | "agents" | "sdk" | "evals" | "training" | "strategy";
+  art: ArtKind;
 }
 
 export const services: Service[] = [
@@ -67,7 +67,7 @@ export const services: Service[] = [
       "Two to four weeks with your leads and engineers. You end with a ranked list of use cases, a tool choice backed by trials on your own code, and a team that knows how to use it.",
     whatItIs: [
       "Most teams already use AI somewhere. What is usually missing is a shared view of where it helps, which tools are allowed, and how to tell good output from plausible output.",
-      "We run short trials of coding agents (Codex, Claude, Cursor, Copilot, Gemini) on your repositories, score the results with simple evals, and turn what works into a written way of working.",
+      "We run short trials of coding agents (Claude Code, Codex, Copilot, Cursor, Antigravity and others) on your repositories, score the results with simple evals, and turn what works into a written way of working.",
     ],
     pairs: [
       {
@@ -93,7 +93,7 @@ export const services: Service[] = [
       "Two hands-on sessions for engineers and one for product leads",
       "A 90-day plan with owners and measures",
     ],
-    stack: ["Codex", "Claude", "Cursor", "Copilot", "Gemini", "MCP", "Evals"],
+    stack: ["Claude Code", "Codex", "Copilot", "Cursor", "Antigravity", "MCP", "Evals"],
     related: ["icode-workshop", "enterprise-knowledge"],
   },
   {
@@ -116,7 +116,7 @@ export const services: Service[] = [
       },
       {
         task: "Coding-agent setup",
-        system: "Codex, Claude and Cursor configured with rules, MCP servers and safe permissions.",
+        system: "Claude Code, Codex, Copilot and Cursor configured with rules, MCP servers and safe permissions.",
         people: "Your team decides what agents may touch and what needs a person.",
       },
       {
@@ -132,7 +132,7 @@ export const services: Service[] = [
       "The course material, kept by your team after the course",
       "A short written review of where the team is and what to practise next",
     ],
-    stack: ["Icode Workshop", "TypeScript", "Python", ".NET", "Codex", "Claude", "Cursor"],
+    stack: ["Icode Workshop", "TypeScript", "Python", ".NET", "Claude Code", "Codex", "Copilot", "Cursor"],
     related: ["icode-workshop", "azure-ai-search-course", "homer-ai"],
   },
   {
@@ -314,7 +314,16 @@ export interface CaseStudy {
   stack: string[];
   links: { label: string; href: string }[];
   featured?: boolean;
+  /** The picture on the card and at the top of the page: a code-drawn illustration or an image. */
+  cover: { art: ArtKind } | { image: string; avif?: string; alt: string; width: number; height: number; caption?: string };
+  figure?: "humanoid";
+  video?: { name: string; caption: string; length: string };
+  images?: { src: string; avif?: string; alt: string; width: number; height: number; caption?: string; wide?: boolean }[];
+  /** A live demo shown on the case-study page. */
+  demo?: "liquidity" | "interest";
 }
+
+export type ArtKind = "search" | "rag" | "agents" | "sdk" | "evals" | "training" | "strategy" | "civic" | "review" | "ingest";
 
 export const work: CaseStudy[] = [
   {
@@ -420,7 +429,20 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "ask-byron",
-    cover: { art: "search" },
+    cover: {
+      image: "/images/ask-byron/evals-hero.webp",
+      avif: "/images/ask-byron/evals-hero.avif",
+      alt: "Ask Byron's quality page: golden-set evals run on every change, offline wiring on pull requests and live retrieval and groundedness checks on main, with a live eval dashboard",
+      width: 770,
+      height: 545,
+      caption: "Ask Byron, running with test data.",
+    },
+    images: [
+      { src: "/images/ask-byron/pipeline-rail.webp", avif: "/images/ask-byron/pipeline-rail.avif", alt: "The pipeline rail: guard, vector, search, rank, tools and model stages, each ticked as it completes", width: 805, height: 70, caption: "Ask Byron, running with test data.", wide: true },
+      { src: "/images/ask-byron/mcp-flow.webp", avif: "/images/ask-byron/mcp-flow.avif", alt: "The flow: the visitor asks or picks a tool, and the assistant uses RAG or MCP tools on Azure AI Search and Azure OpenAI over the indexed CV corpus", width: 505, height: 93, caption: "Ask Byron, running with test data.", wide: true },
+      { src: "/images/ask-byron/pipeline-trace.webp", avif: "/images/ask-byron/pipeline-trace.avif", alt: "The pipeline log: hybrid search returns three hits, ranking selects the top three chunks, and the grounded answer streams, each step with its latency", width: 395, height: 604, caption: "Ask Byron, running with test data." },
+      { src: "/images/ask-byron/evals-how.webp", avif: "/images/ask-byron/evals-how.avif", alt: "How the quality platform works: fixed questions, numeric gates and a committed baseline catch retrieval regressions that manual spot checks miss", width: 770, height: 360, caption: "Ask Byron, running with test data." },
+    ],
     title: "Ask Byron: a guarded RAG assistant on Azure",
     kind: "Live demo",
     summary:
@@ -519,6 +541,155 @@ export const work: CaseStudy[] = [
       { label: "The book", href: "https://icodenet.github.io/enterprise-sovereign-hub/" },
     ],
   },
+  {
+    slug: "citizen-el",
+    cover: { art: "civic" },
+    title: "Citizen EL: civic incident reporting with AI assistance",
+    kind: "Our product",
+    summary:
+      "A bilingual platform where citizens report problems in their area from a phone, AI helps them write a clear report, and council staff triage every incident from one dashboard.",
+    challenge:
+      "Councils receive reports that are vague, misplaced or missing a photo, and staff spend time chasing details before any work can start.",
+    approach: [
+      "An Expo React Native app for citizens, in two languages, that takes photos and a location for each report.",
+      "An AI step on the server that analyses the photo and suggests a title and a fuller description. The citizen keeps the final word before anything is sent.",
+      "Content-safety checks on uploaded media and on display names.",
+      "A React dashboard where council staff triage, assign and manage incidents.",
+      "One Express and PostgreSQL API behind both apps, with a shared OpenAPI contract, generated clients and validators.",
+      "Jurisdiction data, so every report reaches the right council area.",
+    ],
+    runs: [
+      "The citizen app and the council dashboard on one API",
+      "AI title and description suggestions from a photo",
+      "Content-safety checks on media and names",
+    ],
+    outcomes: [
+      "Designed so citizens can send a clear report quickly, in their own language.",
+      "Designed so staff start from a complete report instead of chasing details.",
+    ],
+    stack: ["Expo", "React Native", "React", "Vite", "Express", "PostgreSQL", "Drizzle", "OpenAPI", "TypeScript"],
+    links: [],
+  },
+  {
+    slug: "engineering-intelligence-platform",
+    cover: { art: "review" },
+    title: "Engineering Intelligence Platform: a second pair of eyes on every change",
+    kind: "Our product",
+    summary:
+      "EIP is iCode's review service for pull requests. Fixed, repeatable checks run first, an AI reviewer adds advice, and each team's written rules decide whether the change can merge.",
+    challenge:
+      "Busy reviewers miss things, and the same mistakes come back. A team wants every change looked at the same way, with an AI that helps reviewers think, while people and rules stay in charge of what ships.",
+    approach: [
+      "Repeatable checks come first: code that crosses a layer it should not, credentials committed by mistake, changes that arrive without the tests a team expects, and edits that would break an agreed API.",
+      "An AI reviewer reads the change and leaves suggestions. Its comments inform the reviewer and never stop a merge by themselves.",
+      "Each team writes down its own rules: which severity levels matter, what holds a merge and what only warns. The service reads that file, so a change to the rules is reviewed like any other code.",
+      "Findings appear on the diff itself as SARIF annotations, and the right reviewer is asked through CODEOWNERS, alongside the branch protection the team already uses.",
+      "Every run leaves an audit record of what was checked, what was found and what was decided.",
+      "GitHub Actions workflows call the service on each run. Findings worth tracking become issues or work items through the GitHub CLI (gh) or the Azure DevOps CLI (az boards), and a short summary of each run feeds the team's dashboards.",
+    ],
+    runs: ["Repeatable checks on every pull request", "Advisory AI comments on the diff", "Merge decisions from each team's written rules"],
+    stack: [".NET", "GitHub Actions", "SARIF", "GitHub CLI", "Azure DevOps CLI"],
+    links: [],
+  },
+  {
+    slug: "kyvernetes",
+    cover: { art: "agents" },
+    title: "kyvernetes: a team of AI agents for .NET delivery",
+    kind: "Our product",
+    summary:
+      "An 18-agent pipeline that plans, builds, reviews and documents .NET 10 changes, and opens a pull request with full review coverage.",
+    challenge:
+      "A single coding agent writes code quickly but skips the planning, criticism, documentation and record-keeping a senior team relies on.",
+    approach: [
+      "Specialised agents with one job each: planner, researcher, worker, critics, a debate panel, doc-writer, publisher, scribe and a retrospective.",
+      "An implement mode that turns a goal into a reviewed pull request, with analyser, preflight and static-critic gates and a full build and test run before review.",
+      "A review mode that runs the critic panel against an existing pull request and posts its comments.",
+      "A planning mode that breaks an epic into right-sized GitHub issues, refined interactively.",
+      "A scribe that writes run artefacts and keeps team memory, and a retrospective after every run.",
+    ],
+    runs: ["Implement, review and plan modes", "Pull requests with risk-rated changed files", "Run records and team memory"],
+    stack: [".NET 10", "GitHub", "Claude Code"],
+    links: [],
+  },
+  {
+    slug: "eval-dashboards",
+    cover: { art: "evals" },
+    title: "eval-dashboards: a standard for AI evaluation results",
+    kind: "Our product",
+    summary:
+      "A schema-first, offline-first toolkit that turns any eval runner's results into one standard artefact, then into dashboards, CI quality gates and a history of runs.",
+    challenge:
+      "Eval results end up in each runner's own format or a vendor's system, which makes them hard to compare, gate on in CI or keep.",
+    approach: [
+      "A JSON Schema for eval results, with teaching docs, that any runner can emit: Vitest, Jest, custom Node.js or Python.",
+      "Static HTML dashboards that work offline, with no server.",
+      "Quality gates that fail a build on regressions, with preflight suites, warning budgets, rolling and champion baselines, and an optional statistical check.",
+      "Run history, and publishing to GitHub Pages; examples for GitHub Actions and Azure Pipelines.",
+    ],
+    runs: ["A command-line tool that scaffolds, reports, gates and publishes", "A documentation site", "A demo that runs with no runner, key or network"],
+    stack: ["TypeScript", "Node.js", "JSON Schema", "GitHub Actions", "Azure Pipelines"],
+    links: [],
+  },
+  {
+    slug: "foundry-faq-agent",
+    cover: { art: "search" },
+    title: "Safe FAQ answers for a Microsoft Foundry agent",
+    kind: "Reference build",
+    summary:
+      "A working Azure build that adds approved FAQ answers to an existing Foundry agent, and refuses to guess when no approved answer fits.",
+    challenge:
+      "A support agent that improvises answers about money or policy creates risk. It should answer only from approved wording, and say so when it cannot.",
+    approach: [
+      "A hosted agent in Microsoft Foundry that decides what kind of help each question needs.",
+      "Exact-wording checks in code first, then Azure AI Search over the approved FAQs, then a rule that accepts one clear result or refuses.",
+      "A Fastify API and a React page in front, with Bicep for every Azure resource.",
+      "Local safety tests, live search and final-answer tests, and an evaluation set that counts both right answers and correct refusals.",
+      "Plain-English decision notes and diagrams for developers and leaders.",
+    ],
+    runs: ["The agent, API and web page on Azure", "Evaluation runs that check answers and refusals"],
+    stack: ["Microsoft Foundry", "Azure AI Search", "Python", "Fastify", "React", "Bicep"],
+    links: [],
+  },
+  {
+    slug: "checked-data-imports",
+    cover: { art: "ingest" },
+    title: "Checked, versioned data imports from spreadsheets",
+    kind: "Reference build",
+    summary:
+      "A pipeline that takes spreadsheets sent in by outside partners, reads them with fixed rules first and AI only where the answer can be traced to the file, and leaves a person to approve each import.",
+    challenge:
+      "The same figures arrive in many different layouts. If a model reads them freely, nobody can say where a number came from, so nobody can trust it.",
+    approach: [
+      "A series of fixed parsers that recognise known layouts and units, with model output accepted only when it points back to a cell in the file.",
+      "A canonical data model in TypeScript and zod, and Postgres persistence with migrations.",
+      "A Fastify submission API, a submitter portal and a reviewer console.",
+      "Realistic test documents for the happy path, the unhappy path and the wrong format, and Playwright tests in a real browser.",
+    ],
+    runs: ["Upload, parse and store, end to end", "Records and validation results through the API"],
+    stack: ["TypeScript", "zod", "Fastify", "React", "Vite", "PostgreSQL", "Playwright", "Turborepo"],
+    links: [],
+  },
+  {
+    slug: "money-over-time",
+    cover: { art: "sdk" },
+    demo: "liquidity",
+    title: "Money over time, made clear",
+    kind: "Live demo",
+    summary:
+      "Interactive views that show when savings become available and how a portfolio grows, built to stay clear on a phone and readable without the chart.",
+    challenge:
+      "People need to see when savings mature, how long notice takes and what interest has added, at a glance, but most charts hide the detail or fall apart on a small screen.",
+    approach: [
+      "A timeline of when money becomes available, across a cash account and easy-access, notice and fixed-term savings, horizontal on wide screens and vertical on phones.",
+      "A cumulative view of how much is available by each date.",
+      "A portfolio growth chart: contributions and interest over time, with deposits, withdrawals and rate changes marked.",
+      "Every view has a plain data table, works with a keyboard and a screen reader, and follows the site's themes.",
+    ],
+    runs: ["Two live demos on this page, with sample accounts and figures"],
+    stack: ["TypeScript", "SVG", "Design tokens"],
+    links: [],
+  },
+
 ];
 
 export const clients = [
@@ -536,3 +707,25 @@ export const clients = [
 export const serviceBySlug = (slug: string) => services.find((s) => s.slug === slug);
 export const workBySlug = (slug: string) => work.find((w) => w.slug === slug);
 export const levelById = (id: LevelId) => levels.find((l) => l.id === id)!;
+
+/** The coding agents and agent tooling the team uses and trains teams on. Tools, not partnerships. */
+export const tools: { group: string; items: string[] }[] = [
+  {
+    group: "Coding agents",
+    items: [
+      "Claude Code",
+      "OpenAI Codex",
+      "Google Antigravity",
+      "Gemini Code Assist",
+      "GitHub Copilot, its CLI and coding agent",
+      "Cursor",
+      "xAI Grok Build",
+      "Amazon Kiro",
+      "Windsurf",
+      "Devin",
+      "Jules",
+      "OpenCode",
+    ],
+  },
+  { group: "Our own agent stack", items: ["Hermes Agent", "Herdr, the terminal multiplexer that watches Hermes", "Ollama for local models"] },
+];

@@ -1,4 +1,5 @@
 ---
+import ToolsList from "../components/ToolsList.astro";
 import Base from "../layouts/Base.astro";
 import Closing from "../components/Closing.astro";
 import { clients } from "../lib/content";
@@ -44,6 +45,12 @@ const principles = [
       <dl class="principles">
         {principles.map((p) => <div><dt>{p.title}</dt><dd>{p.text}</dd></div>)}
       </dl>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tools">
+    <div class="wrap reveal">
+      <ToolsList headingId="tools" heading="The tools we work with" intro="Every engagement uses the coding agents that suit the client's stack and rules. These are the tools we use and teach." />
     </div>
   </section>
 
