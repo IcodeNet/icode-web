@@ -5,6 +5,7 @@ import { work, services, type CaseStudy } from "../../lib/content";
 import { url } from "../../lib/url";
 import Video from "../../components/Video.astro";
 import Illustration from "../../components/Illustration.astro";
+import Humanoid from "../../components/Humanoid.astro";
 
 export function getStaticPaths() {
   return work.map((item) => ({ params: { slug: item.slug }, props: { item } }));
@@ -13,14 +14,21 @@ const { item } = Astro.props as { item: CaseStudy };
 const usedBy = services.filter((s) => s.related.includes(item.slug));
 ---
 <Base title={item.title} description={item.summary}>
-  <section class="wrap page-hero">
-    <p class="crumbs"><a href={url("/work/")}>Work</a> / {item.kind}</p>
-    <h1 class="headline">{item.title}</h1>
-    <p class="subhead">{item.summary}</p>
-    {item.links.length > 0 && (
-      <ul class="links">
-        {item.links.map((l) => <li><a class="button button-quiet" href={l.href}>{l.label}</a></li>)}
-      </ul>
+  <section class:list={["page-hero", item.figure ? "wrap-wide split figure-hero" : "wrap"]}>
+    <div class="split-text hero-in">
+      <p class="crumbs"><a href={url("/work/")}>Work</a> / {item.kind}</p>
+      <h1 class="headline">{item.title}</h1>
+      <p class="subhead">{item.summary}</p>
+      {item.links.length > 0 && (
+        <ul class="links">
+          {item.links.map((l) => <li><a class="button button-quiet" href={l.href}>{l.label}</a></li>)}
+        </ul>
+      )}
+    </div>
+    {item.figure === "humanoid" && (
+      <div class="figure reveal">
+        <Humanoid label="Illustration: a head in profile, human at the front and AI machinery at the back, sending out passages that each carry a citation" />
+      </div>
     )}
   </section>
 

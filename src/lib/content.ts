@@ -352,26 +352,27 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "eunomia",
+    figure: "humanoid",
     cover: { image: "/media/eunomia-platforms-poster.webp", alt: "Eunomia: a customer conversation where the assistant asks for consent before sketching how savings could be spread", width: 1280, height: 720 },
     title: "Eunomia: a governed AI assistant for savings platforms",
     kind: "Our product",
     summary:
       "A savings assistant a platform can put in front of its customers and stand behind: exact figures from the customer's own records, rates from the product catalogue, consent and a human reviewer before anything goes further, and every turn traced.",
     challenge:
-      "Customers ask about their own money. One invented figure is a complaint and a conduct risk, and good practice for regulated firms is to keep chatbots to approved sources. Most assistants are built the other way round: a model first, guard rails later.",
+      "Customers ask about their own money, so one invented figure becomes a complaint and a conduct risk. Firms that look after savings want an assistant that keeps to approved, checkable sources. Most assistants are built the other way round: a model first, guard rails later.",
     approach: [
-      "A deterministic control loop runs ten checked steps on every answer. Rules decide what happens; the model writes the words, never the figures.",
+      "A deterministic control loop runs a fixed series of checks on every answer. Rules decide what happens, and every figure a model writes must be found in the evidence, or the reply built from the evidence is served instead.",
       "Answers come from the customer's own records and the platform's product catalogue, each rate shown with its source and the time it was read.",
       "Anything outside its remit, or any attempt to bend its rules, gets a polite decline and a one-click route to a person.",
       "Going further needs consent: to sketch how savings could be spread, the customer agrees and picks a risk profile, and nothing is shown until the platform's reviewer approves it.",
       "Before any release, a panel of models is tested for grounded answers, and a quality gate blocks the release while a single wrong figure remains.",
-      "In production, a Langfuse quality alert pauses the live models and the assistant answers from its checked offline path until the alert clears.",
+      "When a quality alert fires, the assistant answers from its checked offline path and says why, so customers still get a checked answer.",
       "One framework, many domains: the core stays the same, a domain pack adds intents, rules and tools, and each platform brings its own branding, FAQ and tone.",
     ],
     runs: [
       "Every turn traced in Langfuse, with the policy decision, data version and prompt versions behind it",
       "Approval decisions shown on the customer's card within moments of the reviewer's choice",
-      "Predictable costs: most questions never reach a model, paid models run within a daily allowance and a monthly ceiling, and local models cost nothing",
+      "Predictable costs: paid models run on revocable access codes, each with a daily turn allowance, under a monthly ceiling that falls back to the offline model when it is reached",
     ],
     outcomes: [
       "Customers get exact answers about their own savings, and a person whenever they want one.",
@@ -379,6 +380,7 @@ export const work: CaseStudy[] = [
     ],
     stack: ["TypeScript", "Next.js", "React", "Fastify", "PostgreSQL", "Langfuse", "Ollama", "zod", "Playwright"],
     links: [
+      { label: "The book: Building Trustworthy AI Agents", href: "https://icodenet.github.io/enterprise-sovereign-hub/" },
       { label: "Watch: Eunomia for platforms (LinkedIn)", href: "https://lnkd.in/p/eNNUjwT9" },
       { label: "Watch: a second Eunomia film (LinkedIn)", href: "https://lnkd.in/p/eN3Arisg" },
     ],
