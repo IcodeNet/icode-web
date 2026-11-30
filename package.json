@@ -8,8 +8,9 @@
     "preview": "astro preview",
     "test:tokens": "node --test tests/tokens-only.test.mjs",
     "test:links": "node tests/check-links.mjs",
+    "test:structure": "node --test tests/structure.test.mjs",
     "test:e2e": "playwright test",
-    "test": "npm run test:tokens && npm run build && npm run test:links && npm run test:e2e",
+    "test": "npm run test:tokens && npm run build && npm run test:links && npm run test:structure && npm run test:e2e",
     "tokens:vendor": "node scripts/vendor-tokens.mjs",
     "brand": "node scripts/brand.mjs"
   },
