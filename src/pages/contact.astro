@@ -1,17 +1,51 @@
 ---
 import Base from "../layouts/Base.astro";
-import { CONTACT_EMAIL, mailto } from "../lib/url";
+import { CONTACT_EMAIL, mailto, url } from "../lib/url";
+import { WEB3FORMS_KEY, WEB3FORMS_ENDPOINT, FORM_SUBJECT, FORM_FROM_NAME } from "../lib/forms";
+
+// Without JavaScript, Web3Forms sends the visitor on to our thanks page.
+const thanks = new URL(url("/contact/thanks/"), Astro.site).href;
 ---
-<Base title="Contact" description="Talk to us about your project: email iCode.net.">
+<Base title="Contact" description="Talk to us about your project: send iCode.net a message or email us.">
   <section class="wrap page-hero">
     <h1>Talk to us about your project</h1>
-    <p class="lead">Email us a few lines about what you want AI to do, or what worries you about the AI you already run. We reply to arrange a call.</p>
+    <p class="lead">Send us a few lines about what you want AI to do, or what worries you about the AI you already run. We reply to arrange a call.</p>
   </section>
   <section class="section first">
     <div class="wrap grid">
       <div class="panel card">
-        <h2>Email</h2>
-        <p><a class="email" href={mailto()}>{CONTACT_EMAIL}</a></p>
+        <h2 id="form-heading">Send a message</h2>
+        <form class="contact-form" method="post" action={WEB3FORMS_ENDPOINT} aria-labelledby="form-heading" data-contact-form>
+          <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
+          <input type="hidden" name="subject" value={FORM_SUBJECT} />
+          <input type="hidden" name="from_name" value={FORM_FROM_NAME} />
+          <input type="hidden" name="redirect" value={thanks} />
+          {/* Honeypot: people never see it; bots that tick it are dropped. */}
+          <input class="botcheck" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <p class="soft hint">All fields are required unless marked optional.</p>
+          <div class="field">
+            <label for="cf-name">Name</label>
+            <input id="cf-name" name="name" type="text" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="cf-email">Email</label>
+            <input id="cf-email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="cf-company">Company <span class="soft">(optional)</span></label>
+            <input id="cf-company" name="company" type="text" autocomplete="organization" />
+          </div>
+          <div class="field">
+            <label for="cf-message">Message</label>
+            <textarea id="cf-message" name="message" rows="6" required></textarea>
+          </div>
+          <div class="actions">
+            <button class="button button-primary" type="submit">Send message</button>
+          </div>
+          <p class="status" role="status" aria-live="polite" data-form-status></p>
+        </form>
+        <p class="soft small">Prefer email? Write to <a href={mailto()}>{CONTACT_EMAIL}</a>. See our <a href={url("/privacy/")}>privacy notice</a> for how we use your message.</p>
       </div>
       <div class="prose">
         <h2>Helpful to include</h2>
@@ -25,6 +59,47 @@ import { CONTACT_EMAIL, mailto } from "../lib/url";
     </div>
   </section>
 </Base>
+
+<script>
+  // With JavaScript, send the form as JSON and report the result in place.
+  // On an error the visitor's text stays in the form.
+  const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
+  const status = form?.querySelector<HTMLElement>("[data-form-status]");
+  const button = form?.querySelector<HTMLButtonElement>("button[type=submit]");
+  const ERROR = "We couldn't send your message. Please email byron@icode.net.";
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!status || !button) return;
+    const data: Record<string, string> = {};
+    new FormData(form).forEach((value, key) => {
+      if (key !== "redirect") data[key] = String(value);
+    });
+    button.disabled = true;
+    button.textContent = "Sending…";
+    status.dataset.state = "sending";
+    status.textContent = "Sending your message…";
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(data),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) throw new Error("not sent");
+      form.reset();
+      status.dataset.state = "success";
+      status.textContent = "Thank you: your message has been sent. We will reply by email.";
+    } catch {
+      status.dataset.state = "error";
+      status.textContent = ERROR;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Send message";
+    }
+  });
+</script>
+
 <style>
   .first { padding-top: 0; }
   .grid {
@@ -34,12 +109,64 @@ import { CONTACT_EMAIL, mailto } from "../lib/url";
   @media (min-width: 64rem) {
     .grid { grid-template-columns: 1fr 1fr; }
   }
-  .card { display: grid; gap: var(--ic-space-3); align-content: start; }
+  .card { display: grid; gap: var(--ic-space-4); align-content: start; }
   .card h2, .prose h2 { font-size: var(--ic-text-xl); margin-top: 0; }
-  .email {
-    font-family: var(--ic-font-display);
-    font-size: var(--ic-text-2xl);
-    font-weight: var(--ic-weight-bold);
-    overflow-wrap: anywhere;
+  .contact-form {
+    display: grid;
+    gap: var(--ic-space-4);
+  }
+  .field {
+    display: grid;
+    gap: var(--ic-space-1);
+  }
+  label {
+    font-weight: var(--ic-weight-medium);
+    color: var(--ic-color-ink);
+  }
+  input,
+  textarea {
+    font: inherit;
+    color: var(--ic-color-ink);
+    background: var(--ic-color-bg);
+    border: var(--ic-border-width) solid var(--ic-color-control-border);
+    border-radius: var(--ic-radius-md);
+    padding: var(--ic-space-2) var(--ic-space-3);
+    min-height: var(--ic-space-7);
+    width: 100%;
+  }
+  textarea {
+    resize: vertical;
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: var(--ic-border-strong-width) solid var(--ic-color-focus);
+    outline-offset: var(--ic-space-0);
+  }
+  .botcheck {
+    display: none;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+  button[disabled] {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  .status:empty {
+    display: none;
+  }
+  .status {
+    font-weight: var(--ic-weight-medium);
+  }
+  .status[data-state="success"] {
+    color: var(--ic-color-success);
+  }
+  .status[data-state="error"] {
+    color: var(--ic-color-danger);
+  }
+  .hint,
+  .small {
+    font-size: var(--ic-text-sm);
   }
 </style>
