@@ -18,7 +18,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const card = new URL(url("/brand/social-card.png"), Astro.site);
 ---
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,17 +42,19 @@ const card = new URL(url("/brand/social-card.png"), Astro.site);
     <meta property="og:image:alt" content="iCode.net: AI engineering and training" />
     <meta name="twitter:card" content="summary_large_image" />
     {/* Browser chrome colour. A meta tag cannot read CSS custom properties, so
-        these repeat --ic-color-bg from the dark and light themes. */}
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+        this repeats --ic-color-bg from the dark theme, the default. */}
+    <meta name="theme-color" content="#0f172a" />
     <script is:inline>
-      // Apply a saved theme before first paint. Without JavaScript, or with
-      // nothing saved, the system settings choose the theme.
+      // Dark is the default look (set on <html>, so it holds without
+      // JavaScript too). Apply a saved choice before first paint: a theme, or
+      // "system" to follow the visitor's system settings.
       document.documentElement.classList.add("js");
       try {
         const saved = localStorage.getItem("icode-theme");
         if (saved === "dark" || saved === "light" || saved === "high-contrast") {
           document.documentElement.dataset.theme = saved;
+        } else if (saved === "system") {
+          delete document.documentElement.dataset.theme;
         }
       } catch {}
     </script>

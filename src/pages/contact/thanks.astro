@@ -1,0 +1,17 @@
+---
+import Base from "../../layouts/Base.astro";
+import { CONTACT_EMAIL, mailto, url } from "../../lib/url";
+---
+<Base title="Message sent" description="Thank you for your message to iCode.net." noindex>
+  <section class="wrap page-hero">
+    <h1>Thank you</h1>
+    <p class="lead">Your message has been sent. We will reply by email.</p>
+  </section>
+  <section class="section first">
+    <div class="wrap prose">
+      <p>If you do not hear from us, or want to add something, email <a href={mailto()}>{CONTACT_EMAIL}</a>.</p>
+      <p><a class="button button-quiet" href={url("/")}>Back to the home page</a></p>
+    </div>
+  </section>
+</Base>
+<style>.first { padding-top: 0; }</style>

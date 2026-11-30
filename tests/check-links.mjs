@@ -11,7 +11,11 @@ const broken = [];
 
 for (const page of pages) {
   const html = readFileSync(page, "utf8");
-  for (const [, ref] of html.matchAll(/(?:href|src|srcset)="([^"]+)"/g)) {
+  // A srcset holds a comma-separated list of "url width" candidates.
+  const refs = [...html.matchAll(/(href|src|srcset)="([^"]+)"/g)].flatMap(([, attr, value]) =>
+    attr === "srcset" ? value.split(",").map((c) => c.trim().split(/\s+/)[0]) : [value],
+  );
+  for (const ref of refs) {
     if (/^(https?:|mailto:|data:|#)/.test(ref)) continue;
     const [path] = ref.split(/[?#]/);
     let target;

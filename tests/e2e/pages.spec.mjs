@@ -18,6 +18,7 @@ for (const width of [360, 1280]) {
       test.use({ viewport: { width, height: 800 }, colorScheme: scheme, reducedMotion: "reduce" });
       for (const path of pages) {
         test(path, async ({ page }) => {
+          await page.addInitScript((theme) => localStorage.setItem("icode-theme", theme), scheme);
           await page.goto(path);
           const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
           expect(overflow, "no horizontal scrolling").toBeLessThanOrEqual(0);
@@ -82,6 +83,12 @@ test.describe("theme and navigation", () => {
     await page.reload();
     await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
   });
+  test("a first visit is dark, whatever the system setting", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("#theme-select")).toHaveValue("dark");
+  });
 });
 
 test.describe("motion", () => {
@@ -138,6 +145,7 @@ test.describe("normal motion, after reveals settle", () => {
     for (const path of pages) {
       test(`${width}px ${scheme} ${path}`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme, reducedMotion: "no-preference" });
+        await page.addInitScript((theme) => localStorage.setItem("icode-theme", theme), scheme);
         await page.setViewportSize({ width, height: 800 });
         await page.goto(path);
         const height = await page.evaluate(() => document.documentElement.scrollHeight);
