@@ -1,0 +1,51 @@
+---
+// The logo for the active theme: the dark artwork by default, the light
+// artwork for a light theme, whether chosen by the system or by data-theme.
+import { url } from "../lib/url";
+interface Props {
+  kind?: "lockup" | "mark";
+  alt?: string;
+}
+const { kind = "lockup", alt = "" } = Astro.props;
+const [w, h] = kind === "lockup" ? [270, 64] : [64, 64];
+---
+<span class:list={["logo", kind]}>
+  <img class="on-dark" src={url(`/brand/${kind}-dark.svg`)} alt={alt} width={w} height={h} />
+  <img class="on-light" src={url(`/brand/${kind}-light.svg`)} alt={alt} width={w} height={h} />
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+  }
+  img {
+    display: block;
+    width: auto;
+    height: 100%;
+  }
+  .on-light {
+    display: none;
+  }
+  @media (prefers-color-scheme: light) {
+    :global(html:not([data-theme])) .on-dark {
+      display: none;
+    }
+    :global(html:not([data-theme])) .on-light {
+      display: block;
+    }
+  }
+  @media (prefers-contrast: more) {
+    :global(html:not([data-theme])) .on-dark {
+      display: block;
+    }
+    :global(html:not([data-theme])) .on-light {
+      display: none;
+    }
+  }
+  :global(html[data-theme="light"]) .on-dark {
+    display: none;
+  }
+  :global(html[data-theme="light"]) .on-light {
+    display: block;
+  }
+</style>

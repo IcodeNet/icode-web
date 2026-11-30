@@ -1,0 +1,74 @@
+---
+import "@icodenet/icode-design-tokens/tokens.css";
+import "../styles/site.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { url } from "../lib/url";
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const fullTitle = title === "iCode.net" ? "iCode.net: AI engineering and training" : `${title} | iCode.net`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const card = new URL(url("/brand/social-card.png"), Astro.site);
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={url("/brand/favicon.svg")} type="image/svg+xml" />
+    <link rel="icon" href={url("/brand/favicon-32.png")} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={url("/brand/apple-touch-icon.png")} />
+    <meta name="color-scheme" content="dark light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={card} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Apply a saved theme before first paint. Without JavaScript, or with
+      // nothing saved, the system settings choose the theme.
+      try {
+        const saved = localStorage.getItem("icode-theme");
+        if (saved === "dark" || saved === "light" || saved === "high-contrast") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: var(--ic-space-4);
+    top: calc(-1 * var(--ic-space-9));
+    z-index: 10;
+    background: var(--ic-color-accent);
+    color: var(--ic-color-on-accent);
+    padding: var(--ic-space-2) var(--ic-space-4);
+    border-radius: var(--ic-radius-md);
+    font-weight: var(--ic-weight-medium);
+  }
+  .skip-link:focus {
+    top: var(--ic-space-3);
+  }
+  main:focus {
+    outline: none;
+  }
+</style>

@@ -1,0 +1,133 @@
+---
+import { url, mailto } from "../lib/url";
+import { nav } from "../lib/nav";
+import Logo from "./Logo.astro";
+
+const here = Astro.url.pathname;
+const current = (href: string) => here.startsWith(url(href));
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={url("/")}><Logo alt="iCode.net home" /></a>
+
+    <nav class="nav-wide" aria-label="Main">
+      <ul>
+        {nav.map((item) => (
+          <li><a href={url(item.href)} aria-current={current(item.href) ? "page" : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+      <a class="button button-primary" href={mailto()}>Book a first conversation</a>
+    </nav>
+
+    <details class="nav-narrow">
+      <summary>Menu</summary>
+      <nav aria-label="Main">
+        <ul>
+          {nav.map((item) => (
+            <li><a href={url(item.href)} aria-current={current(item.href) ? "page" : undefined}>{item.label}</a></li>
+          ))}
+          <li><a href={url("/contact/")} aria-current={current("/contact/") ? "page" : undefined}>Contact</a></li>
+        </ul>
+        <a class="button button-primary" href={mailto()}>Book a first conversation</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: var(--ic-border-width) solid var(--ic-color-hairline);
+    background: var(--ic-color-surface);
+    position: relative;
+    z-index: 5;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ic-space-4);
+    min-height: var(--ic-space-8);
+  }
+  .brand {
+    display: inline-flex;
+    flex: none;
+  }
+  .brand :global(.logo) {
+    height: var(--ic-space-6);
+  }
+  ul {
+    list-style: none;
+  }
+  .nav-wide {
+    display: none;
+    align-items: center;
+    gap: var(--ic-space-5);
+  }
+  .nav-wide ul {
+    display: flex;
+    gap: var(--ic-space-5);
+  }
+  a[aria-current="page"] {
+    color: var(--ic-color-ink);
+    text-decoration-thickness: var(--ic-border-strong-width);
+  }
+  .nav-wide a:not(.button),
+  .nav-narrow a:not(.button) {
+    color: var(--ic-color-soft);
+    text-decoration: none;
+    font-weight: var(--ic-weight-medium);
+  }
+  .nav-wide a:not(.button):hover,
+  .nav-narrow a:not(.button):hover,
+  .nav-wide a[aria-current="page"],
+  .nav-narrow a[aria-current="page"] {
+    color: var(--ic-color-ink);
+    text-decoration: underline;
+  }
+  .nav-narrow summary {
+    cursor: pointer;
+    list-style: none;
+    padding: var(--ic-space-2) var(--ic-space-4);
+    border: var(--ic-border-width) solid var(--ic-color-control-border);
+    border-radius: var(--ic-radius-md);
+    font-weight: var(--ic-weight-medium);
+    color: var(--ic-color-ink);
+    min-height: var(--ic-space-7);
+    display: flex;
+    align-items: center;
+  }
+  .nav-narrow summary::-webkit-details-marker {
+    display: none;
+  }
+  .nav-narrow[open] summary {
+    background: var(--ic-color-control-hover-bg);
+  }
+  .nav-narrow nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: var(--ic-color-bg);
+    border-bottom: var(--ic-border-width) solid var(--ic-color-hairline);
+    padding: var(--ic-space-4);
+    display: grid;
+    gap: var(--ic-space-4);
+    box-shadow: var(--ic-elevation-2);
+  }
+  .nav-narrow ul {
+    display: grid;
+  }
+  .nav-narrow li a {
+    display: block;
+    padding: var(--ic-space-3) 0;
+    font-size: var(--ic-text-lg);
+  }
+  @media (min-width: 64rem) {
+    .nav-wide {
+      display: flex;
+    }
+    .nav-narrow {
+      display: none;
+    }
+  }
+</style>

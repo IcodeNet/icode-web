@@ -1,0 +1,52 @@
+---
+// The home-page trace: one question moving through a governed answer
+// pipeline. It is an illustration, and is labelled as one.
+const steps = [
+  { label: "Question", detail: "“What is our refund window for annual plans?”" },
+  { label: "Access check", detail: "Support agent role: 412 of 9,860 documents visible" },
+  { label: "Retrieve", detail: "Hybrid and semantic ranking: 5 passages" },
+  { label: "Draft", detail: "Answer written from 2 passages, both cited" },
+  { label: "Audit", detail: "Grounded, relevant, no personal data" },
+  { label: "Answer", detail: "Sent with sources; trace saved" },
+];
+---
+<figure class="hero-trace panel" aria-labelledby="trace-caption">
+  <ol class="trace">
+    {steps.map((step, i) => (
+      <li class:list={{ "is-current": i === steps.length - 1 }}>
+        <span class="label">{step.label}</span>
+        <span class="detail">{step.detail}</span>
+      </li>
+    ))}
+  </ol>
+  <figcaption id="trace-caption" class="illustrative">Illustrative: one question through a governed answer pipeline.</figcaption>
+</figure>
+
+<style>
+  .hero-trace {
+    margin: 0;
+    display: grid;
+    gap: var(--ic-space-4);
+    font-family: var(--ic-font-mono);
+    font-size: var(--ic-text-sm);
+    line-height: var(--ic-leading-snug);
+  }
+  .trace {
+    gap: var(--ic-space-4);
+  }
+  li {
+    display: grid;
+    gap: var(--ic-space-0);
+  }
+  .label {
+    color: var(--ic-color-accent);
+    font-weight: var(--ic-weight-medium);
+  }
+  .detail {
+    color: var(--ic-color-soft);
+    overflow-wrap: anywhere;
+  }
+  figcaption {
+    font-family: var(--ic-font-ui);
+  }
+</style>

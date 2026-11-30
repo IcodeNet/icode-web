@@ -1,0 +1,50 @@
+---
+import type { CaseStudy } from "../lib/content";
+import { url } from "../lib/url";
+interface Props {
+  items: CaseStudy[];
+}
+const { items } = Astro.props;
+---
+<ul class="work-list">
+  {items.map((item) => (
+    <li>
+      <p class="kind">{item.kind}</p>
+      <h3><a href={url(`/work/${item.slug}/`)}>{item.title}</a></h3>
+      <p class="soft">{item.summary}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .work-list {
+    list-style: none;
+    border-top: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  li {
+    display: grid;
+    gap: var(--ic-space-1);
+    padding-block: var(--ic-space-5);
+    border-bottom: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  @media (min-width: 48rem) {
+    li {
+      grid-template-columns: 22ch 1fr;
+      column-gap: var(--ic-space-6);
+    }
+    .kind {
+      grid-row: span 2;
+    }
+  }
+  .kind {
+    font-size: var(--ic-text-sm);
+    color: var(--ic-color-accent);
+    font-weight: var(--ic-weight-medium);
+  }
+  h3 a {
+    color: var(--ic-color-ink);
+  }
+  h3 a:hover {
+    color: var(--ic-color-link);
+  }
+</style>
