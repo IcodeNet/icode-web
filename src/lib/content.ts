@@ -595,7 +595,7 @@ export const work: CaseStudy[] = [
       "A weekly repo health issue and a daily delivery digest in Teams",
     ],
     stack: [".NET", "GitHub Actions", "SARIF", "GitHub CLI", "Azure DevOps CLI"],
-    links: [],
+    links: [{ label: "EIP on GitHub", href: "https://github.com/IcodeNet/icode-engineering-intelligence-platform" }],
   },
   {
     slug: "kyvernetes",
