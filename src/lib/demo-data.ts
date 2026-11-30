@@ -4,7 +4,7 @@
 export const today = new Date("2026-12-01T00:00:00Z");
 export const horizon = new Date("2028-06-01T00:00:00Z");
 
-export type AccountType = "Holding" | "Instant access" | "Notice" | "Fixed term";
+export type AccountType = "Cash" | "Easy access" | "Notice" | "Fixed term";
 
 export interface Account {
   id: string;
@@ -19,13 +19,13 @@ export interface Account {
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
 
 export const accounts: Account[] = [
-  { id: "holding", name: "Holding account", type: "Holding", amount: 12_400, available: today, note: "Cash waiting to be placed" },
-  { id: "instant", name: "Instant access saver", type: "Instant access", amount: 38_000, available: today, note: "Withdraw any day" },
-  { id: "notice-32", name: "32-day notice account", type: "Notice", amount: 25_000, available: addDays(today, 32), note: "Available 32 days after notice is given" },
-  { id: "notice-95", name: "95-day notice account", type: "Notice", amount: 20_000, available: addDays(today, 95), note: "Available 95 days after notice is given" },
-  { id: "fixed-6m", name: "6-month fixed term", type: "Fixed term", amount: 30_000, available: new Date("2027-05-14T00:00:00Z"), note: "Matures on the date shown" },
-  { id: "fixed-1y", name: "1-year fixed term", type: "Fixed term", amount: 40_000, available: new Date("2027-09-30T00:00:00Z"), note: "Matures on the date shown" },
-  { id: "fixed-2y", name: "2-year fixed term", type: "Fixed term", amount: 35_000, available: new Date("2028-03-17T00:00:00Z"), note: "Matures on the date shown" },
+  { id: "cash", name: "Cash account", type: "Cash", amount: 12_400, available: today, note: "Ready to use" },
+  { id: "easy", name: "Easy-access savings", type: "Easy access", amount: 38_000, available: today, note: "Withdraw any day" },
+  { id: "notice-32", name: "32-day notice savings", type: "Notice", amount: 25_000, available: addDays(today, 32), note: "Available 32 days after notice is given" },
+  { id: "notice-95", name: "95-day notice savings", type: "Notice", amount: 20_000, available: addDays(today, 95), note: "Available 95 days after notice is given" },
+  { id: "fixed-6m", name: "6-month fixed-term savings", type: "Fixed term", amount: 30_000, available: new Date("2027-05-14T00:00:00Z"), note: "Matures on the date shown" },
+  { id: "fixed-1y", name: "1-year fixed-term savings", type: "Fixed term", amount: 40_000, available: new Date("2027-09-30T00:00:00Z"), note: "Matures on the date shown" },
+  { id: "fixed-2y", name: "2-year fixed-term savings", type: "Fixed term", amount: 35_000, available: new Date("2028-03-17T00:00:00Z"), note: "Matures on the date shown" },
 ];
 
 export const money = (n: number) => `£${Math.round(n).toLocaleString("en-GB")}`;
@@ -60,7 +60,7 @@ export function yearMarkers() {
   return out;
 }
 
-// Interest summary: five years of an invented portfolio, saved monthly.
+// Portfolio growth: five years of an invented portfolio, saved monthly.
 export interface Month {
   index: number;
   label: string;

@@ -651,16 +651,16 @@ export const work: CaseStudy[] = [
     links: [],
   },
   {
-    slug: "governed-ingestion",
+    slug: "checked-data-imports",
     cover: { art: "ingest" },
-    title: "Governed AI ingestion for financial forecast submissions",
+    title: "Checked, versioned data imports from spreadsheets",
     kind: "Reference build",
     summary:
-      "An auditable pipeline that takes the spreadsheets external fund managers submit, reads them with deterministic parsers first and AI only where it can be grounded, and puts a reviewer in charge.",
+      "A pipeline that takes spreadsheets sent in by outside partners, reads them with fixed rules first and AI only where the answer can be traced to the file, and leaves a person to approve each import.",
     challenge:
-      "Forecast submissions arrive in many layouts. Letting a model read them freely makes numbers impossible to trust or audit.",
+      "The same figures arrive in many different layouts. If a model reads them freely, nobody can say where a number came from, so nobody can trust it.",
     approach: [
-      "A ladder of deterministic parsers with template fingerprinting and scale detection, and model output used only when it is grounded in the document.",
+      "A series of fixed parsers that recognise known layouts and units, with model output accepted only when it points back to a cell in the file.",
       "A canonical data model in TypeScript and zod, and Postgres persistence with migrations.",
       "A Fastify submission API, a submitter portal and a reviewer console.",
       "Realistic test documents for the happy path, the unhappy path and the wrong format, and Playwright tests in a real browser.",
@@ -670,19 +670,19 @@ export const work: CaseStudy[] = [
     links: [],
   },
   {
-    slug: "financial-data-products",
+    slug: "money-over-time",
     cover: { art: "sdk" },
     demo: "liquidity",
-    title: "Financial data products: liquidity and interest, made clear",
+    title: "Money over time, made clear",
     kind: "Illustrative demo, invented data",
     summary:
-      "Interactive views that show when money becomes available and how a portfolio grows, built to stay clear on a phone and readable without the chart.",
+      "Interactive views that show when savings become available and how a portfolio grows, built to stay clear on a phone and readable without the chart.",
     challenge:
-      "Savers and finance teams need to see maturity dates, notice periods and interest at a glance, but most charts hide the detail or fall apart on a small screen.",
+      "People need to see when savings mature, how long notice takes and what interest has added, at a glance, but most charts hide the detail or fall apart on a small screen.",
     approach: [
-      "A liquidity timeline: holding, instant access, notice and fixed-term accounts placed in time, horizontal on wide screens and vertical on phones.",
+      "A timeline of when money becomes available, across a cash account and easy-access, notice and fixed-term savings, horizontal on wide screens and vertical on phones.",
       "A cumulative view of how much is available by each date.",
-      "An interest summary: contributions and interest over time, with deposits, withdrawals and rate changes marked.",
+      "A portfolio growth chart: contributions and interest over time, with deposits, withdrawals and rate changes marked.",
       "Every view has a plain data table, works with a keyboard and a screen reader, and follows the site's themes.",
     ],
     runs: ["Two live demos on this page, with invented accounts and figures"],

@@ -1,5 +1,5 @@
 ---
-// Interest summary: five years of an invented portfolio, stacked as
+// Portfolio growth: five years of an invented portfolio, stacked as
 // contributions (info colour) and interest (success colour). A small script
 // adds a tooltip that follows the pointer or the arrow keys; without it, the
 // numbered events and the data table carry the same information. Event pins
@@ -39,7 +39,7 @@ const id = compact ? "is-compact" : "is-full";
 ---
 <figure class:list={["demo", compact && "compact"]} aria-labelledby={`${id}-title`} data-interest-demo data-series={series} data-events={eventsByMonth}>
   <figcaption>
-    <Heading id={`${id}-title`}>Interest summary</Heading>
+    <Heading id={`${id}-title`}>Portfolio growth</Heading>
     <p class="note">Illustrative demo, invented data. Five years of monthly saving, with deposits, a withdrawal, rate changes and tax years marked.</p>
   </figcaption>
 
