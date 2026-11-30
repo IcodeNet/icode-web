@@ -195,8 +195,8 @@ npx @icodenet/eval-dashboards check --input=.evals_output --min-pass-rate=0.9 --
         <figure class="media-frame">
           <div>
             <picture>
-              <source type="image/avif" srcset={set(shots.jeves, "avif")} sizes="(min-width: 64rem) 34rem, 100vw" />
-              <img src={src(shots.jeves.name, shots.jeves.widths[0], "webp")} srcset={set(shots.jeves, "webp")} sizes="(min-width: 64rem) 34rem, 100vw" alt={shots.jeves.alt} width={shots.jeves.widths[0]} height={height(shots.jeves)} loading="lazy" decoding="async" />
+              <source type="image/avif" srcset={set(shots.jeves, "avif")} sizes="(min-width: 64rem) 42rem, 100vw" />
+              <img src={src(shots.jeves.name, shots.jeves.widths[0], "webp")} srcset={set(shots.jeves, "webp")} sizes="(min-width: 64rem) 42rem, 100vw" alt={shots.jeves.alt} width={shots.jeves.widths[0]} height={height(shots.jeves)} loading="lazy" decoding="async" />
             </picture>
           </div>
           <figcaption>{shots.jeves.caption}</figcaption>
@@ -306,7 +306,7 @@ jeves --demo ui</code></pre>
     align-items: start;
   }
   .jeves .media-frame {
-    max-width: 34rem;
+    max-width: var(--ic-layout-prose-max);
   }
   code {
     font-family: var(--ic-font-mono);
