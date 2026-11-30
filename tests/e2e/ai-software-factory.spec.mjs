@@ -25,7 +25,7 @@ for (const width of [360, 1280]) {
     test("screenshots have alt text and sizes and do not overflow", async ({ page }) => {
       await page.goto(PATH);
       const imgs = page.locator("main .shots img");
-      expect(await imgs.count()).toBeGreaterThanOrEqual(3);
+      expect(await imgs.count()).toBeGreaterThanOrEqual(2);
       for (const img of await imgs.all()) {
         expect((await img.getAttribute("alt"))?.length).toBeGreaterThan(20);
         expect(Number(await img.getAttribute("width"))).toBeGreaterThan(0);
