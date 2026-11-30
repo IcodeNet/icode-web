@@ -48,7 +48,7 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
         <div>
           <picture>
             {item.cover.avif && <source srcset={url(item.cover.avif)} type="image/avif" />}
-            <img src={url(item.cover.image)} alt={item.cover.alt} width={item.cover.width} height={item.cover.height} decoding="async" />
+            <img src={url(item.cover.image)} alt={item.cover.alt} width={item.cover.width} height={item.cover.height} loading="eager" decoding="async" />
           </picture>
         </div>
         {item.cover.caption && <figcaption>{item.cover.caption}</figcaption>}

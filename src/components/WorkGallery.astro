@@ -17,7 +17,7 @@ const Heading = `h${level}` as "h2" | "h3";
       <a class="cover media-frame" href={url(`/work/${item.slug}/`)} tabindex="-1" aria-hidden="true">
         <div>
           {"image" in item.cover ? (
-            <img src={url(item.cover.image)} alt="" width={item.cover.width} height={item.cover.height} loading="lazy" decoding="async" />
+            <img src={url(item.cover.image)} alt={item.cover.alt} width={item.cover.width} height={item.cover.height} loading="lazy" decoding="async" />
           ) : (
             <div class="art"><Illustration kind={item.cover.art} /></div>
           )}
