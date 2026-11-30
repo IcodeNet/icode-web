@@ -5,7 +5,8 @@ import LevelsTrace from "../../components/LevelsTrace.astro";
 import StepsTrace from "../../components/StepsTrace.astro";
 import WorkList from "../../components/WorkList.astro";
 import Illustration from "../../components/Illustration.astro";
-import { services, levelById, workBySlug, type Service, type CaseStudy } from "../../lib/content";
+import WorkflowDiagram from "../../components/WorkflowDiagram.astro";
+import { services, workflowPatterns, levelById, workBySlug, type Service, type CaseStudy } from "../../lib/content";
 import { url, mailto } from "../../lib/url";
 
 export function getStaticPaths() {
@@ -41,6 +42,26 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
       {service.whatItIs.map((p) => <p>{p}</p>)}
     </div>
   </section>
+
+  {service.workflows && (
+    <section class="section workflows" aria-labelledby="workflows">
+      <div class="wrap reveal">
+        <div class="section-head">
+          <h2 id="workflows">Workflow patterns</h2>
+          <p class="soft">Four patterns we build in workflow tools such as n8n. The steps are generic: each build follows your systems and your rules. A highlighted node is where a person stays in control.</p>
+        </div>
+        <ul class="flow-cards">
+          {workflowPatterns.map((pattern) => (
+            <li class="flow-card panel" data-workflow={pattern.id}>
+              <h3>{pattern.title}</h3>
+              <p class="soft">{pattern.summary}</p>
+              <WorkflowDiagram pattern={pattern} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 
   <section class="section band" aria-labelledby="split">
     <div class="wrap reveal">
@@ -129,6 +150,30 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
     font-family: var(--ic-font-ui);
     letter-spacing: normal;
     color: var(--ic-color-accent);
+  }
+  .workflows {
+    padding-top: 0;
+  }
+  .flow-cards {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-5);
+  }
+  .flow-card {
+    display: grid;
+    gap: var(--ic-space-3);
+    padding: var(--ic-space-4);
+  }
+  @media (min-width: 48rem) {
+    .flow-card {
+      padding: var(--ic-space-5);
+    }
+  }
+  .flow-card h3 {
+    font-size: var(--ic-text-xl);
+  }
+  .flow-card p {
+    max-width: var(--ic-layout-prose-max);
   }
   .band {
     background: var(--ic-color-surface);

@@ -54,6 +54,8 @@ export interface Service {
   related: string[];
   /** The illustration shown beside the service. */
   art: ArtKind;
+  /** Show the workflow pattern diagrams on this service page. */
+  workflows?: boolean;
 }
 
 export const services: Service[] = [
@@ -177,6 +179,7 @@ export const services: Service[] = [
   {
     slug: "agents-and-mcp",
     art: "agents",
+    workflows: true,
     level: "build",
     title: "Agents and MCP",
     short: "Agents that use your tools through MCP, route work to the right place, and stop for a person when they should.",
@@ -290,6 +293,78 @@ export const services: Service[] = [
     ],
     stack: ["Langfuse", "Evals", "LLM-as-judge", "OpenTelemetry", "GitHub Actions", "TypeScript"],
     related: ["jeves", "azure-ai-search-course", "eunomia"],
+  },
+];
+
+/** The kind of step a workflow node shows; it picks the node's icon. */
+export type FlowStepKind = "trigger" | "form" | "voice" | "ai" | "rule" | "data" | "route" | "send" | "person";
+
+export interface FlowStep {
+  label: string;
+  kind: FlowStepKind;
+}
+
+export interface WorkflowPattern {
+  id: string;
+  title: string;
+  summary: string;
+  steps: FlowStep[];
+}
+
+// Generic workflow patterns, drawn as node diagrams on the Agents and MCP page.
+// Step names are generic on purpose: no accounts, addresses or real data.
+export const workflowPatterns: WorkflowPattern[] = [
+  {
+    id: "invoice-agent",
+    title: "Invoice agent",
+    summary:
+      "Reads invoices that arrive by email or upload, pulls out the key fields and checks them against your rules before it drafts a ledger entry. Nothing is posted until a person approves the draft.",
+    steps: [
+      { label: "Email or upload arrives", kind: "trigger" },
+      { label: "Extract the fields", kind: "ai" },
+      { label: "Check against your rules", kind: "rule" },
+      { label: "Draft the ledger entry", kind: "data" },
+      { label: "A person approves", kind: "person" },
+      { label: "Post to the ledger", kind: "send" },
+    ],
+  },
+  {
+    id: "client-onboarding",
+    title: "Client onboarding",
+    summary:
+      "Takes a completed form, runs your checks, creates the records and sends the welcome pack. It then opens a task for the team, so a person reviews every new client.",
+    steps: [
+      { label: "Onboarding form", kind: "form" },
+      { label: "Run the checks", kind: "rule" },
+      { label: "Create the records", kind: "data" },
+      { label: "Send the welcome pack", kind: "send" },
+      { label: "Task for the team", kind: "person" },
+    ],
+  },
+  {
+    id: "support-triage",
+    title: "Support form triage",
+    summary:
+      "Classifies each message by urgency and topic, routes it to the right queue and drafts a reply. A person reads the draft, edits it if needed and sends it.",
+    steps: [
+      { label: "Support form", kind: "form" },
+      { label: "Classify urgency and topic", kind: "ai" },
+      { label: "Route to the right queue", kind: "route" },
+      { label: "Draft a reply", kind: "ai" },
+      { label: "A person sends it", kind: "person" },
+    ],
+  },
+  {
+    id: "voice-and-text-assistant",
+    title: "Voice and text assistant",
+    summary:
+      "Answers calls and chats from knowledge you approve, working from a transcript of what is said. When it is unsure, it hands the conversation to a person instead of guessing.",
+    steps: [
+      { label: "Call or chat", kind: "voice" },
+      { label: "Transcribe", kind: "ai" },
+      { label: "Answer from approved knowledge", kind: "data" },
+      { label: "Hand off to a person when unsure", kind: "person" },
+    ],
   },
 ];
 
