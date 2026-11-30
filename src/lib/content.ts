@@ -129,7 +129,7 @@ export const services: Service[] = [
       "A short written review of where the team is and what to practise next",
     ],
     stack: ["Icode Workshop", "TypeScript", "Python", ".NET", "Codex", "Claude", "Cursor"],
-    related: ["icode-workshop", "azure-ai-search-course"],
+    related: ["icode-workshop", "azure-ai-search-course", "homer-ai"],
   },
   {
     slug: "rag-and-knowledge-systems",
@@ -167,7 +167,7 @@ export const services: Service[] = [
       "Cost estimates and a shutdown plan for every cloud resource",
     ],
     stack: ["Azure AI Search", "Azure OpenAI", "Qdrant", "ChromaDB", "TypeScript", "Python"],
-    related: ["azure-ai-search-course", "enterprise-knowledge", "eunomia"],
+    related: ["azure-ai-search-course", "enterprise-knowledge", "eunomia", "ask-byron"],
   },
   {
     slug: "agents-and-mcp",
@@ -205,7 +205,7 @@ export const services: Service[] = [
       "Red-team tests for prompt injection and unsafe tool use",
     ],
     stack: ["MCP", "Vercel AI SDK", "Pydantic AI", "n8n", "Azure AI Foundry", "TypeScript", "Python"],
-    related: ["eunomia", "enterprise-knowledge", "azure-ai-search-course"],
+    related: ["eunomia", "enterprise-knowledge", "sovereign-hub", "azure-ai-search-course"],
   },
   {
     slug: "ai-product-engineering",
@@ -342,6 +342,91 @@ export const work: CaseStudy[] = [
     links: [],
   },
   {
+    slug: "eunomia",
+    title: "Eunomia: a governed AI assistant for savings platforms",
+    kind: "Our product",
+    summary:
+      "A savings assistant a platform can put in front of its customers and stand behind: exact figures from the customer's own records, rates from the product catalogue, consent and a human reviewer before anything goes further, and every turn traced.",
+    challenge:
+      "Customers ask about their own money. One invented figure is a complaint and a conduct risk, and good practice for regulated firms is to keep chatbots to approved sources. Most assistants are built the other way round: a model first, guard rails later.",
+    approach: [
+      "A deterministic control loop runs ten checked steps on every answer. Rules decide what happens; the model writes the words, never the figures.",
+      "Answers come from the customer's own records and the platform's product catalogue, each rate shown with its source and the time it was read.",
+      "Anything outside its remit, or any attempt to bend its rules, gets a polite decline and a one-click route to a person.",
+      "Going further needs consent: to sketch how savings could be spread, the customer agrees and picks a risk profile, and nothing is shown until the platform's reviewer approves it.",
+      "Before any release, a panel of models is tested for grounded answers, and a quality gate blocks the release while a single wrong figure remains.",
+      "In production, a Langfuse quality alert pauses the live models and the assistant answers from its checked offline path until the alert clears.",
+      "One framework, many domains: the core stays the same, a domain pack adds intents, rules and tools, and each platform brings its own branding, FAQ and tone.",
+    ],
+    runs: [
+      "Every turn traced in Langfuse, with the policy decision, data version and prompt versions behind it",
+      "Approval decisions shown on the customer's card within moments of the reviewer's choice",
+      "Predictable costs: most questions never reach a model, paid models run within a daily allowance and a monthly ceiling, and local models cost nothing",
+    ],
+    outcomes: [
+      "Customers get exact answers about their own savings, and a person whenever they want one.",
+      "The platform can show an auditor why each answer was given and who approved it.",
+    ],
+    stack: ["TypeScript", "Next.js", "React", "Fastify", "PostgreSQL", "Langfuse", "Ollama", "zod", "Playwright"],
+    links: [
+      { label: "Watch: Eunomia for platforms (LinkedIn)", href: "https://lnkd.in/p/eNNUjwT9" },
+      { label: "Watch: a second Eunomia film (LinkedIn)", href: "https://lnkd.in/p/eN3Arisg" },
+    ],
+    video: { name: "eunomia-platforms", caption: "Eunomia for savings platforms, filmed from the running product", length: "2:23" },
+  },
+  {
+    slug: "homer-ai",
+    title: "Homer AI: build your own LLM",
+    kind: "Course, open source",
+    summary:
+      "A free course for developers new to machine learning: build a GPT-style model from scratch on Homer's Greek, on an ordinary laptop with no GPU, then let Claude call your own model through MCP.",
+    challenge:
+      "Most engineers use large language models every day without seeing what is inside one. Courses on the subject tend to assume a GPU, a maths degree, or both.",
+    approach: [
+      "Eleven milestones, each one something you run on your own computer and see working: from a model made only of counting to a full GPT.",
+      "Text to numbers, attention, a GPT built in the notebooks and shipped as code, and training on the Odyssey in a few minutes on a laptop CPU.",
+      "Honest evaluation throughout: in-sample and held-out loss side by side, so a reader can tell learning from memorising.",
+      "Your model as a tool: an MCP server lets Claude ask your model for text, and a search tool returns answers with a book and line you can open.",
+      "Advanced chapters fine-tune GPT-2 and carry the grounded-answer pattern over to a company's own data.",
+    ],
+    runs: [
+      "Jupyter notebooks in number order, with ready-made models so every notebook works before you train your own",
+      "A GPT that trains in about three minutes on a laptop",
+      "Claude calling the model you built, through MCP",
+    ],
+    stack: ["Python", "PyTorch", "Jupyter", "MCP", "uv"],
+    links: [
+      { label: "Homer AI on GitHub", href: "https://github.com/IcodeNet/homer-ai" },
+      { label: "Watch the overview (LinkedIn)", href: "https://lnkd.in/p/eFcw2Stq" },
+    ],
+    video: { name: "homer-ai-overview", caption: "Homer AI: why build a tiny LLM, and the five steps", length: "1:42" },
+    images: [
+      { src: "/images/homer/word-journey.webp", alt: "One Greek word on its way through the model: its characters become numbers, the model scores the next letter, and the best guess is added", width: 1080, height: 900 },
+      { src: "/images/homer/mcp-flow.webp", alt: "Claude Code asks the MCP server for its tools, calls the Homer model, and gets the text back with real lines", width: 1080, height: 780 },
+    ],
+  },
+  {
+    slug: "ask-byron",
+    title: "Ask Byron: a guarded RAG assistant on Azure",
+    kind: "Live demo",
+    summary:
+      "A live assistant that answers questions about our principal engineer's work from an indexed knowledge base, with guards before and after the model and every stage shown as it runs.",
+    challenge:
+      "Most RAG demos send any question straight to a model. A public assistant needs to refuse off-topic and hostile questions cheaply, stay within a budget, and never leak personal data.",
+    approach: [
+      "A guard chain before the pipeline: topic checks, rate limits and a budget check, with optional Azure Content Safety.",
+      "The question is embedded and searched with hybrid keyword and vector retrieval in Azure AI Search; below a score threshold, the assistant refuses rather than guesses.",
+      "A grounded answer streams back, then passes an output check for personal data.",
+      "Each stage (guard, vector, search, rank, model) is shown on screen as the answer is built.",
+    ],
+    runs: [
+      "Azure Static Web Apps in front of a Flex Consumption Function App",
+      "Evaluations of retrieval and answer quality on every change, with a dashboard",
+    ],
+    stack: ["Azure AI Search", "Azure OpenAI", "Azure Functions", "Static Web Apps", "TypeScript", "React", "Bicep"],
+    links: [{ label: "Try Ask Byron", href: "https://thankful-bay-0edf68503.7.azurestaticapps.net/" }],
+  },
+  {
     slug: "icode-workshop",
     title: "Icode Workshop",
     kind: "Our product",
@@ -397,7 +482,7 @@ export const work: CaseStudy[] = [
     links: [{ label: "Jeves on GitHub", href: "https://github.com/IcodeNet/langfuse-reporter" }],
   },
   {
-    slug: "eunomia",
+    slug: "sovereign-hub",
     title: "Enterprise Sovereign Intelligence Hub",
     kind: "Open source and book",
     summary: "A portfolio monorepo built one capability at a time, and the book Building Trustworthy AI Agents that explains it.",
