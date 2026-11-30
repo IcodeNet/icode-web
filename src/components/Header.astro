@@ -34,6 +34,17 @@ const current = (href: string) => here.startsWith(url(href));
   </div>
 </header>
 
+<script is:inline>
+  // Escape closes the mobile menu and returns focus to its button.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const menu = document.querySelector(".nav-narrow[open]");
+    if (!menu) return;
+    menu.open = false;
+    menu.querySelector("summary")?.focus();
+  });
+</script>
+
 <style>
   .site-header {
     border-bottom: var(--ic-border-width) solid var(--ic-color-hairline);
