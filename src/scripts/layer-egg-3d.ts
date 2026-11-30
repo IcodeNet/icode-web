@@ -486,6 +486,11 @@ export function mount(canvas: HTMLCanvasElement, opts: Options): EggScene {
       }
       const e = ease(clamp(o, 0, 1)), extra = Math.max(0, o - 1);
       const [top, bottom] = layer.halves;
+      // As a shell opens its halves draw in, then shrink away once it is clear, as the
+      // crown does, so they stay inside the stage.
+      const shrink = Math.max(0.001, (1 - 0.5 * smooth(clamp((o - 0.4) / 0.6, 0, 1))) * (1 - smooth(clamp(extra / 0.6, 0, 1))));
+      top.pivot.scale.setScalar(shrink);
+      bottom.pivot.scale.setScalar(shrink);
       top.pivot.position.y = seamY + e * LIFT + extra * 0.9;
       top.pivot.rotation.z = -e * 0.42;
       bottom.pivot.position.y = seamY - e * 1.3 - extra * 0.9;
