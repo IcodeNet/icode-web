@@ -54,6 +54,19 @@ export interface Service {
   related: string[];
   /** The illustration shown beside the service. */
   art: ArtKind;
+  /** Optional extra sections for a service that is a product, shown after the table. */
+  product?: ProductDetail;
+}
+
+export interface ProductDetail {
+  safeguards: { title: string; text: string }[];
+  improves: { heading: string; points: string[] }[];
+  improvesSummary: string;
+  shots: { src: string; alt: string; width: number; height: number; caption: string }[];
+  suits: string[];
+  suitsNot: string[];
+  suitsNote: string;
+  engagement: { name: string; text: string }[];
 }
 
 export const services: Service[] = [
@@ -337,6 +350,119 @@ export const services: Service[] = [
     ],
     stack: ["GitHub Actions", "SARIF", "CODEOWNERS", "GitHub CLI", "Azure DevOps CLI", "Microsoft Teams", "n8n (optional)"],
     related: ["engineering-intelligence-platform"],
+  },
+  {
+    slug: "ai-software-factory",
+    art: "agents",
+    level: "build",
+    title: "AI software factory",
+    short: "Routine tickets in, verified changes out. Our own AI Software Factory prepares a change, checks it against your tests and build, and a person always decides.",
+    inShort:
+      "The AI Software Factory is our own product, offered as a service. A ticket goes in, and a change that has passed your own tests and build comes out for a person to review. It never merges. We begin with a fit check on your real queue, and we say so plainly if the answer is not yet.",
+    whatItIs: [
+      "Many teams carry a backlog of small, well-specified tickets: a typo, a missing null check, a documentation fix, a setting that lives in a git repository. The factory takes such a ticket, works on it in a separate git worktree, runs your checks and prepares a change for review.",
+      "Tickets arrive from GitHub Issues, Jira, Azure DevOps, an error tracker, an incident tool, a form or a file. Some of these adapters are checked against the vendor's published documentation only, so we validate the ones you need during the pilot.",
+      "It runs on your terms. You choose the model host, including local models, and secrets are masked before anything is stored. Every run, gate decision and cost is recorded, and failed work is kept, not deleted.",
+    ],
+    pairs: [
+      {
+        task: "Intake",
+        system: "Checks each webhook for a signature or token, and checks size, template, duplicate delivery and rate.",
+        people: "Your team writes tickets with the required fields and acceptance criteria.",
+      },
+      {
+        task: "Making the change",
+        system: "Edits in a separate git worktree, fenced by a persona file that limits tools and paths, then runs your tests and build.",
+        people: "You decide what counts as routine and which paths are out of bounds.",
+      },
+      {
+        task: "Review gate",
+        system: "Scores the diff against the acceptance criteria. The free default rules only block empty diffs and obvious secrets.",
+        people: "A reviewer reads the pull request in full. The pull request says so.",
+      },
+      {
+        task: "Decision",
+        system: "Never merges. Defect fixes and risk drafts wait at a human gate, with an append-only log.",
+        people: "A named person confirms, and a person merges.",
+      },
+      {
+        task: "Failed work",
+        system: "Keeps work that fails three attempts, or is blocked by a hook, on a quarantine branch with the reason.",
+        people: "Reviewers read the reasons and choose what happens next.",
+      },
+    ],
+    deliverables: [
+      "A fit report from a look at one or two of your real queues, including \"not yet, fix the tests first\" where that is the truth",
+      "The factory set up on one repository, with your verify commands and your protected paths",
+      "Intake adapters for your tracker, validated against your own systems",
+      "Runbooks, and training for your reviewers and ticket writers",
+      "Support after handover",
+    ],
+    stack: ["Node.js", "Git worktrees", "SQLite", "GitHub Issues", "Jira", "Azure DevOps", "Local or hosted models"],
+    related: ["ai-software-factory"],
+    product: {
+      safeguards: [
+        { title: "Signed intake", text: "Each webhook is checked with a signature or token. Size, template, duplicate delivery and rate are checked too." },
+        { title: "Baseline check", text: "If the repository is already failing, no agent starts." },
+        { title: "Your own tests and build", text: "The verify commands are yours, and they run without the gateway's secrets." },
+        { title: "Review gate", text: "The diff is scored against the acceptance criteria. With the free default rules it only blocks empty diffs and obvious secrets, and the pull request says a person must review it in full." },
+        { title: "A person decides", text: "The factory never merges. Defect fixes and risk drafts also wait at a human gate that a named person confirms, with an append-only log." },
+        { title: "Quarantine instead of delete", text: "Work that fails three attempts, or is blocked by a hook, is kept on a quarantine branch with the reason." },
+      ],
+      improvesSummary:
+        "In plain terms: the factory remembers fixes that worked in this repository and shows them to later runs, and it can suggest work when it is idle. No model is trained or changed, and it does not learn from runs that passed first time.",
+      improves: [
+        {
+          heading: "Lessons from approved fixes",
+          points: [
+            "A lesson is written only when a ticket failed its checks, an agent repaired it, and a review then approved the repaired change.",
+            "It is two short sentences: the root cause, and one rule that prevents it. If the model is unavailable, a plain rule-based note is stored from the first error line and the changed files.",
+            "Before a lesson is stored, secrets are masked and the text is scanned for hostile instructions. A lesson that trips the scan is kept for a person to read and is never shown to an agent.",
+            "Near-duplicates are merged into the existing lesson.",
+            "On a later ticket, the best matches are added to the agent's prompts. A lesson unused for 30 days ranks last, and a lesson that keeps missing is retired and no longer shown.",
+            "Lessons live in a database file in your deployment. No screen lists them.",
+          ],
+        },
+        {
+          heading: "Idle scans, optional",
+          points: [
+            "Off unless configured. On a timer, when the queue is empty, a read-only persona can look at the code and suggest improvements.",
+            "In draft mode, the default, suggestions become draft tickets for a person to send. In auto mode they enter the factory's own queue and pass the same checks as any ticket.",
+            "Either way, the factory still never merges.",
+          ],
+        },
+      ],
+      shots: [
+        { src: "/images/factory/monitor.webp", alt: "The run monitor: a finished run shown as five connected steps, triage, recall, implement, verify and dispatch, each marked finished, with a replay slider", width: 1280, height: 900, caption: "The run monitor replays each step of a run. Stand-in data." },
+        { src: "/images/factory/dashboard.webp", alt: "The dashboard: counts of waiting, running, done, failed and needs-a-person tickets, and a delivered ticket whose steps and review result are listed", width: 1040, height: 416, caption: "The dashboard shows each ticket's state and review result. Stand-in data." },
+        { src: "/images/factory/pipeline.webp", alt: "The first steps of the pipeline: triage, recall and prepare, each with a short note on what it does and whether it is on", width: 795, height: 200, caption: "The pipeline lists the steps in order; the ones that keep work safe are locked on. Stand-in data." },
+      ],
+      suits: [
+        "Software teams with a backlog of small tickets: typos, null checks, small fixes and documentation.",
+        "Platform and operations teams whose configuration lives in git: infrastructure as code, pipeline definitions, feature-flag files, routing rules and runbooks.",
+        "Defects reported by an error tracker. The defect responder writes a diagnosis with citations, and tries a fix only above a confidence threshold and after a person confirms.",
+        "Alerts from an incident tool. They are logged by default, and routing rules can send them to a workflow.",
+        "Risk capture from notes and signals, drafted as risk tickets through two human gates.",
+      ],
+      suitsNot: [
+        "Work that does not end in a repository: changes made by clicking in an admin console, phone calls, approvals and purchasing.",
+        "Repositories with no tests or build to run. The safeguards rest on your own checks, and without them the review falls entirely on a person.",
+        "Repositories that are already failing. The baseline check stops every run until that is fixed.",
+        "Large or novel design work. The factory is built for routine, well-specified tickets with acceptance criteria.",
+        "Teams without a ticket habit. Tickets that miss required fields are refused.",
+        "High volume today. The queue runs one job at a time in one process.",
+        "Businesses that want no person in the loop. We do not offer that.",
+      ],
+      suitsNote:
+        "For a council, a law firm or a hotel group, the honest fit is the IT or digital team, or their software supplier. It is not a tool for front-office staff.",
+      engagement: [
+        { name: "Discovery", text: "We look at one or two real queues and count the routine tickets by hand from your tracker. We check the repository: are the tests green, how long do they take, and who reviews. Together we agree what routine means and which paths are out of bounds. You receive a short fit report." },
+        { name: "Pilot on one queue", text: "One repository, one ticket type and draft suggestions only, with your own reviewers. We start with the free local defaults or the model host you choose, and run for a fixed period. We measure from the factory's own records: tickets in, delivered, quarantined and why, review findings, and cost per run." },
+        { name: "Review", text: "We read the quarantine reasons and the lessons with you, then decide together whether to widen, change or stop." },
+        { name: "Widen", text: "More ticket types, the defect responder, more repositories, a reviewer panel, and deployment in your own cloud. One step at a time, each with its own check." },
+        { name: "Hand over", text: "Runbooks, training for reviewers and ticket writers, and support." },
+      ],
+    },
   },
 ];
 
@@ -643,6 +769,32 @@ export const work: CaseStudy[] = [
     ],
     stack: [".NET", "GitHub Actions", "SARIF", "GitHub CLI", "Azure DevOps CLI"],
     links: [{ label: "EIP on GitHub", href: "https://github.com/IcodeNet/icode-engineering-intelligence-platform" }],
+  },
+  {
+    slug: "ai-software-factory",
+    cover: { art: "agents" },
+    title: "iCode AI Software Factory: routine tickets in, verified changes out",
+    kind: "Our product",
+    summary:
+      "The iCode AI Software Factory is our own product, offered as a service. It turns well-specified tickets into changes that pass the customer's own tests and build, and a person always decides what merges.",
+    challenge:
+      "Every team has small, routine tickets that wait behind bigger work. The team wants those tickets handled without handing control of the repository to an AI, and without a change that nobody has checked.",
+    approach: [
+      "Each ticket arrives through a signed webhook or a source adapter, and is checked for size, template, duplicate delivery and rate.",
+      "If the repository is already failing, no agent starts. Otherwise an agent works in a separate git worktree, fenced by a persona file that limits its tools and paths.",
+      "The customer's own tests and build decide whether the change passes, and a review gate scores the diff against the acceptance criteria.",
+      "The factory never merges. A person reviews each change, and defect fixes and risk drafts wait at a human gate that a named person confirms.",
+      "Work that fails three attempts is kept on a quarantine branch with the reason, not deleted.",
+      "Fixes that failed, were repaired and then approved are remembered as short lessons and shown to later runs on the same repository. Optional idle scans can draft tickets for a person to send.",
+    ],
+    runs: [
+      "Intake from GitHub Issues, Jira, Azure DevOps, an error tracker, an incident tool, a form or a file",
+      "The customer's own tests and build as the gate",
+      "A model host the customer chooses, including local models",
+      "A record of every run, gate decision and cost",
+    ],
+    stack: ["Node.js", "Git worktrees", "SQLite", "GitHub Issues", "Jira", "Azure DevOps"],
+    links: [],
   },
   {
     slug: "kyvernetes",

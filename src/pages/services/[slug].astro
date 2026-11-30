@@ -17,6 +17,7 @@ const { service } = Astro.props as { service: Service };
 const level = levelById(service.level);
 // Two services carry a layer egg: the system they build, opened shell by shell.
 const egg = { "agents-and-mcp": eggs.agent, "rag-and-knowledge-systems": eggs.rag }[service.slug];
+const product = service.product;
 const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
 ---
 <Base title={service.title} description={service.short}>
@@ -81,6 +82,80 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
     </div>
   </section>
 
+  {product && (
+    <>
+      <section class="section" aria-labelledby="safeguards">
+        <div class="wrap reveal">
+          <div class="section-head">
+            <h2 id="safeguards">Safeguards, as built</h2>
+            <p class="soft">The factory prepares changes. These six safeguards decide what happens to them.</p>
+          </div>
+          <ol class="safeguards">
+            {product.safeguards.map((g) => (
+              <li><h3>{g.title}</h3><p class="soft">{g.text}</p></li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section class="section band" aria-labelledby="improves">
+        <div class="wrap reveal">
+          <div class="section-head">
+            <h2 id="improves">What "improves itself" means here</h2>
+            <p class="soft">{product.improvesSummary}</p>
+          </div>
+          <div class="improves">
+            {product.improves.map((block) => (
+              <div class="panel">
+                <h3>{block.heading}</h3>
+                <ul class="points">{block.points.map((pt) => <li>{pt}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="shots">
+        <div class="wrap-wide reveal">
+          <div class="section-head">
+            <h2 id="shots">The console</h2>
+            <p class="soft">The factory has a local console. These screens show it with stand-in data.</p>
+          </div>
+          <div class="shots">
+            {product.shots.map((im, i) => (
+              <figure class="media-frame">
+                <div>
+                  <img src={url(im.src)} alt={im.alt} width={im.width} height={im.height} loading={i === 0 ? "eager" : "lazy"} decoding="async" />
+                </div>
+                <figcaption>{im.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="section band" aria-labelledby="fit">
+        <div class="wrap reveal">
+          <div class="section-head">
+            <h2 id="fit">Who it suits, and who it does not</h2>
+            <p class="soft">It suits work that ends as a change in a git repository that automated checks can verify.</p>
+          </div>
+          <div class="improves">
+            <div class="panel">
+              <h3>It suits</h3>
+              <ul class="points">{product.suits.map((t) => <li>{t}</li>)}</ul>
+            </div>
+            <div class="panel">
+              <h3>It does not suit</h3>
+              <ul class="points">{product.suitsNot.map((t) => <li>{t}</li>)}</ul>
+            </div>
+          </div>
+          <p class="fit-note">{product.suitsNote}</p>
+        </div>
+      </section>
+    </>
+  )}
+
   <section class="section" aria-labelledby="get">
     <div class="wrap reveal two">
       <div>
@@ -105,7 +180,15 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
         <h2 id="how">How an engagement runs</h2>
         <p class="soft">Nothing is built before you agree the proposal. A senior team, assembled for your requirements, stays with the work from first slice to handover.</p>
       </div>
-      <StepsTrace />
+      {product ? (
+        <ol class="engagement">
+          {product.engagement.map((e) => (
+            <li><h3>{e.name}</h3><p class="soft">{e.text}</p></li>
+          ))}
+        </ol>
+      ) : (
+        <StepsTrace />
+      )}
     </div>
   </section>
 
@@ -218,6 +301,62 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
       display: block;
       color: var(--ic-color-accent);
       font-weight: var(--ic-weight-medium);
+    }
+  }
+  .safeguards,
+  .engagement {
+    list-style: none;
+    counter-reset: g;
+    display: grid;
+    gap: var(--ic-space-5);
+  }
+  .safeguards li,
+  .engagement li {
+    counter-increment: g;
+    display: grid;
+    gap: var(--ic-space-1);
+    padding-left: var(--ic-space-7);
+    position: relative;
+  }
+  .safeguards li::before,
+  .engagement li::before {
+    content: counter(g, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: var(--ic-space-1);
+    font-family: var(--ic-font-mono);
+    color: var(--ic-color-accent);
+    font-size: var(--ic-text-sm);
+  }
+  .improves,
+  .shots {
+    display: grid;
+    gap: var(--ic-space-5);
+  }
+  .improves .panel {
+    display: grid;
+    gap: var(--ic-space-3);
+    align-content: start;
+  }
+  .points {
+    padding-left: var(--ic-space-4);
+    display: grid;
+    gap: var(--ic-space-2);
+  }
+  .fit-note {
+    margin-top: var(--ic-space-5);
+    max-width: var(--ic-layout-prose-max);
+  }
+  @media (min-width: 48rem) {
+    .improves,
+    .shots {
+      grid-template-columns: repeat(2, 1fr);
+      align-items: start;
+    }
+    .safeguards,
+    .engagement {
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: var(--ic-space-7);
     }
   }
   .stack {
