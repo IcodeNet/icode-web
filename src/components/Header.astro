@@ -142,6 +142,22 @@ const current = (href: string) => here.startsWith(url(href));
   .theme select:hover {
     background: var(--ic-color-control-hover-bg);
   }
+  /* On narrow phones the switch shows its icon only, so the bar always fits. */
+  @media (max-width: 29.99rem) {
+    .theme select {
+      width: var(--ic-space-7);
+      padding: 0;
+      color: transparent;
+    }
+    .theme-icon {
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--ic-color-ink);
+    }
+    .bar {
+      gap: var(--ic-space-3);
+    }
+  }
   .theme option {
     background: var(--ic-color-bg);
     color: var(--ic-color-ink);
