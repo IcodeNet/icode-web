@@ -54,8 +54,30 @@ export interface Service {
   related: string[];
   /** The illustration shown beside the service. */
   art: ArtKind;
+  /** Optional hero image shown instead of the illustration; `art` stays the fallback. */
+  hero?: ServiceHero;
+  /** Optional "tools we use" strip, shown lower on the page. */
+  tools?: ServiceTool[];
   /** Optional extra sections for a service that is a product, shown after the table. */
   product?: ProductDetail;
+}
+
+export interface ServiceHero {
+  src: string;
+  avif?: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: string;
+  /** A narrower crop served below 48rem. */
+  narrow?: { src: string; width: number; height: number };
+}
+
+export interface ServiceTool {
+  name: string;
+  text: string;
+  links: { label: string; href: string }[];
+  image?: { src: string; width: number; height: number; alt: string; caption: string };
 }
 
 export interface ProductDetail {
@@ -268,6 +290,49 @@ export const services: Service[] = [
   {
     slug: "evaluation-and-observability",
     art: "evals",
+    hero: {
+      src: "/media/open-source/report-dark-1280.webp",
+      avif: "/media/open-source/report-dark-1280.avif",
+      width: 1280,
+      height: 632,
+      alt: "An eval-dashboards report in the dark theme: the run details across the top, the quality gate marked as passed, summary tiles for passes, new failures and baseline, and a coloured tag for each suite.",
+      caption: "A sample eval report from eval-dashboards, rendered with stand-in data: the quality gate decision sits at the top, in words anyone can read.",
+      narrow: { src: "/images/evals/report-dark-narrow.webp", width: 800, height: 400 },
+    },
+    tools: [
+      {
+        name: "eval-dashboards",
+        text: "Turns any runner's results into one standard report, static dashboards and CI quality gates. It is the report shown above.",
+        links: [
+          { label: "eval-dashboards on npm", href: "https://www.npmjs.com/package/@icodenet/eval-dashboards" },
+          { label: "eval-dashboards documentation", href: "https://icodenet.github.io/eval-dashboards/docs/" },
+        ],
+      },
+      {
+        name: "Langfuse reporter (Jeves)",
+        text: "Reads user ratings from Langfuse and joins each to the question and answer it rated. Its doctor command checks the set-up first.",
+        links: [{ label: "Jeves on GitHub", href: "https://github.com/IcodeNet/langfuse-reporter" }],
+        image: {
+          src: "/images/jeves/terminal-doctor.webp",
+          width: 1000,
+          height: 608,
+          alt: "Jeves doctor in a terminal: a checklist of config, profile, keys, output folder, window, project and ratings, each with a fix where one is needed.",
+          caption: "Jeves running its doctor check in demo mode, with sample data.",
+        },
+      },
+      {
+        name: "Langfuse 101 evals guide",
+        text: "A free interactive guide that follows Flo, a fictional AI assistant, from its first traces to a release decision.",
+        links: [{ label: "Open the Langfuse 101 guide", href: "https://icodenet.github.io/langfuse-101/" }],
+        image: {
+          src: "/images/evals/langfuse-101-guide-dark.webp",
+          width: 1216,
+          height: 876,
+          alt: "The Langfuse 101 guide in its dark theme: a step list on the left, from capture to release decision, and the overview page on the right with four cards on why evals matter.",
+          caption: "The Langfuse 101 guide, dark theme.",
+        },
+      },
+    ],
     level: "assure",
     title: "Evaluation and observability",
     short: "Measure answer quality, trace every step, and turn user feedback into checks that fail a build.",
@@ -818,7 +883,14 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "eval-dashboards",
-    cover: { art: "evals" },
+    cover: {
+      image: "/media/open-source/report-dark-1280.webp",
+      avif: "/media/open-source/report-dark-1280.avif",
+      alt: "An eval-dashboards report in the dark theme, with the quality gate marked as passed and summary tiles beneath it.",
+      width: 1280,
+      height: 632,
+      caption: "A sample eval report with stand-in data.",
+    },
     title: "eval-dashboards: a standard for AI evaluation results",
     kind: "Our product",
     summary:
