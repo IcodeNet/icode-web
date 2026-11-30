@@ -1,22 +1,78 @@
 ---
+// The list of case studies. A featured case study leads the list with its
+// challenge and a link to the full write-up. `level` is the heading level of
+// each title, so the list fits the outline of the page it sits on.
 import type { CaseStudy } from "../lib/content";
 import { url } from "../lib/url";
 interface Props {
   items: CaseStudy[];
+  level?: 2 | 3;
 }
-const { items } = Astro.props;
+const { items, level = 3 } = Astro.props;
+const Heading = `h${level}` as "h2" | "h3";
+const featured = items.find((i) => i.featured);
+const rest = items.filter((i) => i !== featured);
 ---
+{featured && (
+  <article class="featured panel" aria-labelledby={`work-${featured.slug}`}>
+    <p class="kind">{featured.kind}</p>
+    <Heading id={`work-${featured.slug}`} class="featured-title">
+      <a href={url(`/work/${featured.slug}/`)}>{featured.title}</a>
+    </Heading>
+    <p class="lead-sm">{featured.summary}</p>
+    <ul class="runs">
+      {featured.runs.map((r) => <li>{r}</li>)}
+    </ul>
+    <p><a class="button button-quiet" href={url(`/work/${featured.slug}/`)}>Read the full case study<span class="visually-hidden">: {featured.title}</span></a></p>
+  </article>
+)}
 <ul class="work-list">
-  {items.map((item) => (
+  {rest.map((item) => (
     <li>
       <p class="kind">{item.kind}</p>
-      <h3><a href={url(`/work/${item.slug}/`)}>{item.title}</a></h3>
+      <Heading><a href={url(`/work/${item.slug}/`)}>{item.title}</a></Heading>
       <p class="soft">{item.summary}</p>
     </li>
   ))}
 </ul>
 
 <style>
+  .featured {
+    display: grid;
+    gap: var(--ic-space-3);
+    padding: var(--ic-space-5);
+    margin-bottom: var(--ic-space-6);
+    border-left: var(--ic-border-strong-width) solid var(--ic-color-accent);
+  }
+  @media (min-width: 48rem) {
+    .featured {
+      padding: var(--ic-space-6);
+    }
+  }
+  .featured-title {
+    font-size: var(--ic-text-2xl);
+    line-height: var(--ic-leading-snug);
+  }
+  .featured-title a {
+    color: var(--ic-color-ink);
+  }
+  .lead-sm {
+    color: var(--ic-color-soft);
+    font-size: var(--ic-text-lg);
+    max-width: var(--ic-layout-prose-max);
+  }
+  .runs {
+    display: grid;
+    gap: var(--ic-space-2);
+    padding-left: var(--ic-space-5);
+    color: var(--ic-color-soft);
+  }
+  @media (min-width: 48rem) {
+    .runs {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--ic-space-6);
+    }
+  }
   .work-list {
     list-style: none;
     border-top: var(--ic-border-width) solid var(--ic-color-hairline);
@@ -24,15 +80,17 @@ const { items } = Astro.props;
   li {
     display: grid;
     gap: var(--ic-space-1);
+  }
+  .work-list > li {
     padding-block: var(--ic-space-5);
     border-bottom: var(--ic-border-width) solid var(--ic-color-hairline);
   }
   @media (min-width: 48rem) {
-    li {
+    .work-list > li {
       grid-template-columns: 22ch 1fr;
       column-gap: var(--ic-space-6);
     }
-    .kind {
+    .work-list .kind {
       grid-row: span 2;
     }
   }
@@ -41,10 +99,11 @@ const { items } = Astro.props;
     color: var(--ic-color-accent);
     font-weight: var(--ic-weight-medium);
   }
-  h3 a {
+  .work-list a {
     color: var(--ic-color-ink);
   }
-  h3 a:hover {
+  .work-list a:hover,
+  .featured-title a:hover {
     color: var(--ic-color-link);
   }
 </style>

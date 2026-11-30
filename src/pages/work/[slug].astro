@@ -31,6 +31,12 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
         <ul>{item.approach.map((a) => <li>{a}</li>)}</ul>
         <h2>What runs</h2>
         <ul>{item.runs.map((r) => <li>{r}</li>)}</ul>
+        {item.outcomes && item.outcomes.length > 0 && (
+          <>
+            <h2>What it changes</h2>
+            <ul>{item.outcomes.map((o) => <li>{o}</li>)}</ul>
+          </>
+        )}
       </div>
       <aside class="panel side" aria-label="Details">
         <h2>Stack</h2>
