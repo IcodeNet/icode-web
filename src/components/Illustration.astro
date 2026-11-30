@@ -3,7 +3,7 @@
 // design token, so each picture follows the dark, light and high-contrast
 // themes. They are decorative: the text beside them says what they show.
 interface Props {
-  kind: "search" | "rag" | "agents" | "sdk" | "evals" | "training";
+  kind: "search" | "rag" | "agents" | "sdk" | "evals" | "training" | "strategy";
 }
 const { kind } = Astro.props;
 ---
@@ -145,6 +145,27 @@ const { kind } = Astro.props;
     </g>
   )}
 
+  {kind === "strategy" && (
+    <g>
+      {/* Candidate use cases scored and ranked, and the first one chosen for a roadmap. */}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g>
+          <rect x="24" y={34 + i * 48} width="132" height="34" rx="10" class={i === 0 ? "card strong" : "card"} />
+          <rect x="38" y={46 + i * 48} width={86 - i * 8} height="8" rx="4" class="text" />
+          <rect x="172" y={42 + i * 48} width={150 - i * 24} height="18" rx="9" class={i === 0 ? "pill" : "bar"} />
+        </g>
+      ))}
+      <path d="M340 51 C372 51 372 120 404 120" class="flow" />
+      <rect x="360" y="120" width="96" height="120" rx="16" class="card strong" />
+      {[0, 1, 2].map((i) => (
+        <g>
+          <circle cx="382" cy={146 + i * 32} r="7" class={i === 0 ? "dot-accent" : "dot-soft"} />
+          <rect x="396" y={142 + i * 32} width="46" height="8" rx="4" class="text" />
+        </g>
+      ))}
+    </g>
+  )}
+
   {kind === "training" && (
     <g>
       {/* A lesson beside a live workspace, with tests going green. */}
@@ -216,6 +237,10 @@ const { kind } = Astro.props;
   .cell.hit {
     fill: var(--ic-color-accent-tint);
     stroke: var(--ic-color-accent);
+  }
+  .bar {
+    fill: var(--ic-color-info);
+    opacity: 0.55;
   }
   .score {
     fill: var(--ic-color-panel-2);

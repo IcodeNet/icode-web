@@ -29,7 +29,7 @@ const steps = [
         <a class="text-link" href="#safe-work">How we start ›</a>
       </div>
     </div>
-    <div class="wrap hero-art reveal hud">
+    <div class="wrap hero-art reveal">
       <Humanoid label="Illustration: a head in profile, human at the front and AI machinery at the back, sending out passages that each carry a citation, with a check mark" />
     </div>
     <canvas class="waves hero-waves" data-waves aria-hidden="true"></canvas>
@@ -195,7 +195,15 @@ const steps = [
 
 <style>
   .hero {
-    padding-bottom: var(--ic-space-6);
+    padding-bottom: 0;
+  }
+  .hero + .stage {
+    padding-top: var(--ic-space-6);
+  }
+  @media (min-width: 48rem) {
+    .hero + .stage {
+      padding-top: var(--ic-layout-section-gap);
+    }
   }
   .hero-label {
     color: var(--ic-color-soft);

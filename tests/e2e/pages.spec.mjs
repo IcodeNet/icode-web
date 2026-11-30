@@ -129,3 +129,26 @@ test.describe("logo follows the theme", () => {
     }
   }
 });
+
+// With motion on, axe reads each page once its reveals have settled: the
+// viewport is made as tall as the page, so every section has fully entered
+// and the hero entrance has finished.
+test.describe("normal motion, after reveals settle", () => {
+  for (const [width, scheme] of [[360, "dark"], [1280, "light"]]) {
+    for (const path of pages) {
+      test(`${width}px ${scheme} ${path}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: "no-preference" });
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(path);
+        const height = await page.evaluate(() => document.documentElement.scrollHeight);
+        await page.setViewportSize({ width, height: Math.min(height, 16000) });
+        await page.waitForTimeout(1500);
+        const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+        const serious = results.violations
+          .filter((v) => v.impact === "serious" || v.impact === "critical")
+          .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+        expect(serious).toEqual([]);
+      });
+    }
+  }
+});

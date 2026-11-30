@@ -53,13 +53,13 @@ export interface Service {
   stack: string[];
   related: string[];
   /** The illustration shown beside the service. */
-  art: "search" | "rag" | "agents" | "sdk" | "evals" | "training";
+  art: "search" | "rag" | "agents" | "sdk" | "evals" | "training" | "strategy";
 }
 
 export const services: Service[] = [
   {
     slug: "ai-strategy-and-enablement",
-    art: "training",
+    art: "strategy",
     level: "direction",
     title: "AI strategy and enablement",
     short: "Find the use cases worth building, pick the coding agents and models, and bring the team with you.",

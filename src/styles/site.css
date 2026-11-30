@@ -47,8 +47,14 @@ main {
 .waves {
   display: block;
   width: 100%;
-  height: calc(var(--ic-space-9) * 1.5);
+  height: var(--ic-space-9);
   pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+  .waves {
+    height: calc(var(--ic-space-9) * 1.5);
+  }
 }
 
 /* HUD corners: small brackets that frame key media. */
@@ -68,15 +74,15 @@ main {
 }
 
 .hud::before {
-  top: calc(-1 * var(--ic-space-2));
-  left: calc(-1 * var(--ic-space-2));
+  top: calc(-1 * var(--ic-space-1));
+  left: calc(-1 * var(--ic-space-1));
   border-right: 0;
   border-bottom: 0;
 }
 
 .hud::after {
-  bottom: calc(-1 * var(--ic-space-2));
-  right: calc(-1 * var(--ic-space-2));
+  bottom: calc(-1 * var(--ic-space-1));
+  right: calc(-1 * var(--ic-space-1));
   border-left: 0;
   border-top: 0;
 }
@@ -119,8 +125,7 @@ h2 {
 .kicker,
 .kind,
 .crumbs,
-.label,
-.step-number {
+.label {
   text-transform: uppercase;
   letter-spacing: var(--ic-tracking-label);
   font-size: var(--ic-text-xs);
@@ -350,6 +355,7 @@ ol {
 
 .step-number {
   font-family: var(--ic-font-mono);
+  letter-spacing: var(--ic-tracking-body);
   color: var(--ic-color-accent);
   font-size: var(--ic-text-sm);
   font-weight: var(--ic-weight-medium);
