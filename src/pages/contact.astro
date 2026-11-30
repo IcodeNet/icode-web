@@ -1,0 +1,46 @@
+---
+import Base from "../layouts/Base.astro";
+import { CONTACT_EMAIL, mailto } from "../lib/url";
+---
+<Base title="Contact" description="Book a first conversation with iCode.net.">
+  <section class="wrap page-hero">
+    <h1>Book a first conversation</h1>
+    <p class="lead">Email us with a few lines about what you want AI to do, or what worries you about the AI you already run. We reply within two working days to arrange a call.</p>
+  </section>
+  <section class="section first">
+    <div class="wrap grid">
+      <div class="panel card">
+        <h2>Email</h2>
+        <p><a class="email" href={mailto()}>{CONTACT_EMAIL}</a></p>
+        <p class="soft">The first conversation is free and has no obligation.</p>
+      </div>
+      <div class="prose">
+        <h2>Helpful to include</h2>
+        <ul>
+          <li>What you want to build, fix or learn</li>
+          <li>Who will use it, and roughly how many people</li>
+          <li>Your stack and where your data lives</li>
+          <li>Any dates you are working towards</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .first { padding-top: 0; }
+  .grid {
+    display: grid;
+    gap: var(--ic-space-6);
+  }
+  @media (min-width: 64rem) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+  .card { display: grid; gap: var(--ic-space-3); align-content: start; }
+  .card h2, .prose h2 { font-size: var(--ic-text-xl); margin-top: 0; }
+  .email {
+    font-family: var(--ic-font-display);
+    font-size: var(--ic-text-2xl);
+    font-weight: var(--ic-weight-bold);
+    overflow-wrap: anywhere;
+  }
+</style>

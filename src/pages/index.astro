@@ -1,0 +1,182 @@
+---
+import Base from "../layouts/Base.astro";
+import HeroTrace from "../components/HeroTrace.astro";
+import LevelsTrace from "../components/LevelsTrace.astro";
+import StepsTrace from "../components/StepsTrace.astro";
+import WorkList from "../components/WorkList.astro";
+import Closing from "../components/Closing.astro";
+import { work, clients } from "../lib/content";
+import { url, mailto } from "../lib/url";
+import { getCollection } from "astro:content";
+
+const insights = (await getCollection("insights")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+---
+<Base title="iCode.net" description="iCode.net Limited builds retrieval systems, agents and AI products that cite their sources, ask before they act and prove they work, and trains teams to build them.">
+  <section class="wrap hero">
+    <div class="hero-text">
+      <h1>AI that cites its sources, asks before it acts and proves it works.</h1>
+      <p class="lead">We build retrieval systems, agents and AI products for teams that need them to be right, and we train your engineers to build them too. Every engagement gets a senior team assembled for the work.</p>
+      <div class="actions">
+        <a class="button button-primary" href={mailto()}>Book a first conversation</a>
+        <a class="button button-quiet" href="#levels">How we can help</a>
+      </div>
+    </div>
+    <HeroTrace />
+  </section>
+
+  <section class="section" id="levels" aria-labelledby="levels-heading">
+    <div class="wrap two-col">
+      <div class="section-head sticky">
+        <h2 id="levels-heading">Three levels that build on each other</h2>
+        <p class="soft">Start wherever you are. Most clients begin with direction, some arrive with a system to build, and some need to know whether the one they have can be trusted.</p>
+      </div>
+      <LevelsTrace />
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="work-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="work-heading">Work that runs</h2>
+        <p class="soft">Products, courses and open-source tools you can read, run and test, plus client work we describe without naming the client.</p>
+      </div>
+      <WorkList items={work} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="clients-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="clients-heading">Twenty years of delivery behind the AI</h2>
+        <p class="soft">Our engineers have built software for banks, betting firms, broadcasters, motorsport and retail analytics. That is where our habits come from: tests first, small changes, nothing shipped without review.</p>
+      </div>
+      <ul class="clients">
+        {clients.map((c) => <li>{c.name}</li>)}
+      </ul>
+      <p class="more"><a href={url("/about/#clients")}>What we did for each client</a></p>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="how-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-heading">How an engagement runs</h2>
+        <p class="soft">Nothing is built before you agree a written proposal, and every step ends with something you can see working.</p>
+      </div>
+      <StepsTrace />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="training-heading">
+    <div class="wrap two-col">
+      <div class="section-head">
+        <h2 id="training-heading">Training your team, hands on</h2>
+        <p class="soft">We train companies on AI principles, agentic development, RAG, agents and MCP, and on setting up Codex, Claude and Cursor for a whole team. Every course runs in Icode Workshop, so engineers write and test real code from the first hour.</p>
+        <p><a class="button button-quiet" href={url("/training/")}>See the training</a></p>
+      </div>
+      <figure class="panel shot">
+        <img src={url("/images/workshop-live-preview.webp")} alt="Icode Workshop: a lesson beside a working application preview" width="1200" height="750" loading="lazy" decoding="async" />
+        <figcaption class="illustrative">Icode Workshop, captured from its automated learner journeys.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="insights-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="insights-heading">Insights</h2>
+      </div>
+      <ul class="insights">
+        {insights.map((post) => (
+          <li>
+            <h3><a href={url(`/insights/${post.id}/`)}>{post.data.title}</a></h3>
+            <p class="soft">{post.data.description}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <Closing />
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    gap: var(--ic-space-7);
+    padding-block: var(--ic-space-8);
+    align-items: center;
+  }
+  .hero-text {
+    display: grid;
+    gap: var(--ic-space-5);
+  }
+  @media (min-width: 64rem) {
+    .hero {
+      grid-template-columns: 1.25fr 1fr;
+      padding-block: var(--ic-space-9);
+    }
+  }
+  .two-col {
+    display: grid;
+    gap: var(--ic-space-6);
+  }
+  @media (min-width: 64rem) {
+    .two-col {
+      grid-template-columns: 1fr 1.4fr;
+      gap: var(--ic-space-8);
+      align-items: start;
+    }
+    .sticky {
+      position: sticky;
+      top: var(--ic-space-6);
+    }
+  }
+  .band {
+    background: var(--ic-color-surface);
+    border-block: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  .clients {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ic-space-3) var(--ic-space-6);
+    font-family: var(--ic-font-display);
+    font-size: var(--ic-text-xl);
+    font-weight: var(--ic-weight-bold);
+    color: var(--ic-color-soft);
+  }
+  .more {
+    margin-top: var(--ic-space-5);
+  }
+  .shot {
+    margin: 0;
+    padding: var(--ic-space-3);
+    display: grid;
+    gap: var(--ic-space-2);
+  }
+  .shot img {
+    border-radius: var(--ic-radius-md);
+    display: block;
+  }
+  .insights {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-6);
+  }
+  @media (min-width: 48rem) {
+    .insights {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .insights li {
+    display: grid;
+    gap: var(--ic-space-2);
+    align-content: start;
+    border-top: var(--ic-border-strong-width) solid var(--ic-color-accent);
+    padding-top: var(--ic-space-4);
+  }
+  .insights a {
+    color: var(--ic-color-ink);
+  }
+</style>

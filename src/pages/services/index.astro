@@ -1,0 +1,87 @@
+---
+import Base from "../../layouts/Base.astro";
+import Closing from "../../components/Closing.astro";
+import { levels, services } from "../../lib/content";
+import { url, mailto } from "../../lib/url";
+---
+<Base title="Services" description="AI strategy and enablement, training, RAG and knowledge systems, agents and MCP, AI product engineering, and evaluation and observability.">
+  <section class="wrap page-hero">
+    <h1>Services</h1>
+    <p class="lead">Six services in three levels. Each level builds on the one before it, and you can start at any of them.</p>
+    <div class="actions">
+      <a class="button button-primary" href={mailto()}>Book a first conversation</a>
+    </div>
+  </section>
+
+  {levels.map((level) => (
+    <section class="section level" aria-labelledby={`level-${level.id}`}>
+      <div class="wrap grid">
+        <div class="level-head">
+          <p class="step-number">Level {level.number}</p>
+          <h2 id={`level-${level.id}`}>{level.name}</h2>
+          <p class="soft">{level.summary}</p>
+        </div>
+        <ul class="service-list">
+          {services.filter((s) => s.level === level.id).map((s) => (
+            <li>
+              <h3><a href={url(`/services/${s.slug}/`)}>{s.title}</a></h3>
+              <p class="soft">{s.short}</p>
+              <ul class="tags" aria-label="Typical stack">
+                {s.stack.slice(0, 5).map((t) => <li>{t}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+        <p class="bridge soft">{level.bridge}</p>
+      </div>
+    </section>
+  ))}
+
+  <Closing />
+</Base>
+
+<style>
+  .level + .level {
+    border-top: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  .grid {
+    display: grid;
+    gap: var(--ic-space-5);
+  }
+  @media (min-width: 64rem) {
+    .grid {
+      grid-template-columns: 1fr 2fr;
+      column-gap: var(--ic-space-8);
+    }
+    .bridge {
+      grid-column: 2;
+    }
+  }
+  .level-head {
+    display: grid;
+    gap: var(--ic-space-2);
+    align-content: start;
+  }
+  .service-list {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-6);
+  }
+  .service-list > li {
+    display: grid;
+    gap: var(--ic-space-2);
+  }
+  .service-list h3 {
+    font-size: var(--ic-text-2xl);
+  }
+  .service-list h3 a {
+    color: var(--ic-color-ink);
+  }
+  .service-list h3 a:hover {
+    color: var(--ic-color-link);
+  }
+  .bridge {
+    font-style: italic;
+    font-size: var(--ic-text-sm);
+  }
+</style>
