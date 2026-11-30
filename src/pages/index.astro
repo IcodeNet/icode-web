@@ -75,8 +75,13 @@ const insights = (await getCollection("insights")).sort((a, b) => b.data.date.va
         <p><a class="button button-quiet" href={url("/training/")}>See the training</a></p>
       </div>
       <figure class="panel shot">
-        <img src={url("/images/workshop-live-preview.webp")} alt="Icode Workshop: a lesson beside a working application preview" width="1200" height="750" loading="lazy" decoding="async" />
-        <figcaption class="illustrative">Icode Workshop, captured from its automated learner journeys.</figcaption>
+        <a href={url("/images/workshop-live-preview.webp")}>
+          <picture>
+            <source media="(max-width: 47.99rem)" srcset={url("/images/workshop-live-preview-narrow.webp")} width="800" height="395" />
+            <img src={url("/images/workshop-live-preview.webp")} alt="Icode Workshop: a lesson beside the code workbench, with Run tests, file actions and the editor" width="1200" height="750" loading="lazy" decoding="async" />
+          </picture>
+        </a>
+        <figcaption class="illustrative">Icode Workshop, captured from its automated learner journeys. Select the image to open it full size.</figcaption>
       </figure>
     </div>
   </section>

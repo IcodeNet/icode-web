@@ -41,6 +41,13 @@ test.describe("theme and navigation", () => {
     await expect(page.locator(".nav-narrow").getByRole("link", { name: "Services" })).toBeVisible();
     await context.close();
   });
+  test("Escape closes the mobile menu", async ({ page }) => {
+    await page.goto("/");
+    await page.getByText("Menu", { exact: true }).click();
+    await expect(page.locator(".nav-narrow")).toHaveAttribute("open", "");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".nav-narrow")).not.toHaveAttribute("open", /.*/);
+  });
   test("the theme control saves a choice", async ({ page }) => {
     await page.goto("/");
     await page.selectOption("#theme-select", "light");
