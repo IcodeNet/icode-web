@@ -89,7 +89,7 @@ export interface ProductDetail {
   suitsNot: string[];
   suitsNote: string;
   engagement: { name: string; text: string }[];
-  /** Optional headings and intros. Each falls back to the AI software factory wording. */
+  /** Optional headings and intros. Each falls back to the AI Software Factory wording. */
   copy?: {
     safeguardsIntro?: string;
     improvesTitle?: string;
@@ -199,7 +199,7 @@ export const services: Service[] = [
     slug: "icode-hq",
     art: "strategy",
     level: "direction",
-    title: "iCode HQ: your company's AI head office",
+    title: "iCode HQ setup: your company's AI head office",
     short: "One private repository for plans, decisions and handoffs, with one set of rules for every AI agent. A public template, and a paid setup service from iCode.",
     inShort:
       "iCode HQ is a public GitHub template that we also use in our own work. A technical owner can set it up alone. If you would rather not, we set it up with you as a paid service.",
@@ -611,7 +611,7 @@ export const services: Service[] = [
       caption: "The run monitor in our AI Software Factory replays each step of a run. Stand-in data.",
     },
     level: "build",
-    title: "AI software factory",
+    title: "AI Software Factory",
     short: "Routine tickets in, verified changes out. Our own AI Software Factory prepares a change, checks it against your tests and build, and a person always decides.",
     inShort:
       "The AI Software Factory is our own product, offered as a service. A ticket goes in, and a change that has passed your own tests and build comes out for a person to review. It never merges. We begin with a fit check on your real queue, and we say so plainly if the answer is not yet.",
@@ -757,34 +757,29 @@ export const work: CaseStudy[] = [
   {
     slug: "enterprise-knowledge",
     cover: { art: "rag" },
-    title: "Knowledge and insight for an investment platform",
+    title: "An AI knowledge layer for an engineering team",
     kind: "Client work, anonymised",
     featured: true,
     summary:
-      "An AI knowledge layer for an investment platform's engineering team: answers from runbooks and tickets inside the IDE and chat, a feedback loop that keeps the answers honest, and monthly defect insight for product directors.",
+      "An AI knowledge layer over an engineering team's runbooks, tickets and documents. Engineers ask in plain words, and every answer cites its sources.",
     challenge:
-      "Onboarding notes, runbooks, architecture guidance and incident history sit across Confluence, Azure DevOps and loose documents. Engineers spend time searching instead of fixing, AI suggestions go unchecked, and product directors have no quick view of where defects cluster.",
+      "Runbooks, tickets, architecture notes and incident history sit in different tools. Engineers spend time searching instead of fixing, and an AI answer without a source is hard to trust.",
     approach: [
-      "Retrieval over Confluence, Azure DevOps and runbooks, indexed in ChromaDB, so onboarding, incident and architecture questions have one source of truth.",
-      "n8n pipelines that ingest the sources, and intent routing that sends every question to the agent or tool that owns it.",
-      "MCP servers that bring live Azure DevOps and Confluence data to the agents.",
-      "An authenticated chat interface, built with MCP-UI and the Vercel AI SDK, where product directors and leads query production data and chart defect trends.",
-      "A VS Code extension where engineers rate each AI suggestion as they work. The ratings feed structured evals, embedding fixes and tuning of locally hosted Ollama models.",
-      "An LLM pipeline that clusters Azure DevOps tickets and production defects into a monthly insight report.",
-      "Day-to-day comparison of Codex, Claude, Cursor and Gemini on the team's own code, with structured evals that inform tool and workflow choices, and regular sessions that coach engineers and product directors on the tools and on reading the results.",
+      "Retrieval over the team's runbooks, tickets and documents, so onboarding, incident and architecture questions have one place to go.",
+      "Pipelines that keep the index current as the sources change, and routing that sends each question to the source that owns the answer.",
+      "Answers that cite the runbook, ticket or page they come from, and say so plainly when nothing fits.",
+      "Engineers rate the answers as they work, and the ratings feed evals that show whether a change made the answers better or worse.",
     ],
     runs: [
-      "Answers from runbooks and guidance inside the IDE and chat",
-      "Live queries over DevOps and Confluence through MCP",
-      "Ratings on AI suggestions, collected in the IDE every day",
-      "A monthly defect insight report for product directors",
+      "Answers with their sources, from runbooks, tickets and documents",
+      "Answers inside the tools the team already uses",
+      "Ratings on answers, checked with evals",
     ],
     outcomes: [
       "Engineers find how-to and incident guidance where they already work, instead of searching across tools.",
-      "Senior engineers correct the AI every day, and the evals show whether a change made it better or worse.",
-      "Product directors prioritise the roadmap from defect trends rather than anecdotes.",
+      "Every answer shows where it comes from, so an engineer can check it in one click.",
     ],
-    stack: ["ChromaDB", "Ollama", "n8n", "MCP", "MCP-UI", "Vercel AI SDK", "React", "TypeScript", ".NET", "Azure DevOps", "Confluence"],
+    stack: ["ChromaDB", "Ollama", "n8n", "MCP", "TypeScript", ".NET"],
     links: [],
   },
   {
@@ -794,7 +789,7 @@ export const work: CaseStudy[] = [
     title: "Eunomia: a governed AI assistant for savings platforms",
     kind: "Our product",
     summary:
-      "A savings assistant a platform can put in front of its customers and stand behind: exact figures from the customer's own records, rates from the product catalogue, consent and a human reviewer before anything goes further, and every turn traced.",
+      "A savings assistant a platform can stand behind: exact figures from customers' own records, rates from the catalogue, a human reviewer, and every turn traced.",
     challenge:
       "Customers ask about their own money, so one invented figure becomes a complaint and a conduct risk. Firms that look after savings want an assistant that keeps to approved, checkable sources. Most assistants are built the other way round: a model first, guard rails later.",
     approach: [
@@ -829,7 +824,7 @@ export const work: CaseStudy[] = [
     title: "Homer AI: build your own LLM",
     kind: "Course, open source",
     summary:
-      "A free course for developers new to machine learning: build a GPT-style model from scratch on Homer's Greek, on an ordinary laptop with no GPU, then let Claude call your own model through MCP.",
+      "A free course for developers new to machine learning: build a GPT-style model on Homer's Greek on a laptop with no GPU, then let Claude call it through MCP.",
     challenge:
       "Most engineers use large language models every day without seeing what is inside one. Courses on the subject tend to assume a GPU, a maths degree, or both.",
     approach: [
@@ -874,7 +869,7 @@ export const work: CaseStudy[] = [
     title: "Ask Byron: a guarded RAG assistant on Azure",
     kind: "Live demo",
     summary:
-      "A live assistant that answers questions about our principal engineer's work from an indexed knowledge base, with guards before and after the model and every stage shown as it runs.",
+      "A live assistant that answers questions about our principal engineer's work, with guards before and after the model and every stage shown as it runs.",
     challenge:
       "Most RAG demos send any question straight to a model. A public assistant needs to refuse off-topic and hostile questions cheaply, stay within a budget, and never leak personal data.",
     approach: [
@@ -975,7 +970,7 @@ export const work: CaseStudy[] = [
     title: "Citizen EL: civic incident reporting with AI assistance",
     kind: "Our product",
     summary:
-      "A bilingual platform where citizens report problems in their area from a phone, AI helps them write a clear report, and council staff triage every incident from one dashboard.",
+      "A bilingual platform where citizens report local problems from a phone, AI helps them write a clear report, and council staff triage it from one dashboard.",
     challenge:
       "Councils receive reports that are vague, misplaced or missing a photo, and staff spend time chasing details before any work can start.",
     approach: [
@@ -1001,10 +996,10 @@ export const work: CaseStudy[] = [
   {
     slug: "engineering-intelligence-platform",
     cover: { art: "review" },
-    title: "iCode Engineering Intelligence Platform (EIP): a second pair of eyes on every change",
+    title: "Engineering Intelligence Platform (EIP): review every change",
     kind: "Our product",
     summary:
-      "The iCode Engineering Intelligence Platform (EIP) is our own review service for pull requests. Fixed, repeatable checks run first, an AI reviewer adds advice, and each team's written rules decide whether the change can merge.",
+      "EIP is our own review service for pull requests: fixed checks run first, an AI reviewer adds advice, and each team's written rules decide what can merge.",
     challenge:
       "Busy reviewers miss things, and the same mistakes come back. A team wants every change looked at the same way, with an AI that helps reviewers think, while people and rules stay in charge of what ships.",
     approach: [
@@ -1028,10 +1023,10 @@ export const work: CaseStudy[] = [
   {
     slug: "ai-software-factory",
     cover: { image: "/images/factory/monitor.webp", alt: "The run monitor in the AI Software Factory console, in the dark theme: a ticket-to-pull-request run replayed as five finished steps, triage, recall, implement, verify and dispatch", width: 1280, height: 900, caption: "The factory console, running with stand-in data." },
-    title: "iCode AI Software Factory: routine tickets in, verified changes out",
+    title: "AI Software Factory: routine tickets in, verified changes out",
     kind: "Our product",
     summary:
-      "The iCode AI Software Factory is our own product, offered as a service. It turns well-specified tickets into changes that pass the customer's own tests and build, and a person always decides what merges.",
+      "Our own AI Software Factory, offered as a service: well-specified tickets become changes that pass your own tests and build, and a person decides what merges.",
     challenge:
       "Every team has small, routine tickets that wait behind bigger work. The team wants those tickets handled without handing control of the repository to an AI, and without a change that nobody has checked.",
     approach: [
@@ -1054,10 +1049,10 @@ export const work: CaseStudy[] = [
   {
     slug: "icode-hq",
     cover: { image: "/images/hq/hero.webp", alt: "HQ drawn as two connected brains above an office building, with lines running down to floors labelled sales and marketing, software delivery, operations, finance, people and customer support", width: 1200, height: 800, caption: "The picture at the top of the template." },
-    title: "iCode HQ: your company's AI head office",
+    title: "iCode HQ: the public template for an AI head office",
     kind: "Our product",
     summary:
-      "iCode HQ is a public GitHub template for running a company's work with AI agents. One private repository holds the plans, decisions and handoffs, and one set of rules applies to every agent.",
+      "A public GitHub template for running a company with AI agents: one private repository for plans, decisions and handoffs, and one set of rules for every agent.",
     challenge:
       "Agents do useful work, and then the thread is lost: what was decided, what is finished and what waits for a person. A company wants its agents to keep going without handing them the final say.",
     approach: [
@@ -1115,7 +1110,7 @@ export const work: CaseStudy[] = [
     title: "eval-dashboards: a standard for AI evaluation results",
     kind: "Our product",
     summary:
-      "A schema-first, offline-first toolkit that turns any eval runner's results into one standard artefact, then into dashboards, CI quality gates and a history of runs.",
+      "A schema-first, offline-first toolkit that turns any eval runner's results into one standard file, then dashboards, CI quality gates and a run history.",
     challenge:
       "Eval results end up in each runner's own format or a vendor's system, which makes them hard to compare, gate on in CI or keep.",
     approach: [
@@ -1154,7 +1149,7 @@ export const work: CaseStudy[] = [
     title: "Checked, versioned data imports from spreadsheets",
     kind: "Reference build",
     summary:
-      "A pipeline that takes spreadsheets sent in by outside partners, reads them with fixed rules first and AI only where the answer can be traced to the file, and leaves a person to approve each import.",
+      "A pipeline that reads partners' spreadsheets with fixed rules first, uses AI only where the answer traces to the file, and has a person approve each import.",
     challenge:
       "The same figures arrive in many different layouts. If a model reads them freely, nobody can say where a number came from, so nobody can trust it.",
     approach: [

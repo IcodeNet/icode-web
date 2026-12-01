@@ -14,11 +14,11 @@ const icon: Record<string, string> = {
   graph: "M4 4h6v6H4zM14 14h6v6h-6zM14 4h6v6h-6zM7 10v7h7M10 7h4",
 };
 ---
-<Base title="Workflow automations" description="The kinds of n8n workflow automation iCode.net builds: an invoice agent, client onboarding, support triage and a voice and text assistant, each drawn as a workflow with the steps in plain English.">
+<Base title="Workflow automations" description="The n8n workflow automations iCode.net builds: an invoice agent, client onboarding, support triage and a voice assistant, with every step in plain English.">
   <section class="wrap page-hero">
     <div class="hero-in intro">
       <p class="crumbs"><a href={url("/work/")}>Work</a> / Automations</p>
-      <h1 class="headline">Automations that take the busywork</h1>
+      <h1 class="headline">Automations that take on the busywork</h1>
       <p class="subhead">We build workflow automations on n8n that join chat, forms, email, calendars, spreadsheets and storage, with AI agents where judgement helps. Here are four patterns we build, drawn the way they run.</p>
       <ul class="jump">
         {workflows.map((w) => <li><a class="button button-quiet" href={`#${w.id}`}>{w.title}</a></li>)}

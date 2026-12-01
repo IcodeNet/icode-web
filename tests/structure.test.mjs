@@ -41,3 +41,24 @@ test("static web app config leaves file URLs without a trailing slash", () => {
   const config = JSON.parse(readFileSync("dist/staticwebapp.config.json", "utf8"));
   assert.notEqual(config.trailingSlash, "always");
 });
+
+// Search results cut descriptions at about 160 characters, and every page
+// needs its own title so results and browser tabs can be told apart.
+const unescape = (s) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+test("every meta description is 160 characters or fewer", () => {
+  for (const page of pages) {
+    const m = readFileSync(page, "utf8").match(/<meta name="description" content="([^"]*)"/);
+    if (!m) continue;
+    const d = unescape(m[1]);
+    assert.ok(d.length <= 160, `${page}: description is ${d.length} characters`);
+  }
+});
+test("every page has a distinct title", () => {
+  const seen = new Map();
+  for (const page of pages) {
+    const m = readFileSync(page, "utf8").match(/<title>([^<]*)<\/title>/);
+    if (!m) continue;
+    assert.ok(!seen.has(m[1]), `${page} has the same title as ${seen.get(m[1])}: ${m[1]}`);
+    seen.set(m[1], page);
+  }
+});
