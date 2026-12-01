@@ -9,5 +9,7 @@ export default defineConfig({
   output: "static",
   trailingSlash: "ignore",
   // Styles are small, so inlining them removes a render-blocking request.
-  build: { format: "directory", inlineStylesheets: "always" },
+  // Built scripts live under /assets/. Browsers that cached the earlier
+  // redirects of /_astro/ files to "file/" URLs fetch these fresh.
+  build: { format: "directory", inlineStylesheets: "always", assets: "assets" },
 });
