@@ -1,10 +1,13 @@
 // Narration of the self-hosted films, word for word from their scripts, in
 // scene order. The caption files in public/media/*.vtt carry the same text
-// with timings taken from each film's build plan.
+// with timings taken from each film's build plan. A transcript must match the
+// audio, so the lines are never edited after a film is published; a `note`
+// shown above them adds iCode's own current wording and links instead.
 export interface Transcript {
   name: string;
   title: string;
   back: string;
+  note?: { text: string; links: { label: string; href: string }[] };
   lines: string[];
 }
 
@@ -35,6 +38,15 @@ export const transcripts: Transcript[] = [
     name: "homer-ai-overview",
     title: "Homer AI: why build a tiny LLM",
     back: "/work/homer-ai/",
+    note: {
+      text: "Homer AI is a course from the iCode team, which we assemble for each project. Below is the film's narration as spoken, by the course's author. The course repository and the film are linked on the Homer AI page, and Ask Byron, the Langfuse reporter and the book each have a page on this site.",
+      links: [
+        { label: "Homer AI", href: "/work/homer-ai/" },
+        { label: "Ask Byron", href: "/work/ask-byron/" },
+        { label: "The Langfuse reporter", href: "/work/jeves/" },
+        { label: "The book: Building Trustworthy AI Agents", href: "/work/sovereign-hub/" },
+      ],
+    },
     lines: [
       "Why would you train your own LLM, when Claude already exists?",
       "Because building one, even a tiny one, is the fastest way to understand what every AI agent is built on. This one was trained on a laptop.",

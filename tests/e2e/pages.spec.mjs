@@ -59,6 +59,13 @@ test.describe("theme and navigation", () => {
     await expect(page.locator(".nav-narrow").getByRole("link", { name: "Services" })).toBeVisible();
     await context.close();
   });
+  test("the mobile menu offers one way to contact us: the button", async ({ page }) => {
+    await page.goto("/");
+    await page.getByText("Menu", { exact: true }).click();
+    const menu = page.locator(".nav-narrow");
+    await expect(menu.locator('a[href$="/contact/"]')).toHaveCount(1);
+    await expect(menu.getByRole("link", { name: "Contact us" })).toBeVisible();
+  });
   test("Escape closes the mobile menu", async ({ page }) => {
     await page.goto("/");
     await page.getByText("Menu", { exact: true }).click();
@@ -159,4 +166,28 @@ test.describe("normal motion, after reveals settle", () => {
       });
     }
   }
+});
+
+test.describe("transcripts", () => {
+  for (const [name, film] of [["eunomia-platforms", "Eunomia for savings platforms"], ["homer-ai-overview", "Homer AI: why build a tiny LLM"]]) {
+    test(`${name} names the film in its heading`, async ({ page }) => {
+      await page.goto(`/transcripts/${name}/`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Transcript: ${film}`);
+    });
+  }
+  test("the Homer AI transcript keeps the narration and adds a present-tense iCode note with real links", async ({ page }) => {
+    await page.goto("/transcripts/homer-ai-overview/");
+    const note = page.getByRole("complementary", { name: "About this film" });
+    await expect(note).toContainText("Homer AI is a course from the iCode team");
+    await expect(note.locator('a[href="/work/homer-ai/"]')).toHaveCount(1);
+    for (const href of await note.locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")))) {
+      const res = await page.request.get(href);
+      expect(res.status(), href).toBe(200);
+    }
+  });
+});
+
+test("the automations headline reads take on the busywork", async ({ page }) => {
+  await page.goto("/work/automations/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Automations that take on the busywork");
 });

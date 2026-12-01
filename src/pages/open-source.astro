@@ -89,15 +89,15 @@ const more = [
   { label: "All our repositories on GitHub", href: "https://github.com/IcodeNet" },
 ];
 ---
-<Base title="Open source" description="iCode.net publishes the tools we use to build safer AI: a free guide to the evals feedback loop, eval-dashboards for release gates on LLM and agent evals, and a Langfuse reporter that turns user ratings into reports.">
+<Base title="Open source" description="The free tools we use to build safer AI: a guide to the evals feedback loop, eval-dashboards for release gates, and a Langfuse reporter for user ratings.">
   <section class="wrap page-hero">
     <div class="hero-in intro">
       <p class="label">Open source</p>
       <h1 class="headline">Test before you ship. Listen after.</h1>
-      <p class="subhead">We like to contribute and to empower others through what we know. So we publish the tools we build for our own AI work, free and MIT licensed, for other teams to build safer AI faster.</p>
+      <p class="subhead">We publish the tools we build for our own AI work, free and MIT licensed, so other teams can use them to build safer AI faster.</p>
       <ul class="jump">
         <li><a class="button button-quiet" href="#learn-the-loop">The evals guide</a></li>
-        <li><a class="button button-quiet" href="#eval-dashboards">Eval dashboards</a></li>
+        <li><a class="button button-quiet" href="#eval-dashboards">eval-dashboards</a></li>
         <li><a class="button button-quiet" href="#langfuse-reporter">Langfuse reporter</a></li>
         <li><a class="button button-quiet" href="#how-we-use-them">How we use them</a></li>
       </ul>
@@ -136,7 +136,7 @@ const more = [
     <div class="wrap reveal stack">
       <div class="section-head">
         <p class="kicker">npm: @icodenet/eval-dashboards · MIT · v0.11.0</p>
-        <h2 id="eval-dashboards">Eval dashboards</h2>
+        <h2 id="eval-dashboards">eval-dashboards</h2>
         <p class="lead">Code coverage has a standard report. LLM and agent evals deserve one too. Any runner writes a standard <code>eval-report/v1</code> JSON file; eval-dashboards turns it into static dashboards that open offline, and quality gates that fail CI when results slip. No sign-up, no vendor lock-in.</p>
       </div>
 
@@ -250,7 +250,7 @@ jeves --demo ui</code></pre>
     <div class="wrap reveal prose">
       <h2 id="how-we-use-them">How we use them</h2>
       <p>Ask Byron, our own guarded RAG and MCP assistant, runs eval-dashboards in CI. Offline evals gate every deploy: if structure, scope guards, MCP routing, tool calls, sensitive disclosure, prompt-injection resilience or content safety slip, the release stops. The dark report is published with the site, so anyone can see what was checked.</p>
-      <p>The two tools cover both sides of a release. Eval-dashboards measures quality before release; the Langfuse reporter turns real users' feedback after release into reports and CI rules. Test before you ship, listen after you ship.</p>
+      <p>The two tools cover both sides of a release. eval-dashboards measures quality before release; the Langfuse reporter turns real users' feedback after release into reports and CI rules. Test before you ship, listen after you ship.</p>
       <ul class="links">
         <li><a class="button button-quiet" href={LIVE_REPORT}>See the live Ask Byron eval report</a></li>
         <li><a class="button button-quiet" href={url("/work/ask-byron/")}>Read the Ask Byron case study</a></li>
