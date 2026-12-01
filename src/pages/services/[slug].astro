@@ -5,6 +5,7 @@ import LevelsTrace from "../../components/LevelsTrace.astro";
 import StepsTrace from "../../components/StepsTrace.astro";
 import WorkList from "../../components/WorkList.astro";
 import Illustration from "../../components/Illustration.astro";
+import Shot from "../../components/Shot.astro";
 import LayerEgg from "../../components/LayerEgg.astro";
 import { eggs } from "../../lib/layer-eggs";
 import { services, levelById, workBySlug, type Service, type CaseStudy } from "../../lib/content";
@@ -39,11 +40,13 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
     {service.hero ? (
       <figure class="media-frame reveal">
         <div class="art">
+          <Shot href={service.hero.src} alt={service.hero.alt} caption={service.hero.caption} width={service.hero.width} height={service.hero.height}>
           <picture>
             {service.hero.narrow && <source media="(max-width: 47.99rem)" srcset={url(service.hero.narrow.src)} width={service.hero.narrow.width} height={service.hero.narrow.height} />}
             {service.hero.avif && <source type="image/avif" srcset={url(service.hero.avif)} />}
             <img src={url(service.hero.src)} alt={service.hero.alt} width={service.hero.width} height={service.hero.height} loading="eager" fetchpriority="high" decoding="async" />
           </picture>
+          </Shot>
         </div>
         <figcaption>{service.hero.caption}</figcaption>
       </figure>
@@ -141,7 +144,9 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
             {product.shots.map((im, i) => (
               <figure class="media-frame">
                 <div>
-                  <img src={url(im.src)} alt={im.alt} width={im.width} height={im.height} loading={service.hero || i > 0 ? "lazy" : "eager"} decoding="async" />
+                  <Shot href={im.src} alt={im.alt} caption={im.caption} width={im.width} height={im.height}>
+                    <img src={url(im.src)} alt={im.alt} width={im.width} height={im.height} loading={service.hero || i > 0 ? "lazy" : "eager"} decoding="async" />
+                  </Shot>
                 </div>
                 <figcaption>{im.caption}</figcaption>
               </figure>
@@ -189,7 +194,11 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
               </ul>
               {t.image && (
                 <figure class="media-frame">
-                  <div><img src={url(t.image.src)} alt={t.image.alt} width={t.image.width} height={t.image.height} loading="lazy" decoding="async" /></div>
+                  <div>
+                    <Shot href={t.image.src} alt={t.image.alt} caption={t.image.caption} width={t.image.width} height={t.image.height}>
+                      <img src={url(t.image.src)} alt={t.image.alt} width={t.image.width} height={t.image.height} loading="lazy" decoding="async" />
+                    </Shot>
+                  </div>
                   <figcaption>{t.image.caption}</figcaption>
                 </figure>
               )}

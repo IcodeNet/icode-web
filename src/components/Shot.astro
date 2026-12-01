@@ -1,0 +1,32 @@
+---
+// A screenshot that opens larger. Wrap the picture in it, inside the page's own
+// figure. Without JavaScript it is a plain link to the full image; with it, it
+// opens the viewer (src/scripts/shot-viewer.ts), which loads the large image
+// only then and shows any notes written for it in src/lib/shot-notes.ts.
+import { url } from "../lib/url";
+import { shotNotes } from "../lib/shot-notes";
+
+interface Props {
+  /** Path of the large image to open. */
+  href: string;
+  /** What the picture shows; the opener is labelled "Open larger: <alt>". */
+  alt: string;
+  caption?: string;
+  /** Pixel size of the large image, to reserve its space before it loads. */
+  width?: number;
+  height?: number;
+}
+const { href, alt, caption, width, height } = Astro.props;
+const explainer = shotNotes[href];
+const json = explainer ? JSON.stringify(explainer).replace(/</g, "\\u003c") : "";
+---
+<a class="shot-open" href={url(href)} data-shot data-shot-alt={alt} data-shot-caption={caption} data-shot-width={width} data-shot-height={height} aria-label={`Open larger: ${alt}`}>
+  <slot />
+  <span class="shot-hint" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /><path d="M10.5 8v5M8 10.5h5" /></svg>
+  </span>
+</a>
+{explainer && <script type="application/json" data-shot-notes set:html={json} />}
+<script>
+  import "../scripts/shot-viewer.ts";
+</script>
