@@ -33,4 +33,9 @@ test("every page footer shows the company's legal details", () => {
       assert.ok(footer.includes(part), `${page}: footer shows ${part}`);
     }
   }
+// Azure Static Web Apps with trailingSlash "always" redirects every file to "file/", so a script's
+// relative import (the 3D egg) resolves under that path and fails. "auto" leaves files alone.
+test("static web app config leaves file URLs without a trailing slash", () => {
+  const config = JSON.parse(readFileSync("dist/staticwebapp.config.json", "utf8"));
+  assert.notEqual(config.trailingSlash, "always");
 });
