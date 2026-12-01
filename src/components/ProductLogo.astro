@@ -1,0 +1,61 @@
+---
+// A product's logo at the top of its hero. In the dark theme the logo's own
+// navy sits on the page; in the light theme it sits in a card; in high
+// contrast and forced colours it keeps a visible border.
+import { url } from "../lib/url";
+import type { ProductBrand } from "../lib/product-brands";
+
+interface Props {
+  logo: ProductBrand["logo"];
+}
+const { logo } = Astro.props;
+---
+<div class="product-logo" data-product-logo>
+  <picture>
+    <source type="image/avif" srcset={`${url(logo.avif)} 1x, ${url(logo.avif2x)} 2x`} />
+    <img src={url(logo.webp)} srcset={`${url(logo.webp)} 1x, ${url(logo.webp2x)} 2x`} alt={logo.alt} width={logo.width} height={logo.height} loading="eager" decoding="async" />
+  </picture>
+</div>
+
+<style>
+  .product-logo {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    border: var(--ic-border-width) solid transparent;
+    border-radius: var(--ic-radius-lg);
+  }
+  .product-logo img {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--ic-radius-md);
+  }
+  :global(:root[data-theme="light"]) .product-logo {
+    padding: var(--ic-space-3);
+    background: var(--ic-color-surface);
+    border-color: var(--ic-color-hairline);
+  }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) .product-logo {
+      padding: var(--ic-space-3);
+      background: var(--ic-color-surface);
+      border-color: var(--ic-color-hairline);
+    }
+  }
+  :global(:root[data-theme="high-contrast"]) .product-logo {
+    padding: var(--ic-space-2);
+    border: var(--ic-border-strong-width) solid var(--ic-color-line);
+  }
+  @media (prefers-contrast: more) {
+    :global(:root:not([data-theme])) .product-logo {
+      padding: var(--ic-space-2);
+      border: var(--ic-border-strong-width) solid var(--ic-color-line);
+    }
+  }
+  @media (forced-colors: active) {
+    .product-logo {
+      padding: var(--ic-space-2);
+      border: var(--ic-border-strong-width) solid CanvasText;
+    }
+  }
+</style>

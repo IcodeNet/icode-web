@@ -9,22 +9,27 @@ import Shot from "../../components/Shot.astro";
 import Humanoid from "../../components/Humanoid.astro";
 import LiquidityDemo from "../../components/LiquidityDemo.astro";
 import InterestDemo from "../../components/InterestDemo.astro";
+import ProductLogo from "../../components/ProductLogo.astro";
+import { productBrands } from "../../lib/product-brands";
 
 export function getStaticPaths() {
   return work.map((item) => ({ params: { slug: item.slug }, props: { item } }));
 }
 const { item } = Astro.props as { item: CaseStudy };
+const brand = productBrands[item.slug];
+const links = brand?.repo ? [...item.links, { label: "View on GitHub", href: brand.repo }] : item.links;
 const usedBy = services.filter((s) => s.related.includes(item.slug));
 ---
 <Base title={item.title} description={item.summary}>
   <section class:list={["page-hero", item.figure ? "wrap-wide split figure-hero" : "wrap"]}>
     <div class="split-text hero-in">
       <p class="crumbs"><a href={url("/work/")}>Work</a> / {item.kind}</p>
+      {brand && <ProductLogo logo={brand.logo} />}
       <h1 class="headline">{item.title}</h1>
       <p class="subhead">{item.summary}</p>
-      {item.links.length > 0 && (
+      {links.length > 0 && (
         <ul class="links">
-          {item.links.map((l) => <li><a class="button button-quiet" href={l.href}>{l.label}</a></li>)}
+          {links.map((l) => <li><a class="button button-quiet" href={l.href}>{l.label}</a></li>)}
         </ul>
       )}
     </div>

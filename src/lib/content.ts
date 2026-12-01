@@ -702,7 +702,7 @@ export const services: Service[] = [
         },
       ],
       shots: [
-        { src: "/images/factory/dashboard.webp", alt: "The dashboard: counts of waiting, running, done, failed and needs-a-person tickets, and a delivered ticket whose steps and review result are listed", width: 1040, height: 416, caption: "The dashboard shows each ticket's state and review result. Stand-in data." },
+        { src: "/images/factory/ui-dashboard.webp", alt: "The AI Software Factory dashboard in the dark theme: the side menu of the local console, a form to send a ticket, counts of waiting, running, done, failed and needs-a-person tickets, a finished ticket, and a finished scan that drafted two tickets", width: 1280, height: 900, caption: "The dashboard takes a ticket and shows where every ticket and scan stands. Stand-in data." },
         { src: "/images/factory/pipeline.webp", alt: "The first steps of the pipeline: triage, recall and prepare, each with a short note on what it does and whether it is on", width: 795, height: 200, caption: "The pipeline lists the steps in order; the ones that keep work safe are locked on. Stand-in data." },
       ],
       suits: [

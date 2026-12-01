@@ -20,7 +20,7 @@ for (const width of [360, 1280]) {
     for (const slug of SLUGS) {
       test(`${slug} shows a hero image`, async ({ page }) => {
         await page.goto(`/services/${slug}/`);
-        const img = page.locator(".service-hero picture img");
+        const img = page.locator(".service-hero figure picture img");
         await expect(img).toHaveCount(1);
         expect((await img.getAttribute("alt")).length).toBeGreaterThan(20);
         expect(Number(await img.getAttribute("width"))).toBeGreaterThan(0);
