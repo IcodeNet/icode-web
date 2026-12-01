@@ -1,6 +1,6 @@
 // The AI Software Factory service page: loads at 360 and 1280 px, has no
 // serious axe violations or sideways scrolling, its screenshots carry alt text
-// and sizes, it carries no link to the private repository, and it avoids
+// and sizes, it links to the public repository, and it avoids
 // banned wording and any claim stronger than the agreed ones.
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
@@ -51,10 +51,11 @@ test.describe("ai software factory content", () => {
     await expect(page.locator('main a.button-primary[href$="/contact/"]').first()).toBeVisible();
   });
 
-  test("has no link to the private repository", async ({ page }) => {
+  test("links only to the public repository, never into its private paths", async ({ page }) => {
     await page.goto(PATH);
     const hrefs = await page.locator("a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    expect(hrefs.filter((h) => /github\.com\/IcodeNet\/ai-software-factory/i.test(h))).toEqual([]);
+    const repoLinks = hrefs.filter((h) => /github\.com\/IcodeNet\/ai-software-factory/i.test(h));
+    expect(repoLinks).toEqual(["https://github.com/IcodeNet/ai-software-factory"]);
   });
 
   test("keeps to the agreed wording and makes no stronger claim", async ({ page }) => {
