@@ -41,7 +41,7 @@ const year = new Date().getFullYear();
     </div>
   </div>
   <div class="wrap legal">
-    <p>© {year} {COMPANY.name}. Registered in {COMPANY.registeredIn}, company number {COMPANY.number}. Registered office: {COMPANY.office}. VAT number {COMPANY.vat}.</p>
+    <p class="company-line"><span class="legal-mark"><Logo kind="mark" /></span><span>© {year} {COMPANY.name}. Registered in {COMPANY.registeredIn}, company number {COMPANY.number}. Registered office: {COMPANY.office}. VAT number {COMPANY.vat}.</span></p>
     <ul>
       <li><a href={url("/privacy/")}>Privacy</a></li>
       <li><a href={url("/accessibility/")}>Accessibility</a></li>
@@ -105,6 +105,17 @@ const year = new Date().getFullYear();
     flex-wrap: wrap;
     gap: var(--ic-space-4);
     justify-content: space-between;
+  }
+  .company-line {
+    display: flex;
+    align-items: center;
+    gap: var(--ic-space-2);
+  }
+  .legal-mark {
+    flex: none;
+  }
+  .legal-mark :global(.logo) {
+    height: var(--ic-space-7);
   }
   .legal ul {
     display: flex;

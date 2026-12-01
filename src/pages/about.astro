@@ -5,6 +5,7 @@ import Closing from "../components/Closing.astro";
 import { clients } from "../lib/content";
 import { mailto, url } from "../lib/url";
 import { COMPANY } from "../lib/company";
+import Logo from "../components/Logo.astro";
 
 const roles = [
   { role: "Principal engineer", text: "Leads every engagement, owns the architecture and stays accountable from proposal to handover." },
@@ -81,7 +82,7 @@ const principles = [
     <div class="wrap reveal prose">
       <h2 id="company">Company details</h2>
       <dl class="company">
-        <dt>Registered name</dt><dd>{COMPANY.name}</dd>
+        <dt>Registered name</dt><dd class="company-name"><span class="company-mark"><Logo kind="mark" /></span>{COMPANY.name}</dd>
         <dt>Company number</dt><dd><a href={COMPANY.companiesHouse}>{COMPANY.number}</a> (Companies House)</dd>
         <dt>Registered in</dt><dd>{COMPANY.registeredIn}</dd>
         <dt>Registered office</dt><dd>{COMPANY.office}</dd>
@@ -96,8 +97,27 @@ const principles = [
 <style>
   .company {
     display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: var(--ic-space-2) var(--ic-space-5);
+    gap: var(--ic-space-1);
+  }
+  .company dd + dt {
+    margin-top: var(--ic-space-3);
+  }
+  @media (min-width: 48rem) {
+    .company {
+      grid-template-columns: max-content 1fr;
+      gap: var(--ic-space-3) var(--ic-space-5);
+    }
+    .company dd + dt {
+      margin-top: 0;
+    }
+  }
+  .company-name {
+    display: flex;
+    align-items: center;
+    gap: var(--ic-space-2);
+  }
+  .company-mark :global(.logo) {
+    height: var(--ic-space-7);
   }
   .company dt {
     color: var(--ic-color-text-soft);
