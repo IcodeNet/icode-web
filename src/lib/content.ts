@@ -563,7 +563,8 @@ export const services: Service[] = [
       avif: "/images/eip/pr-review-1280.avif",
       width: 1280,
       height: 981,
-      alt: "EIP's review comment on a pull request, in a dark theme: the report title, a risk label marked low, the run and its artifacts, then a risk tier of low, a risk score of 25 out of 100 and the first rows of the dimensions table, each with a score and a level.",
+      // One alt covers the wide crop, the narrow crop and the home tile, so it names only what all three show.
+      alt: "EIP's review of a pull request, in a dark theme: a risk tier of low, a risk score of 25 out of 100, and the dimensions table, each row with a score and a level.",
       caption: "EIP's advisory review on a real pull request in the public Icode Workshop repository: risk tier, 14 dimensions and findings.",
       narrow: { src: "/images/eip/pr-review-narrow.webp", width: 800, height: 400 },
       full: { src: "/images/eip/pr-review-full.webp", width: 1600, height: 2298 },
