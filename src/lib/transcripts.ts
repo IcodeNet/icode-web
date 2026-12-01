@@ -39,7 +39,7 @@ export const transcripts: Transcript[] = [
     title: "Homer AI: why build a tiny LLM",
     back: "/work/homer-ai/",
     note: {
-      text: "Homer AI is an iCode course. Below is the film's narration as spoken. The course repository and the film are linked on the Homer AI page, and Ask Byron, the Langfuse reporter and the book each have a page on this site.",
+      text: "Homer AI is a course from the iCode team, which we assemble for each project. Below is the film's narration as spoken, by the course's author. The course repository and the film are linked on the Homer AI page, and Ask Byron, the Langfuse reporter and the book each have a page on this site.",
       links: [
         { label: "Homer AI", href: "/work/homer-ai/" },
         { label: "Ask Byron", href: "/work/ask-byron/" },
