@@ -29,7 +29,6 @@ export const productBrands: Record<string, ProductBrand> = {
       height: 139,
       alt: "IcodeNet AI Software Factory",
     },
-    // The repository is private. When it is public, uncomment the next line.
-    // repo: "https://github.com/IcodeNet/ai-software-factory",
+    repo: "https://github.com/IcodeNet/ai-software-factory",
   },
 };

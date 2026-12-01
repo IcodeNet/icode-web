@@ -82,10 +82,12 @@ test.describe("factory dashboard screenshot", () => {
     await expect(dialog.locator(".shot-marker")).toHaveCount(6);
   });
 
-  test("no repository link shows while the repository is private", async ({ page }) => {
+  test("both pages link to the public repository", async ({ page }) => {
     for (const path of PAGES) {
       await page.goto(path);
-      await expect(page.getByRole("link", { name: /View on GitHub/ })).toHaveCount(0);
+      const link = page.getByRole("link", { name: /View on GitHub/ });
+      await expect(link).toHaveCount(1);
+      await expect(link).toHaveAttribute("href", "https://github.com/IcodeNet/ai-software-factory");
     }
   });
 });
