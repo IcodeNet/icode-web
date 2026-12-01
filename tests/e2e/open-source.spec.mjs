@@ -31,6 +31,16 @@ for (const width of [360, 1280]) {
         if (i > 0) await expect(img).toHaveAttribute("loading", "lazy");
       }
     });
+
+    test("open-source page shows the dark evals guide screenshot with alt text and sizes", async ({ page }) => {
+      await page.goto("/open-source/");
+      const img = page.locator('main img[src*="/images/langfuse-101/"]');
+      await expect(img).toHaveCount(1);
+      expect((await img.getAttribute("alt"))?.length).toBeGreaterThan(30);
+      expect(Number(await img.getAttribute("width"))).toBe(1600);
+      expect(Number(await img.getAttribute("height"))).toBe(991);
+      await expect(img).toHaveAttribute("loading", "lazy");
+    });
   });
 }
 
@@ -52,4 +62,17 @@ test("the footer and the about page link to the open-source page", async ({ page
   await page.goto("/about/");
   await expect(page.locator('footer a[href="/open-source/"]')).toHaveCount(1);
   await expect(page.locator('main a[href="/open-source/"]')).toHaveCount(1);
+});
+
+test("training page shows the dark evals guide screenshot, links the guide and names Flo", async ({ page }) => {
+  await page.goto("/training/");
+  const img = page.locator('main img[src*="/images/langfuse-101/"]');
+  await expect(img).toHaveCount(1);
+  expect((await img.getAttribute("alt"))?.length).toBeGreaterThan(30);
+  expect(Number(await img.getAttribute("width"))).toBe(1600);
+  expect(Number(await img.getAttribute("height"))).toBe(991);
+  const section = page.locator('section[aria-labelledby="evals-guide"]');
+  await expect(section.locator('a[href="https://icodenet.github.io/langfuse-101/"]')).toHaveCount(1);
+  await expect(section).toContainText("Flo");
+  await expect(section).toContainText("fictional");
 });
