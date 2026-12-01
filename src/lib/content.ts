@@ -852,7 +852,7 @@ export const work: CaseStudy[] = [
     video: { name: "homer-ai-overview", caption: "Homer AI: why build a tiny LLM, and the five steps", length: "1:42" },
     images: [
       { src: "/images/homer/word-journey.webp", alt: "One Greek word on its way through the model: its characters become numbers, the model scores the next letter, and the best guess is added", width: 1080, height: 900 },
-      { src: "/images/homer/mcp-flow.webp", alt: "Claude Code asks the MCP server for its tools, calls the Homer model, and gets the text back with real lines", width: 1080, height: 780 },
+      { src: "/images/homer/mcp-flow.webp", alt: "Claude Code asks the MCP server for its tools, calls the Homer model, and gets the text back with real lines", width: 1080, height: 780, caption: "Who says what, in order, when an agent calls a tool over MCP. A stand-in example from the Homer AI course." },
     ],
   },
   {
