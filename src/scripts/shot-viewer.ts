@@ -134,7 +134,7 @@ function render(trigger: HTMLAnchorElement) {
 
   // The heading is the short title written for the picture, else the caption's
   // first sentence. The caption is repeated below only when it says more.
-  const title = explainer?.title || trigger.dataset.shotTitle || caption.split(/(?<=[.:])\s/)[0] || "Screenshot";
+  const title = explainer?.title || trigger.dataset.shotTitle || caption.split(/(?<=\.)\s/)[0].replace(/:$/, "") || "Screenshot";
   d.querySelector(".shot-title")!.textContent = title;
   d.classList.toggle("has-notes", notes.length > 0);
 
