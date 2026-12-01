@@ -5,6 +5,8 @@ const CASES = [
   ["/services/ai-software-factory/", "how"],
   ["/services/agents-and-mcp/", "layers"],
   ["/about/", "company"],
+  ["/explore/", "agent"],
+  ["/explore/", "rag"],
 ];
 
 for (const width of [360, 1280]) {
@@ -15,7 +17,10 @@ for (const width of [360, 1280]) {
       await page.waitForTimeout(300);
       const header = await page.locator(".site-header").boundingBox();
       const heading = await page.locator(`#${id}`).boundingBox();
-      expect(heading.y).toBeGreaterThanOrEqual(header.y + header.height + 16);
+      const gap = heading.y - (header.y + header.height);
+      // About --ic-space-6 of clear space: not flush, and not far down the page either.
+      expect(gap).toBeGreaterThanOrEqual(24);
+      expect(gap).toBeLessThanOrEqual(48);
     });
   }
 }
