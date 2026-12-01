@@ -1,5 +1,5 @@
 ---
-import { mailto, url } from "../lib/url";
+import { url } from "../lib/url";
 interface Props {
   heading?: string;
   text?: string;
@@ -16,7 +16,7 @@ const {
     <h2 id="closing-heading">{heading}</h2>
     <p class="lead">{text}</p>
     <div class="actions">
-      <a class="button button-primary" href={mailto(subject)}>Talk to us about your project</a>
+      <a class="button button-primary" href={url("/contact/")}>Talk to us about your project</a>
       <a class="button button-quiet" href={url("/services/")}>See all services</a>
     </div>
   </div>

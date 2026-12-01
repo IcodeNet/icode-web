@@ -2,14 +2,14 @@
 import Base from "../../layouts/Base.astro";
 import Closing from "../../components/Closing.astro";
 import { levels, services } from "../../lib/content";
-import { url, mailto } from "../../lib/url";
+import { url } from "../../lib/url";
 ---
 <Base title="Services" description="AI strategy and enablement, training, RAG and knowledge systems, agents and MCP, AI product engineering, evaluation and observability, engineering intelligence for code review, an AI software factory, and iCode HQ, an AI head office for your company.">
   <section class="wrap page-hero">
     <h1>Services</h1>
     <p class="lead">Nine services in three groups: Direction, Build and Assure. Each builds on the one before it, and you can start at any of them.</p>
     <div class="actions">
-      <a class="button button-primary" href={mailto()}>Talk to us about your project</a>
+      <a class="button button-primary" href={url("/contact/")}>Talk to us about your project</a>
     </div>
   </section>
 

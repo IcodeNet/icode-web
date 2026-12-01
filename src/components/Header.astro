@@ -1,5 +1,5 @@
 ---
-import { url, mailto } from "../lib/url";
+import { url } from "../lib/url";
 import { nav } from "../lib/nav";
 import Logo from "./Logo.astro";
 
@@ -16,7 +16,7 @@ const current = (href: string) => here.startsWith(url(href));
           <li><a href={url(item.href)} aria-current={current(item.href) ? "page" : undefined}>{item.label}</a></li>
         ))}
       </ul>
-      <a class="button button-primary" href={mailto()}>Contact us</a>
+      <a class="button button-primary" href={url("/contact/")}>Contact us</a>
     </nav>
 
     <div class="theme" data-theme-control hidden>
@@ -39,7 +39,7 @@ const current = (href: string) => here.startsWith(url(href));
           ))}
           <li><a href={url("/contact/")} aria-current={current("/contact/") ? "page" : undefined}>Contact</a></li>
         </ul>
-        <a class="button button-primary" href={mailto()}>Contact us</a>
+        <a class="button button-primary" href={url("/contact/")}>Contact us</a>
       </nav>
     </details>
   </div>

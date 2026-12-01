@@ -48,7 +48,7 @@ test.describe("ai software factory content", () => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
     expect(sitemap).toContain("/services/ai-software-factory/</loc>");
     await page.goto(PATH);
-    await expect(page.locator('main a[href^="mailto:byron@icode.net"]').first()).toBeVisible();
+    await expect(page.locator('main a.button-primary[href$="/contact/"]').first()).toBeVisible();
   });
 
   test("has no link to the private repository", async ({ page }) => {

@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import Closing from "../components/Closing.astro";
 import ToolsList from "../components/ToolsList.astro";
 import Shot from "../components/Shot.astro";
-import { url, mailto } from "../lib/url";
+import { url } from "../lib/url";
 
 const topics = [
   { title: "AI principles for engineering teams", text: "How models, embeddings and retrieval work, where they fail, and how to tell good output from plausible output." },
@@ -26,7 +26,7 @@ const formats = [
       <h1 class="headline">Training that ends in working code</h1>
       <p class="subhead">We train companies on AI and agentic development. Every course runs in Icode Workshop, our local workbench, so each lesson sits beside a live workspace and finishes when the tests pass.</p>
       <div class="actions">
-        <a class="button button-primary" href={mailto("Training for our team")}>Ask about training</a>
+        <a class="button button-primary" href={url("/contact/")}>Ask about training</a>
         <a class="text-link" href={url("/work/icode-workshop/")}>About Icode Workshop ›</a>
       </div>
     </div>
