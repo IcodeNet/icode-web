@@ -7,6 +7,8 @@ import WorkList from "../../components/WorkList.astro";
 import Illustration from "../../components/Illustration.astro";
 import Shot from "../../components/Shot.astro";
 import LayerEgg from "../../components/LayerEgg.astro";
+import ProductLogo from "../../components/ProductLogo.astro";
+import { productBrands } from "../../lib/product-brands";
 import { eggs } from "../../lib/layer-eggs";
 import { services, levelById, workBySlug, type Service, type CaseStudy } from "../../lib/content";
 import { url } from "../../lib/url";
@@ -20,12 +22,14 @@ const level = levelById(service.level);
 const egg = { "agents-and-mcp": eggs.agent, "rag-and-knowledge-systems": eggs.rag }[service.slug];
 const product = service.product;
 const copy = product?.copy ?? {};
+const brand = productBrands[service.slug];
 const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
 ---
 <Base title={service.title} description={service.short}>
   <section class="wrap-wide page-hero split service-hero">
     <div class="split-text hero-in">
       <p class="crumbs"><a href={url("/services/")}>Services</a> / {level.name}</p>
+      {brand && <ProductLogo logo={brand.logo} />}
       <h1 class="headline">{service.title}</h1>
       <p class="subhead">{service.short}</p>
       <div class="in-short panel">
@@ -35,6 +39,7 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
       <div class="actions">
         <a class="button button-primary" href={url("/contact/")}>Talk to us about your project</a>
         <a class="text-link" href="#how">How an engagement runs ›</a>
+        {brand?.repo && <a class="text-link" href={brand.repo}>View on GitHub ›</a>}
       </div>
     </div>
     {service.hero ? (
