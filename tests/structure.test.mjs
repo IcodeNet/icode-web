@@ -23,6 +23,18 @@ for (const page of pages) {
   });
 }
 
+// UK company websites must show the registered name, number, place of registration and office.
+test("every page footer shows the company's legal details", () => {
+  for (const page of pages) {
+    const html = readFileSync(page, "utf8");
+    if (!/<footer\b/.test(html)) continue;
+    const footer = html.slice(html.lastIndexOf("<footer"));
+    for (const part of ["iCode.net Limited", "06249773", "England and Wales", "CW9 8PA", "912 2581 47"]) {
+      assert.ok(footer.includes(part), `${page}: footer shows ${part}`);
+    }
+  }
+});
+
 // Azure Static Web Apps with trailingSlash "always" redirects every file to "file/", so a script's
 // relative import (the 3D egg) resolves under that path and fails. "auto" leaves files alone.
 test("static web app config leaves file URLs without a trailing slash", () => {
