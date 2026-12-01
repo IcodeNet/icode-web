@@ -4,6 +4,7 @@ import Base from "../layouts/Base.astro";
 import Closing from "../components/Closing.astro";
 import { clients } from "../lib/content";
 import { mailto, url } from "../lib/url";
+import { COMPANY } from "../lib/company";
 
 const roles = [
   { role: "Principal engineer", text: "Leads every engagement, owns the architecture and stays accountable from proposal to handover." },
@@ -76,10 +77,31 @@ const principles = [
     </div>
   </section>
 
+  <section class="section" aria-labelledby="company">
+    <div class="wrap reveal prose">
+      <h2 id="company">Company details</h2>
+      <dl class="company">
+        <dt>Registered name</dt><dd>{COMPANY.name}</dd>
+        <dt>Company number</dt><dd><a href={COMPANY.companiesHouse}>{COMPANY.number}</a> (Companies House)</dd>
+        <dt>Registered in</dt><dd>{COMPANY.registeredIn}</dd>
+        <dt>Registered office</dt><dd>{COMPANY.office}</dd>
+        <dt>VAT number</dt><dd>{COMPANY.vat}</dd>
+      </dl>
+    </div>
+  </section>
+
   <Closing />
 </Base>
 
 <style>
+  .company {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--ic-space-2) var(--ic-space-5);
+  }
+  .company dt {
+    color: var(--ic-color-text-soft);
+  }
   .band {
     background: var(--ic-color-surface);
     border-block: var(--ic-border-width) solid var(--ic-color-hairline);

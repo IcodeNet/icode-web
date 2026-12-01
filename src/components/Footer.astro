@@ -2,6 +2,7 @@
 import { url, CONTACT_EMAIL, mailto } from "../lib/url";
 import { services } from "../lib/content";
 import Logo from "./Logo.astro";
+import { COMPANY } from "../lib/company";
 const year = new Date().getFullYear();
 ---
 <canvas class="waves footer-waves" data-waves aria-hidden="true"></canvas>
@@ -40,7 +41,7 @@ const year = new Date().getFullYear();
     </div>
   </div>
   <div class="wrap legal">
-    <p>© {year} iCode.net Limited</p>
+    <p>© {year} {COMPANY.name}. Registered in {COMPANY.registeredIn}, company number {COMPANY.number}. Registered office: {COMPANY.office}. VAT number {COMPANY.vat}.</p>
     <ul>
       <li><a href={url("/privacy/")}>Privacy</a></li>
       <li><a href={url("/accessibility/")}>Accessibility</a></li>
