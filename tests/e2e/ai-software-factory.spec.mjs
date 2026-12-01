@@ -1,4 +1,4 @@
-// The AI software factory service page: loads at 360 and 1280 px, has no
+// The AI Software Factory service page: loads at 360 and 1280 px, has no
 // serious axe violations or sideways scrolling, its screenshots carry alt text
 // and sizes, it carries no link to the private repository, and it avoids
 // banned wording and any claim stronger than the agreed ones.

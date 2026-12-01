@@ -58,6 +58,15 @@ test("links the tools, the guide and the live report", async ({ page }) => {
   await expect(main).toContainText("It is not made, sponsored or endorsed by Langfuse.");
 });
 
+test("names eval-dashboards in lower case and opens in the present tense", async ({ page }) => {
+  await page.goto("/open-source/");
+  const main = page.locator("main");
+  await expect(main.locator("#eval-dashboards")).toHaveText("eval-dashboards");
+  await expect(main.locator('a[href="#eval-dashboards"]')).toHaveText("eval-dashboards");
+  await expect(main).not.toContainText(/Eval[ -]dashboards/);
+  await expect(main.locator(".subhead")).toContainText("We publish the tools we build for our own AI work");
+});
+
 test("the footer and the about page link to the open-source page", async ({ page }) => {
   await page.goto("/about/");
   await expect(page.locator('footer a[href="/open-source/"]')).toHaveCount(1);
