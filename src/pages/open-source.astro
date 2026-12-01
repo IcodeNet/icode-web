@@ -106,7 +106,7 @@ const more = [
 
   {/* ---------- The learning guide ---------- */}
   <section class="section band" aria-labelledby="learn-the-loop">
-    <div class="wrap reveal">
+    <div class="wrap reveal stack">
       <div class="section-head">
         <p class="kicker">Free interactive guide</p>
         <h2 id="learn-the-loop">Learn the loop, then use the tools</h2>
@@ -120,6 +120,12 @@ const more = [
         <p>It explains live and offline evals, who takes part (developers, domain experts and leaders), and ends with a glossary.</p>
         <p><a class="button button-primary" href={GUIDE}>Open the evals feedback loop guide</a></p>
       </div>
+      <figure class="media-frame">
+        <div>
+          <img src={url("/images/langfuse-101/evals-guide-taxonomy.webp")} alt="The evals feedback loop guide in its dark theme, on the Taxonomy tab: groups of named scores such as question analysis, live safety, domain product and answer quality, each with a short reason and its score names." width="1600" height="991" sizes="(min-width: 75rem) 72rem, 100vw" loading="lazy" decoding="async" />
+        </div>
+        <figcaption>The guide's Taxonomy tab, in the dark theme: each group of scores says why Flo, the guide's fictional assistant, scores it.</figcaption>
+      </figure>
     </div>
   </section>
 
