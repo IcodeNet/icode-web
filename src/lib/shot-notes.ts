@@ -59,12 +59,12 @@ export const shotNotes: Record<string, ShotExplainer> = {
   "/images/factory/ui-dashboard.webp": {
     title: "The factory's dashboard",
     notes: [
-      { x: 9, y: 26, title: "One console, seven screens", text: "The side menu lists the console's screens: Setup, Dashboard, Doctor, Monitor, Pipeline, Cost and Docs. This one is Dashboard." },
-      { x: 27, y: 42, title: "Send a ticket", text: "A ticket is a piece of work with a title and a description. The factory edits code in its own worktree and opens a branch or a pull request." },
-      { x: 23.6, y: 50, title: "Refreshes itself", text: "The dashboard updates every ten seconds. The Refresh button updates it at once." },
-      { x: 59, y: 59, title: "Where every ticket stands", text: "Five counts: Waiting, Running, Done, Failed and Needs a person. The last counts tickets that are waiting for a person rather than for the factory." },
-      { x: 75, y: 73, title: "Each ticket, in a row", text: "Each row shows the ticket, where it came from, its state, how many tries it has had, its age and what it asked for." },
-      { x: 26.4, y: 81, title: "Scans draft, a person sends", text: "An idle scan looks for work and drafts tickets. Here it found two things and drafted two tickets, and sent none: a person decides." },
+      { x: 16.5, y: 17.3, title: "One console, seven screens", text: "The side menu lists the console's screens: Setup, Dashboard, Doctor, Monitor, Pipeline, Cost and Docs. This one is Dashboard." },
+      { x: 36, y: 42, title: "Send a ticket", text: "A ticket is a piece of work with a title and a description. The factory edits code in its own worktree and opens a branch or a pull request." },
+      { x: 48.4, y: 50.1, title: "Refreshes itself", text: "The dashboard updates every ten seconds. The Refresh button updates it at once." },
+      { x: 64.5, y: 55.6, title: "Where every ticket stands", text: "Five counts: Waiting, Running, Done, Failed and Needs a person. The last counts tickets that are waiting for a person rather than for the factory." },
+      { x: 89.8, y: 72.9, title: "Each ticket, in a row", text: "Each row shows the ticket, where it came from, its state, how many tries it has had, its age and what it asked for." },
+      { x: 34.4, y: 81, title: "Scans draft, a person sends", text: "An idle scan looks for work and drafts tickets. Here it found two things and drafted two tickets, and sent none: a person decides." },
     ],
     howItWorks:
       "The dashboard reads the factory's queue and lists each ticket with its state, how many tries it has had and what it asked for. A ticket that fails its checks is tried again within a limit. Work that cannot pass is kept, not deleted, with the reason. Scans run when the factory is idle and draft tickets for a person to send. The data here is stand-in data from a single test ticket.",
