@@ -9,7 +9,7 @@ for (const width of [360, 1280]) {
 
     test("panels and tiles render images with alt text and sizes", async ({ page }) => {
       await page.goto("/");
-      const imgs = page.locator(".media-frame > img.panel-shot, .service-tiles .tile-art img");
+      const imgs = page.locator(".media-frame img.panel-shot, .service-tiles .tile-art img");
       await expect(imgs).toHaveCount(2 + 8);
       for (const img of await imgs.all()) {
         await img.scrollIntoViewIfNeeded();

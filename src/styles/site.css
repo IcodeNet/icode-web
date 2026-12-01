@@ -814,11 +814,6 @@ td {
 }
 
 @media (min-width: 48rem) {
-  .shot-marker {
-    width: var(--ic-space-6);
-    height: var(--ic-space-6);
-    font-size: var(--ic-text-sm);
-  }
   .shot-body {
     padding: var(--ic-space-5);
   }
