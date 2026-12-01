@@ -71,6 +71,8 @@ export interface ServiceHero {
   caption: string;
   /** A narrower crop served below 48rem. */
   narrow?: { src: string; width: number; height: number };
+  /** The whole image the viewer opens, when the hero shows only a crop of it. */
+  full?: { src: string; width: number; height: number };
 }
 
 export interface ServiceTool {
@@ -556,6 +558,16 @@ export const services: Service[] = [
   {
     slug: "engineering-intelligence",
     art: "review",
+    hero: {
+      src: "/images/eip/pr-review-1280.webp",
+      avif: "/images/eip/pr-review-1280.avif",
+      width: 1280,
+      height: 981,
+      alt: "EIP's review comment on a pull request, in a dark theme: the report title, a risk label marked low, the run and its artifacts, then a risk tier of low, a risk score of 25 out of 100 and the first rows of the dimensions table, each with a score and a level.",
+      caption: "EIP's advisory review on a real pull request in the public Icode Workshop repository: risk tier, 14 dimensions and findings.",
+      narrow: { src: "/images/eip/pr-review-narrow.webp", width: 800, height: 400 },
+      full: { src: "/images/eip/pr-review-full.webp", width: 1600, height: 2298 },
+    },
     level: "assure",
     title: "Engineering intelligence",
     short: "Pull request review and a health check of the whole codebase, run by the iCode Engineering Intelligence Platform (EIP).",

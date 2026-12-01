@@ -370,4 +370,20 @@ export const shotNotes: Record<string, ShotExplainer> = {
     useItInYourBusiness:
       "The problem: AI agents tend to appear one team at a time, each with its own habits and no shared record. HQ gives them one set of rules and one place to report, so the owner sees the whole company's agent work. You need to decide which areas start first and who approves their work. iCode helps you choose the first modules, writes the company rules with you and sets up the repository.",
   },
+
+  "/images/eip/pr-review-full.webp": {
+    title: "EIP's review on a pull request",
+    notes: [
+      { x: 60, y: 1.5, title: "A real pull request", text: "EIP posts its review as a comment on the pull request itself. This one is pull request 67 in the public Icode Workshop repository." },
+      { x: 20, y: 9.8, title: "Risk label", text: "The label at the top sums up the review in one word, here low, so a reviewer sees the risk before reading on." },
+      { x: 22, y: 42.6, title: "Risk score", text: "The dimension scores combine into one risk tier and a score out of 100. This change scores 25, which puts it in the low tier." },
+      { x: 60, y: 45.6, title: "Fourteen dimensions", text: "The table scores the change on 14 dimensions, from files touched and complexity to test impact and blast radius. Each row has a score from 0 to 1, a level and a one-line reason." },
+      { x: 82, y: 81.5, title: "One critical row", text: "HotspotChurn is critical: the change touches README.md, which has had 15 commits in 90 days. A single high row is shown plainly, even when the overall tier stays low." },
+      { x: 20, y: 86.7, title: "Findings", text: "Below the table, EIP lists its findings with a severity and a suggestion. Here there are two, both for information: a setting left empty, and the busy file to review with care." },
+    ],
+    howItWorks:
+      "This is EIP's advisory review on a real public pull request. On each pull request, a GitHub Actions workflow runs EIP on the diff. Repeatable checks score each dimension the same way every time, the scores combine into a risk tier, and the result is posted as this comment, with the findings and the report kept as files from the run. The review advises; the team's written policy decides what blocks a merge, and a person decides the change.",
+    useItInYourBusiness:
+      "The problem: reviewers spend their time spotting the same risks by hand, and busy or risky changes look the same as small ones until someone reads them. EIP gives each pull request the same first pass, so people start from a clear picture of where to look. You need your code in GitHub with pull requests and GitHub Actions, and a team willing to agree a written merge policy. iCode sets EIP up on your repositories, tunes the dimensions and the policy with your team, and hands it over so your team runs it.",
+  },
 };

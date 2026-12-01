@@ -1,5 +1,5 @@
-// Every service except engineering-intelligence (still a drawing until its demo run)
-// shows a real product hero image with alt text and explicit sizes.
+// Every service shows a real product hero image with alt text and explicit sizes.
+// Engineering intelligence shows a crop of EIP's review, and its viewer opens the whole comment.
 import { test, expect } from "@playwright/test";
 
 const SLUGS = [
@@ -11,6 +11,7 @@ const SLUGS = [
   "ai-product-engineering",
   "evaluation-and-observability",
   "ai-software-factory",
+  "engineering-intelligence",
 ];
 
 for (const width of [360, 1280]) {
@@ -31,3 +32,22 @@ for (const width of [360, 1280]) {
     }
   });
 }
+
+test.describe("engineering intelligence hero", () => {
+  test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+
+  test("shows the review crop and opens the whole review with notes", async ({ page }) => {
+    await page.goto("/services/engineering-intelligence/");
+    await expect(page.locator(".service-hero .art > svg")).toHaveCount(0);
+    await expect(page.locator(".service-hero picture img")).toHaveAttribute("src", /\/images\/eip\/pr-review-1280\.webp$/);
+    await expect(page.locator(".service-hero figcaption")).toHaveText(/public Icode Workshop repository: risk tier, 14 dimensions and findings\./);
+    const opener = page.locator(".service-hero a.shot-open");
+    await expect(opener).toHaveAttribute("href", /\/images\/eip\/pr-review-full\.webp$/);
+    await opener.click();
+    const dialog = page.locator("dialog.shot-dialog");
+    await expect(dialog.locator(".shot-canvas img")).toHaveAttribute("src", /pr-review-full\.webp$/);
+    const count = await dialog.locator(".shot-marker").count();
+    expect(count).toBeGreaterThanOrEqual(4);
+    expect(count).toBeLessThanOrEqual(6);
+  });
+});
