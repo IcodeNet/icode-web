@@ -4,6 +4,7 @@ import Humanoid from "../components/Humanoid.astro";
 import Video from "../components/Video.astro";
 import Illustration from "../components/Illustration.astro";
 import Closing from "../components/Closing.astro";
+import Shot from "../components/Shot.astro";
 import Explode from "../components/Explode.astro";
 import InterestDemo from "../components/InterestDemo.astro";
 import { services, clients, workBySlug } from "../lib/content";
@@ -78,7 +79,11 @@ const steps = [
         <p><a class="text-link" href={url("/work/enterprise-knowledge/")}>Read the case study ›</a></p>
       </div>
       <figure class="media-frame reveal">
-        <img class="panel-shot" src={url("/images/tiles/panel-rag.webp")} alt="A dark diagram from the Homer AI course titled fetch the page first, then answer: a question goes to a search step, the five best passages come back, and the model answers with the passage it came from." width="640" height="422" loading="lazy" decoding="async" />
+        <div>
+          <Shot href="/images/homer/grounded-answers.webp" alt="A dark diagram from the Homer AI course titled fetch the page first, then answer: a question goes to a search step, the five best passages come back, and the model answers with the passage it came from." caption="The same pattern, drawn in our Homer AI course: passages are retrieved first, then one cited answer is written. A course diagram, not client screens." width={1200} height={792}>
+          <img class="panel-shot" src={url("/images/tiles/panel-rag.webp")} alt="A dark diagram from the Homer AI course titled fetch the page first, then answer: a question goes to a search step, the five best passages come back, and the model answers with the passage it came from." width="640" height="422" loading="lazy" decoding="async" />
+          </Shot>
+        </div>
         <figcaption>The same pattern, drawn in our Homer AI course: passages are retrieved first, then one cited answer is written. A course diagram, not client screens.</figcaption>
       </figure>
     </div>
@@ -158,7 +163,11 @@ const steps = [
         </p>
       </div>
       <figure class="media-frame reveal">
-        <img class="panel-shot" src={url("/images/tiles/panel-search.webp")} alt="An eval-dashboards report in the dark theme: the quality gate marked as passed, summary tiles for passes, new failures and baseline, and a coloured tag for each suite." width="640" height="316" loading="lazy" decoding="async" />
+        <div>
+          <Shot href="/media/open-source/report-dark-1280.webp" alt="An eval-dashboards report in the dark theme: the quality gate marked as passed, summary tiles for passes, new failures and baseline, and a coloured tag for each suite." caption="Answers are checked by evals on every change. This is an eval-dashboards report, shown with stand-in data." width={1280} height={632}>
+          <img class="panel-shot" src={url("/images/tiles/panel-search.webp")} alt="An eval-dashboards report in the dark theme: the quality gate marked as passed, summary tiles for passes, new failures and baseline, and a coloured tag for each suite." width="640" height="316" loading="lazy" decoding="async" />
+          </Shot>
+        </div>
         <figcaption>Answers are checked by evals on every change. This is an eval-dashboards report, shown with stand-in data.</figcaption>
       </figure>
     </div>
@@ -184,13 +193,15 @@ const steps = [
         <p><a class="text-link" href={url("/training/")}>See the training ›</a></p>
       </div>
       <figure class="media-frame reveal">
-        <a href={url("/images/workshop-live-preview.webp")}>
+        <div>
+          <Shot href="/images/workshop-live-preview.webp" alt="Icode Workshop: a lesson beside the code workbench, with Run tests, file actions and the editor" caption="Icode Workshop, captured from its automated learner journeys." width={1200} height={750}>
           <picture>
             <source media="(max-width: 47.99rem)" srcset={url("/images/workshop-live-preview-narrow.webp")} width="800" height="395" />
             <img src={url("/images/workshop-live-preview.webp")} alt="Icode Workshop: a lesson beside the code workbench, with Run tests, file actions and the editor" width="1200" height="750" loading="lazy" decoding="async" />
           </picture>
-        </a>
-        <figcaption>Icode Workshop, captured from its automated learner journeys. Select the image to open it full size.</figcaption>
+          </Shot>
+        </div>
+        <figcaption>Icode Workshop, captured from its automated learner journeys. Select the image to open it larger.</figcaption>
       </figure>
     </div>
   </section>

@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Closing from "../components/Closing.astro";
 import ToolsList from "../components/ToolsList.astro";
+import Shot from "../components/Shot.astro";
 import { url, mailto } from "../lib/url";
 
 const topics = [
@@ -31,10 +32,12 @@ const formats = [
     </div>
     <figure class="media-frame reveal">
       <div class="art">
+        <Shot href="/images/training/workshop-rag-or-agent.webp" alt="Icode Workshop running the RAG or agent lesson from the Azure AI Search course: the lesson on the left, the code workbench on the right, and all ten tests passing" caption="The Azure AI Search for Apps and Agents course running in Icode Workshop: the lesson sits beside the code, and the step is done when the tests pass." width={1600} height={1000}>
         <picture>
           <source media="(max-width: 47.99rem)" srcset={url("/images/training/workshop-rag-or-agent-narrow.webp")} width="800" height="400" />
           <img src={url("/images/training/workshop-rag-or-agent.webp")} alt="Icode Workshop running the RAG or agent lesson from the Azure AI Search course: the lesson on the left, the code workbench on the right, and all ten tests passing" width="1600" height="1000" loading="eager" fetchpriority="high" decoding="async" />
         </picture>
+        </Shot>
       </div>
       <figcaption>The Azure AI Search for Apps and Agents course running in Icode Workshop: the lesson sits beside the code, and the step is done when the tests pass.</figcaption>
     </figure>
@@ -49,7 +52,9 @@ const formats = [
       </div>
       <figure class="media-frame">
         <div>
+          <Shot href="/images/langfuse-101/evals-guide-scores.webp" alt="The evals feedback loop guide in its dark theme, on the Scores step: a leader question about measuring the right thing, a flow from question type to risk, answer quality and decision, and a worked example of Flo answering a Cash ISA question." caption="The Scores step of the guide, in the dark theme. Flo is a fictional assistant, so every example is safe to share." width={1600} height={991}>
           <img src={url("/images/langfuse-101/evals-guide-scores.webp")} alt="The evals feedback loop guide in its dark theme, on the Scores step: a leader question about measuring the right thing, a flow from question type to risk, answer quality and decision, and a worked example of Flo answering a Cash ISA question." width="1600" height="991" loading="lazy" decoding="async" />
+          </Shot>
         </div>
         <figcaption>The Scores step of the guide, in the dark theme. Flo is a fictional assistant, so every example is safe to share.</figcaption>
       </figure>

@@ -632,3 +632,284 @@ td {
     animation-delay: calc(var(--ic-duration-fast) * 3);
   }
 }
+
+/* ---------- Screenshot viewer ----------
+   A screenshot wrapped in Shot.astro opens larger in a native dialog built by
+   src/scripts/shot-viewer.ts. Notes sit over the image as numbered buttons and
+   again, always readable, as an ordered list beside or below it. */
+.shot-open {
+  position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: zoom-in;
+}
+
+.shot-open:focus-visible {
+  outline-offset: calc(var(--ic-space-1) * -1);
+}
+
+.shot-hint {
+  position: absolute;
+  right: var(--ic-space-3);
+  bottom: var(--ic-space-3);
+  width: var(--ic-space-6);
+  height: var(--ic-space-6);
+  padding: var(--ic-space-2);
+  border-radius: var(--ic-radius-pill);
+  border: var(--ic-border-width) solid var(--ic-color-line);
+  background: var(--ic-color-bg);
+  color: var(--ic-color-ink);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.shot-open:hover .shot-hint,
+.shot-open:focus-visible .shot-hint {
+  opacity: 1;
+}
+
+/* A touch screen has no hover, so the hint stays visible there. */
+@media (hover: none) {
+  .shot-hint {
+    opacity: 1;
+  }
+}
+
+.shot-hint svg {
+  display: block;
+}
+
+.shot-open-lock {
+  overflow: hidden;
+}
+
+.shot-dialog {
+  width: calc(100% - var(--ic-space-4));
+  max-width: calc(var(--ic-layout-wide-max) * 1.25);
+  max-height: calc(100dvh - var(--ic-space-4));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ic-color-ink);
+  background: var(--ic-color-panel);
+  border: var(--ic-border-width) solid var(--ic-color-hairline);
+  border-radius: var(--ic-radius-xl);
+}
+
+.shot-dialog::backdrop {
+  background: var(--ic-color-backdrop);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ic-shot-in {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .shot-dialog[open] {
+    animation: ic-shot-in var(--ic-duration-base) var(--ic-ease-standard);
+  }
+}
+
+.shot-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ic-space-3);
+  padding: var(--ic-space-2) var(--ic-space-4);
+  background: var(--ic-color-panel);
+  border-bottom: var(--ic-border-width) solid var(--ic-color-hairline);
+}
+
+.shot-title {
+  font-size: var(--ic-text-lg);
+}
+
+.shot-body {
+  display: grid;
+  gap: var(--ic-space-5);
+  padding: var(--ic-space-4);
+}
+
+.shot-stage {
+  display: grid;
+  gap: var(--ic-space-2);
+  min-width: 0;
+  justify-items: start;
+}
+
+.shot-scroller {
+  width: 100%;
+  overflow: auto;
+  border-radius: var(--ic-radius-lg);
+  border: var(--ic-border-width) solid var(--ic-color-hairline);
+  background: var(--ic-color-panel-2);
+}
+
+.shot-scroller.is-natural {
+  cursor: grab;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.shot-scroller.is-panning {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.shot-size[hidden] {
+  display: none;
+}
+
+/* Margin around the picture keeps edge markers inside the scroll area. */
+.shot-canvas {
+  position: relative;
+  margin: var(--ic-space-3);
+}
+
+.shot-canvas img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+}
+
+.shot-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: var(--ic-space-5);
+  height: var(--ic-space-5);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  font-size: var(--ic-text-xs);
+  font-weight: var(--ic-weight-bold);
+  line-height: 1;
+  color: var(--ic-color-on-accent);
+  background: var(--ic-color-accent);
+  border: var(--ic-border-strong-width) solid var(--ic-color-bg);
+  border-radius: var(--ic-radius-pill);
+  cursor: pointer;
+}
+
+.shot-marker:focus-visible {
+  border-radius: var(--ic-radius-pill);
+}
+
+.shot-marker.is-active {
+  color: var(--ic-color-bg);
+  background: var(--ic-color-ink);
+  box-shadow: 0 0 0 var(--ic-space-1) var(--ic-color-focus);
+  z-index: 1;
+}
+
+@media (min-width: 48rem) {
+  .shot-body {
+    padding: var(--ic-space-5);
+  }
+  .shot-bar {
+    padding-inline: var(--ic-space-5);
+  }
+}
+
+.shot-info {
+  display: grid;
+  gap: var(--ic-space-2);
+  align-content: start;
+  min-width: 0;
+}
+
+.shot-caption {
+  color: var(--ic-color-soft);
+  font-size: var(--ic-text-sm);
+}
+
+.shot-h {
+  margin-top: var(--ic-space-3);
+  font-size: var(--ic-text-lg);
+}
+
+.shot-notes {
+  list-style: decimal;
+  padding-left: var(--ic-space-5);
+  display: grid;
+  gap: var(--ic-space-2);
+}
+
+.shot-note {
+  padding: var(--ic-space-2) var(--ic-space-3);
+  border: var(--ic-border-width) solid transparent;
+  border-radius: var(--ic-radius-md);
+}
+
+.shot-note::marker {
+  font-weight: var(--ic-weight-bold);
+}
+
+.shot-note.is-active {
+  background: var(--ic-color-accent-tint);
+  border-color: var(--ic-color-accent);
+}
+
+.shot-note-title {
+  padding: 0;
+  font: inherit;
+  font-weight: var(--ic-weight-bold);
+  text-align: left;
+  color: var(--ic-color-ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.shot-note-text,
+.shot-prose {
+  color: var(--ic-color-soft);
+  font-size: var(--ic-text-sm);
+}
+
+@media (min-width: 64rem) {
+  .shot-dialog.has-notes .shot-body {
+    grid-template-columns: minmax(0, 1fr) calc(var(--ic-layout-prose-max) * 0.6);
+    align-items: start;
+  }
+  .shot-dialog.has-notes .shot-info {
+    position: sticky;
+    top: var(--ic-space-8);
+    max-height: calc(100dvh - var(--ic-space-9) - var(--ic-space-5));
+    overflow-y: auto;
+    padding-right: var(--ic-space-2);
+  }
+}
+
+@media (forced-colors: active) {
+  .shot-marker {
+    forced-color-adjust: none;
+    color: ButtonText;
+    background: ButtonFace;
+    border-color: ButtonText;
+  }
+  .shot-marker.is-active {
+    color: HighlightText;
+    background: Highlight;
+    border-color: HighlightText;
+    box-shadow: none;
+  }
+  .shot-note.is-active {
+    border-color: Highlight;
+    border-width: var(--ic-border-strong-width);
+  }
+  .shot-dialog {
+    border-color: CanvasText;
+  }
+}

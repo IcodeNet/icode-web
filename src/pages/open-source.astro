@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Closing from "../components/Closing.astro";
+import Shot from "../components/Shot.astro";
 import { url, mailto, CONTACT_EMAIL } from "../lib/url";
 
 const LIVE_REPORT = "https://thankful-bay-0edf68503.7.azurestaticapps.net/eval-dashboard/";
@@ -20,12 +21,13 @@ const guideSteps = [
 ];
 
 // Each screenshot is served as AVIF with a WebP fallback, at two widths.
-type Shot = { name: string; widths: [number, number]; ratio: number; alt: string; caption: string; eager?: boolean };
+type ShotSpec = { name: string; widths: [number, number]; ratio: number; alt: string; caption: string; eager?: boolean };
 const src = (name: string, w: number, ext: string) => url(`/media/open-source/${name}-${w}.${ext}`);
-const set = (s: Shot, ext: string) => s.widths.map((w) => `${src(s.name, w, ext)} ${w}w`).join(", ");
-const height = (s: Shot) => Math.round(s.widths[0] * s.ratio);
+const set = (s: ShotSpec, ext: string) => s.widths.map((w) => `${src(s.name, w, ext)} ${w}w`).join(", ");
+const full = (s: ShotSpec) => `/media/open-source/${s.name}-${s.widths[0]}.webp`;
+const height = (s: ShotSpec) => Math.round(s.widths[0] * s.ratio);
 
-const shots: Record<string, Shot> = {
+const shots: Record<string, ShotSpec> = {
   overview: {
     name: "ab-eval-overview",
     widths: [1280, 720],
@@ -120,7 +122,9 @@ const more = [
       </div>
       <figure class="media-frame">
         <div>
+          <Shot href="/images/langfuse-101/evals-guide-taxonomy.webp" alt="The evals feedback loop guide in its dark theme, on the Taxonomy tab: groups of named scores such as question analysis, live safety, domain product and answer quality, each with a short reason and its score names." caption="The guide's Taxonomy tab, in the dark theme: each group of scores says why Flo, the guide's fictional assistant, scores it." width={1600} height={991}>
           <img src={url("/images/langfuse-101/evals-guide-taxonomy.webp")} alt="The evals feedback loop guide in its dark theme, on the Taxonomy tab: groups of named scores such as question analysis, live safety, domain product and answer quality, each with a short reason and its score names." width="1600" height="991" sizes="(min-width: 75rem) 72rem, 100vw" loading="lazy" decoding="async" />
+          </Shot>
         </div>
         <figcaption>The guide's Taxonomy tab, in the dark theme: each group of scores says why Flo, the guide's fictional assistant, scores it.</figcaption>
       </figure>
@@ -138,10 +142,12 @@ const more = [
 
       <figure class="media-frame">
         <div>
+          <Shot href={full(shots.overview)} alt={shots.overview.alt} caption={shots.overview.caption} width={shots.overview.widths[0]} height={height(shots.overview)}>
           <picture>
             <source type="image/avif" srcset={set(shots.overview, "avif")} sizes="(min-width: 75rem) 72rem, 100vw" />
             <img src={src(shots.overview.name, shots.overview.widths[0], "webp")} srcset={set(shots.overview, "webp")} sizes="(min-width: 75rem) 72rem, 100vw" alt={shots.overview.alt} width={shots.overview.widths[0]} height={height(shots.overview)} decoding="async" />
           </picture>
+          </Shot>
         </div>
         <figcaption>{shots.overview.caption} <a href={LIVE_REPORT}>Open the live Ask Byron eval report</a>.</figcaption>
       </figure>
@@ -166,10 +172,12 @@ const more = [
         {[shots.suites, shots.report, shots.history].map((s) => (
           <figure class="media-frame">
             <div>
+              <Shot href={full(s)} alt={s.alt} caption={s.caption} width={s.widths[0]} height={height(s)}>
               <picture>
                 <source type="image/avif" srcset={set(s, "avif")} sizes="(min-width: 75rem) 72rem, 100vw" />
                 <img src={src(s.name, s.widths[0], "webp")} srcset={set(s, "webp")} sizes="(min-width: 75rem) 72rem, 100vw" alt={s.alt} width={s.widths[0]} height={height(s)} loading="lazy" decoding="async" />
               </picture>
+              </Shot>
             </div>
             <figcaption>{s.caption}</figcaption>
           </figure>
@@ -200,10 +208,12 @@ npx @icodenet/eval-dashboards check --input=.evals_output --min-pass-rate=0.9 --
       <div class="split jeves">
         <figure class="media-frame">
           <div>
+            <Shot href={full(shots.jeves)} alt={shots.jeves.alt} caption={shots.jeves.caption} width={shots.jeves.widths[0]} height={height(shots.jeves)}>
             <picture>
               <source type="image/avif" srcset={set(shots.jeves, "avif")} sizes="(min-width: 64rem) 42rem, 100vw" />
               <img src={src(shots.jeves.name, shots.jeves.widths[0], "webp")} srcset={set(shots.jeves, "webp")} sizes="(min-width: 64rem) 42rem, 100vw" alt={shots.jeves.alt} width={shots.jeves.widths[0]} height={height(shots.jeves)} loading="lazy" decoding="async" />
             </picture>
+            </Shot>
           </div>
           <figcaption>{shots.jeves.caption}</figcaption>
         </figure>

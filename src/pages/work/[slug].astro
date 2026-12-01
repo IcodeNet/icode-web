@@ -5,6 +5,7 @@ import { work, services, type CaseStudy } from "../../lib/content";
 import { url } from "../../lib/url";
 import Video from "../../components/Video.astro";
 import Illustration from "../../components/Illustration.astro";
+import Shot from "../../components/Shot.astro";
 import Humanoid from "../../components/Humanoid.astro";
 import LiquidityDemo from "../../components/LiquidityDemo.astro";
 import InterestDemo from "../../components/InterestDemo.astro";
@@ -46,10 +47,12 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
     ) : "image" in item.cover ? (
       <figure class="media-frame">
         <div>
+          <Shot href={item.cover.image} alt={item.cover.alt} caption={item.cover.caption} width={item.cover.width} height={item.cover.height}>
           <picture>
             {item.cover.avif && <source srcset={url(item.cover.avif)} type="image/avif" />}
             <img src={url(item.cover.image)} alt={item.cover.alt} width={item.cover.width} height={item.cover.height} loading="eager" decoding="async" />
           </picture>
+          </Shot>
         </div>
         {item.cover.caption && <figcaption>{item.cover.caption}</figcaption>}
       </figure>
@@ -66,10 +69,12 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
       {item.images.map((im) => (
         <figure class:list={["media-frame", im.wide && "wide"]}>
           <div>
+            <Shot href={im.src} alt={im.alt} caption={im.caption} width={im.width} height={im.height}>
             <picture>
               {im.avif && <source srcset={url(im.avif)} type="image/avif" />}
               <img src={url(im.src)} alt={im.alt} width={im.width} height={im.height} loading="lazy" decoding="async" />
             </picture>
+            </Shot>
           </div>
           {im.caption && <figcaption>{im.caption}</figcaption>}
         </figure>
