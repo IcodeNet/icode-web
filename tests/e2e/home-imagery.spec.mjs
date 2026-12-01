@@ -1,5 +1,5 @@
 // The home page shows real product images in its two panels and in the service
-// tiles (all but engineering-intelligence, which keeps its drawing). Each image
+// tiles, one for every service. Each image
 // has alt text and explicit sizes, and none is eager.
 import { test, expect } from "@playwright/test";
 
@@ -10,7 +10,7 @@ for (const width of [360, 1280]) {
     test("panels and tiles render images with alt text and sizes", async ({ page }) => {
       await page.goto("/");
       const imgs = page.locator(".media-frame img.panel-shot, .service-tiles .tile-art img");
-      await expect(imgs).toHaveCount(2 + 8);
+      await expect(imgs).toHaveCount(2 + 9);
       for (const img of await imgs.all()) {
         await img.scrollIntoViewIfNeeded();
         expect((await img.getAttribute("alt")).length).toBeGreaterThan(40);
@@ -24,9 +24,9 @@ for (const width of [360, 1280]) {
       }
     });
 
-    test("engineering intelligence keeps its drawing", async ({ page }) => {
+    test("every service tile shows a picture, not a drawing", async ({ page }) => {
       await page.goto("/");
-      await expect(page.locator(".service-tiles .tile-art svg")).toHaveCount(1);
+      await expect(page.locator(".service-tiles .tile-art svg")).toHaveCount(0);
     });
   });
 }

@@ -44,7 +44,8 @@ test.describe("engineering intelligence content", () => {
     await page.goto(PATH);
     const hrefs = await page.locator("main a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     expect(hrefs.filter((h) => /github\.com|gitlab|bitbucket/i.test(h))).toEqual([]);
-    expect(await page.locator("main img").count()).toBe(0);
+    // The only picture is the hero: EIP's review on a public pull request.
+    expect(await page.locator("main img").count()).toBe(1);
   });
 
   test("keeps to the agreed wording", async ({ page }) => {
