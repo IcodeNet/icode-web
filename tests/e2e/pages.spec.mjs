@@ -178,7 +178,7 @@ test.describe("transcripts", () => {
   test("the Homer AI transcript keeps the narration and adds a present-tense iCode note with real links", async ({ page }) => {
     await page.goto("/transcripts/homer-ai-overview/");
     const note = page.getByRole("complementary", { name: "About this film" });
-    await expect(note).toContainText("Homer AI is an iCode course.");
+    await expect(note).toContainText("Homer AI is a course from the iCode team");
     await expect(note.locator('a[href="/work/homer-ai/"]')).toHaveCount(1);
     for (const href of await note.locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")))) {
       const res = await page.request.get(href);
