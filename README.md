@@ -39,7 +39,7 @@ npm test          # tokens-only check, build, link check, Playwright and axe
 
 ## Deploy
 
-The site is hosted on Azure Static Web Apps (Free tier): https://blue-river-060c72f03.6.azurestaticapps.net. `.github/workflows/deploy-swa.yml` builds the site from `main` and uploads `dist/`. It runs only when started by hand; merging to `main` does not deploy.
+The site is https://icode.net, hosted on Azure Static Web Apps (Free tier; the app's own address is https://blue-river-060c72f03.6.azurestaticapps.net). `.github/workflows/deploy-swa.yml` builds the site from `main` and uploads `dist/`. It runs only when started by hand; merging to `main` does not deploy.
 
 ### Deploy by hand
 
@@ -59,7 +59,7 @@ One-time setup (owner):
 1. In the Azure portal, create a Static Web App: plan **Free**, deployment source **Other**. The Free tier has no running cost.
 2. Copy its deployment token (Overview → Manage deployment token).
 3. In this repository: Settings → Secrets and variables → Actions → New repository secret `AZURE_STATIC_WEB_APPS_API_TOKEN`.
-4. Optional: set the repository variable `SITE_URL` to the public address (for canonical links and social cards), and add a custom domain in the Static Web App.
+4. Add the custom domain in the Static Web App. The deploy workflow builds with `SITE_URL` set to https://icode.net, so canonical links, the sitemap and social cards use that address.
 
 `public/staticwebapp.config.json` sets security headers, caching for hashed assets and the 404 page.
 

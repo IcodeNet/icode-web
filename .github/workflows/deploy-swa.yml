@@ -27,7 +27,7 @@ jobs:
         run: npm run build
         env:
           SITE_BASE: /
-          SITE_URL: ${{ vars.SITE_URL || 'https://icode.net' }}
+          SITE_URL: https://icode.net
       - name: Check for the deployment token
         id: token
         env:
