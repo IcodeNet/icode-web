@@ -11,7 +11,8 @@
 html {
   background: var(--ic-color-bg);
   scrollbar-gutter: stable;
-  scroll-padding-top: var(--ic-header-height);
+  /* Room for the sticky header, plus breathing space above the heading a link jumps to. */
+  scroll-padding-top: calc(var(--ic-header-height) + var(--ic-border-width) + var(--ic-space-6));
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
