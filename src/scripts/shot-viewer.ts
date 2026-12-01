@@ -3,7 +3,7 @@
 // requested only then. Notes, if the image has any, sit over it as numbered
 // buttons and again as an ordered list; choosing one highlights the pair.
 interface Note { x: number; y: number; title: string; text: string }
-interface Explainer { notes: Note[]; howItWorks?: string; useItInYourBusiness?: string }
+interface Explainer { title?: string; notes: Note[]; howItWorks?: string; useItInYourBusiness?: string }
 
 let dialog: HTMLDialogElement | null = null;
 let opener: HTMLElement | null = null;
@@ -83,7 +83,7 @@ function setNatural(on: boolean) {
   canvas.classList.toggle("is-natural", on);
   if (img) canvas.style.width = on ? `${img.naturalWidth || Number(img.getAttribute("width"))}px` : "";
   btn.setAttribute("aria-pressed", String(on));
-    dialog!.querySelector(".shot-scroller")!.classList.toggle("is-natural", on);
+  dialog!.querySelector(".shot-scroller")!.classList.toggle("is-natural", on);
 }
 
 // Offer natural size only when the picture is wider than the space it has.
@@ -99,8 +99,8 @@ function updateSizeButton() {
 }
 
 function select(index: number | null, how?: { focus?: "marker" | "item"; scroll?: boolean }) {
-  markers.forEach((m, i) => { if (i === index) m.setAttribute("aria-current", "true"); else m.removeAttribute("aria-current"); m.classList.toggle("is-active", i === index); });
-  items.forEach((li, i) => { li.classList.toggle("is-active", i === index); if (i === index) listButtons[i].setAttribute("aria-current", "true"); else listButtons[i].removeAttribute("aria-current"); });
+  markers.forEach((m, i) => { m.setAttribute("aria-pressed", String(i === index)); m.classList.toggle("is-active", i === index); });
+  items.forEach((li, i) => { li.classList.toggle("is-active", i === index); listButtons[i].setAttribute("aria-pressed", String(i === index)); });
   if (index === null) return;
   if (how?.focus === "marker") markers[index].focus();
   if (how?.focus === "item") listButtons[index].focus();
@@ -132,7 +132,10 @@ function render(trigger: HTMLAnchorElement) {
   const explainer: Explainer | null = noteScript ? JSON.parse(noteScript.textContent || "null") : null;
   const notes = explainer?.notes ?? [];
 
-  d.querySelector(".shot-title")!.textContent = "Larger view";
+  // The heading is the short title written for the picture, else the caption's
+  // first sentence. The caption is repeated below only when it says more.
+  const title = explainer?.title || trigger.dataset.shotTitle || caption.split(/(?<=[.:])\s/)[0] || "Screenshot";
+  d.querySelector(".shot-title")!.textContent = title;
   d.classList.toggle("has-notes", notes.length > 0);
 
   const canvas = d.querySelector<HTMLElement>(".shot-canvas")!;
@@ -154,7 +157,7 @@ function render(trigger: HTMLAnchorElement) {
   markers = []; items = []; listButtons = [];
   const info = d.querySelector<HTMLElement>(".shot-info")!;
   info.replaceChildren();
-  if (caption) info.append(el("p", "shot-caption", caption));
+  if (caption && caption !== title) info.append(el("p", "shot-caption", caption));
 
   if (notes.length) {
     info.append(el("h3", "shot-h", "Walk through the screen"));
@@ -162,6 +165,7 @@ function render(trigger: HTMLAnchorElement) {
     notes.forEach((n, i) => {
       const m = el("button", "shot-marker", String(i + 1));
       m.type = "button";
+      m.setAttribute("aria-pressed", "false");
       m.style.left = `${n.x}%`;
       m.style.top = `${n.y}%`;
       m.setAttribute("aria-label", `Note ${i + 1}: ${n.title}`);
@@ -174,6 +178,7 @@ function render(trigger: HTMLAnchorElement) {
       const li = el("li", "shot-note");
       const b = el("button", "shot-note-title", n.title);
       b.type = "button";
+      b.setAttribute("aria-pressed", "false");
       b.addEventListener("focus", () => select(i, { scroll: false }));
       b.addEventListener("click", () => select(i));
       b.addEventListener("keydown", (e) => { if (move("item", i, e.key)) e.preventDefault(); });
@@ -194,7 +199,7 @@ function render(trigger: HTMLAnchorElement) {
   const size = d.querySelector<HTMLButtonElement>(".shot-size")!;
   size.hidden = true;
   size.setAttribute("aria-pressed", "false");
-    d.querySelector<HTMLElement>(".shot-scroller")!.classList.remove("is-natural");
+  d.querySelector<HTMLElement>(".shot-scroller")!.classList.remove("is-natural");
   d.querySelector<HTMLElement>(".shot-scroller")!.scrollTo(0, 0);
   d.querySelector<HTMLElement>(".shot-body")!.scrollTo(0, 0);
   d.scrollTo(0, 0);

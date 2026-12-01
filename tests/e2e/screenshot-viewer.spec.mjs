@@ -13,12 +13,17 @@ for (const width of [360, 1280]) {
       await page.goto(PAGE);
       const opener = page.locator(".service-hero a.shot-open");
       await expect(opener).toHaveAttribute("aria-label", /^Open larger: .{20,}/);
+      await expect(opener).toHaveAttribute("aria-haspopup", "dialog");
       await opener.focus();
       await page.keyboard.press("Enter");
       const dialog = page.locator("dialog.shot-dialog");
       await expect(dialog).toBeVisible();
       await expect(dialog.locator(".shot-canvas img")).toBeVisible();
       expect(await page.evaluate(() => document.activeElement?.closest("dialog") !== null)).toBe(true);
+      // The heading names the picture, not the viewer.
+      const heading = dialog.locator("#shot-title");
+      await expect(heading).not.toBeEmpty();
+      await expect(heading).not.toHaveText("Larger view");
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
       await expect(opener).toBeFocused();
@@ -71,9 +76,10 @@ for (const width of [360, 1280]) {
       for (const m of await markers.all()) expect(await m.getAttribute("aria-label")).toMatch(/^Note \d+: .+/);
 
       await markers.nth(1).focus();
-      await expect(markers.nth(1)).toHaveAttribute("aria-current", "true");
+      await expect(markers.nth(1)).toHaveAttribute("aria-pressed", "true");
       await expect(items.nth(1)).toHaveClass(/is-active/);
       await expect(items.nth(0)).not.toHaveClass(/is-active/);
+      await expect(markers.nth(0)).toHaveAttribute("aria-pressed", "false");
 
       await page.keyboard.press("ArrowRight");
       await expect(markers.nth(2)).toBeFocused();
@@ -81,10 +87,10 @@ for (const width of [360, 1280]) {
       await expect(items.nth(1)).not.toHaveClass(/is-active/);
 
       await items.nth(0).locator(".shot-note-title").click();
-      await expect(markers.nth(0)).toHaveAttribute("aria-current", "true");
+      await expect(markers.nth(0)).toHaveAttribute("aria-pressed", "true");
       await page.keyboard.press("ArrowLeft");
       await expect(items.nth(count - 1).locator(".shot-note-title")).toBeFocused();
-      await expect(markers.nth(count - 1)).toHaveAttribute("aria-current", "true");
+      await expect(markers.nth(count - 1)).toHaveAttribute("aria-pressed", "true");
 
       // Markers sit inside the image.
       const box = await dialog.locator(".shot-canvas img").boundingBox();
