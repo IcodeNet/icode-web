@@ -2,7 +2,7 @@
 // anonymised client stories keep their drawing.
 import { test, expect } from "@playwright/test";
 
-const IMAGE = ["azure-ai-search-course", "ai-software-factory", "eunomia", "homer-ai", "ask-byron", "icode-workshop", "jeves", "icode-hq", "eval-dashboards"];
+const IMAGE = ["azure-ai-search-course", "ai-software-factory", "eunomia", "homer-ai", "ask-byron", "icode-workshop", "jeves", "icode-hq", "eval-dashboards", "engineering-intelligence-platform"];
 const DRAWING = ["enterprise-knowledge", "citizen-el"];
 // These case studies lead with a film on their own page, so only their gallery cover is an image.
 const VIDEO_LED = ["eunomia", "homer-ai"];
