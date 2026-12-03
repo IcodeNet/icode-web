@@ -1,6 +1,5 @@
 ---
 import Base from "../layouts/Base.astro";
-import Humanoid from "../components/Humanoid.astro";
 import TechOrbit from "../components/TechOrbit.astro";
 import Video from "../components/Video.astro";
 import Illustration from "../components/Illustration.astro";
@@ -20,6 +19,15 @@ const steps = [
   { name: "Automate", text: "An agent built for your domain, data and rules takes those steps, behind approval gates, and saves money from the first weeks." },
   { name: "Measure and grow", text: "Evals and tracing show what it does and what it saves. Each next step is added only when the numbers say it is ready." },
 ];
+// The AI head at the centre of the hero orbit.
+const heroHead = {
+  avif: [{ src: "/images/hero/ai-head-640.avif", width: 640 }, { src: "/images/hero/ai-head-1024.avif", width: 1024 }],
+  webp: [{ src: "/images/hero/ai-head-640.webp", width: 640 }, { src: "/images/hero/ai-head-1024.webp", width: 1024 }],
+  alt: "Illustration: a synthetic face, solid silver in front of a glowing grid plane and wireframe behind it, AI taking shape",
+  width: 1024,
+  height: 1280,
+  sizes: "(min-width: 64rem) 18rem, 12rem",
+};
 ---
 <Base title="iCode.net" description="iCode.net Limited builds domain-specific AI agents that take safe, repetitive work off your team, so people deliver more. We also train teams to build them.">
   <section class="stage hero" aria-labelledby="hero-heading">
@@ -34,9 +42,7 @@ const steps = [
         </div>
       </div>
       <div class="wrap hero-art">
-        <TechOrbit>
-          <Humanoid label="Illustration: a head in profile, human at the front and AI machinery at the back, sending out passages that each carry a citation, with a check mark" />
-        </TechOrbit>
+        <TechOrbit poster={heroHead} />
       </div>
     </div>
     <canvas class="waves hero-waves" data-waves aria-hidden="true"></canvas>

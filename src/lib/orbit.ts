@@ -1,4 +1,4 @@
-// The technology orbit on the homepage hero: each badge names a technology
+// The technology orbit around the AI head in the homepage hero: each badge names a technology
 // and links to the page that shows our work with it. The accessible name of
 // each badge is "<label>: <detail>".
 import { serviceBySlug, workBySlug } from "./content";
@@ -39,6 +39,12 @@ export const ORBIT = {
   /** Badge scale and opacity at the back (the front is 1). */
   backScale: 0.74,
   backOpacity: 0.62,
+  /** The ellipse's height as a share of its width: a wide, flat ring. */
+  flat: 0.3,
+  /** On a narrow stage (under 30em wide) the ring is a little deeper, so the badges do not crowd. */
+  flatNarrow: 0.55,
+  /** The head is raised this share of its height above the ring's centre, so the ring meets it at chin height. */
+  drop: 0.22,
 };
 
 /** Where badge i of n sits when the orbit has turned by `turn` radians: x and y in -1..1 of the ellipse, depth -1 (back) to 1 (front). */
@@ -55,5 +61,10 @@ export function orbitLook(depth: number) {
   return { scale: ORBIT.backScale + (1 - ORBIT.backScale) * k, opacity: ORBIT.backOpacity + (1 - ORBIT.backOpacity) * k };
 }
 
-/** The starting turn: the first badge sits at the front, slightly left. */
-export const ORBIT_START = Math.PI / 2 + 0.3;
+/** Stacking order for a depth of -1 (back) to 1 (front): 0 to 4 behind the head (which sits at 5), 6 to 10 in front. */
+export function orbitLayer(depth: number) {
+  return depth > 0 ? 6 + Math.round(depth * 4) : Math.round((depth + 1) * 4);
+}
+
+/** The starting turn: the first badge sits at the front, slightly left, and no badge sits straight behind the head. */
+export const ORBIT_START = Math.PI / 2 + Math.PI / 8;

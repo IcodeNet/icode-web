@@ -1,44 +1,75 @@
 ---
-// The technology orbit on the homepage hero: a planet with two tilting rings
-// and the iCode.net graph mark at the centre, and technology badges circling
-// it on a tilted ellipse. Badges at the back are smaller and fainter; badges
-// at the front are larger and on top.
+// The homepage hero visual: an AI head at the centre, and technology badges
+// circling it on a wide, flat, tilted ellipse. Badges at the back are
+// smaller, fainter and behind the head; badges at the front are larger and in
+// front of it. The ring passes the head at chin height, so front badges cross
+// below the face.
 //
-// - Every badge is a real link to the page that shows that technology. The
-//   badges are HTML laid over the canvas, so they stay crisp and reachable by
-//   keyboard. Without JavaScript they are a simple list of links.
-// - The planet starts as a poster drawn in CSS with token colours. The 3D code
-//   (src/scripts/orbit-core-3d.ts) loads only after the visitor first moves,
-//   scrolls or presses a key, and the canvas is transparent and decorative.
+// - Every badge is a real link to the page that shows that technology.
+//   Without JavaScript the badges are a plain list of the same links.
+// - The core is the head poster: a <picture> (AVIF, then WebP, each at
+//   several widths), loaded eagerly as the page's largest image. With a
+//   `video` too, a muted, looping clip is laid over the poster. The clip
+//   loads nothing until it plays, plays only while the stage is on screen and
+//   the tab is visible, and never plays with reduced motion. A radial mask
+//   fades the artwork's edges into the stage, so no rectangle shows.
 // - The orbit pauses while the pointer is over the stage, while focus is
 //   inside it, while it is offscreen and while the tab is hidden. Reduced
 //   motion keeps a still, evenly spaced layout.
-import Logo from "./Logo.astro";
-import { orbitBadges, orbitPoint, orbitLook, ORBIT_START } from "../lib/orbit";
+// - The stage keeps its space from its aspect ratio, so nothing shifts when
+//   the script starts.
+import { orbitBadges, orbitPoint, orbitLook, orbitLayer, ORBIT_START } from "../lib/orbit";
 import { url } from "../lib/url";
 
-// The core is a slot: by default the 3D planet with the logo mark, or any
-// other visual passed as children (for example <TechOrbit><Humanoid /></TechOrbit>).
-// A custom core is shown as given and the 3D planet code is never loaded.
-const custom = Astro.slots.has("default");
+export interface PosterSource {
+  src: string;
+  /** The file's width in pixels, for srcset. */
+  width: number;
+}
+export interface CorePoster {
+  avif: PosterSource[];
+  webp: PosterSource[];
+  alt: string;
+  /** The artwork's full size, which sets its aspect ratio. */
+  width: number;
+  height: number;
+  /** The poster's displayed width, for the browser's choice of file. */
+  sizes: string;
+}
+export interface CoreVideo {
+  webm?: string;
+  mp4?: string;
+}
+interface Props {
+  poster: CorePoster;
+  video?: CoreVideo;
+}
+const { poster, video } = Astro.props;
+const srcset = (list: PosterSource[]) => list.map((f) => `${url(f.src)} ${f.width}w`).join(", ");
+const largest = [...poster.webp].sort((a, b) => b.width - a.width)[0];
+
 const n = orbitBadges.length;
 const place = (i: number) => {
   const p = orbitPoint(i, n, ORBIT_START);
   const look = orbitLook(p.depth);
-  return `--x: ${p.x.toFixed(3)}; --y: ${p.y.toFixed(3)}; --s: ${look.scale.toFixed(3)}; --o: ${look.opacity.toFixed(3)}; --z: ${p.depth > 0 ? 3 : 1}`;
+  return `--x: ${p.x.toFixed(3)}; --y: ${p.y.toFixed(3)}; --s: ${look.scale.toFixed(3)}; --o: ${look.opacity.toFixed(3)}; --z: ${orbitLayer(p.depth)}`;
 };
 ---
-<div class="orbit" data-orbit data-state={custom ? "custom" : "poster"} data-core={custom ? "custom" : "planet"}>
+<div class="orbit" data-orbit>
   <div class="orbit-stage" data-orbit-stage role="group" aria-label="Technologies we work with, each linked to the work that shows it">
-    {custom ? (
-      <div class="orbit-core orbit-core-custom"><slot /></div>
-    ) : (
-      <div class="orbit-core" aria-hidden="true">
-        <div class="orbit-planet" data-orbit-poster></div>
-        <canvas class="orbit-canvas" data-orbit-canvas aria-hidden="true" hidden></canvas>
-        <span class="orbit-mark"><Logo kind="mark" /></span>
-      </div>
-    )}
+    <div class="orbit-core" data-orbit-core style={`aspect-ratio: ${poster.width} / ${poster.height}`}>
+      <picture class="orbit-poster">
+        <source type="image/avif" srcset={srcset(poster.avif)} sizes={poster.sizes} />
+        <source type="image/webp" srcset={srcset(poster.webp)} sizes={poster.sizes} />
+        <img src={url(largest.src)} alt={poster.alt} width={poster.width} height={poster.height} loading="eager" decoding="async" fetchpriority="high" />
+      </picture>
+      {video && (video.webm || video.mp4) && (
+        <video class="orbit-video" data-orbit-video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" width={poster.width} height={poster.height}>
+          {video.webm && <source src={url(video.webm)} type="video/webm" />}
+          {video.mp4 && <source src={url(video.mp4)} type="video/mp4" />}
+        </video>
+      )}
+    </div>
     <ul class="orbit-badges" data-orbit-list>
       {orbitBadges.map((b, i) => (
         <li class="orbit-item" data-orbit-item style={place(i)}>
@@ -56,23 +87,52 @@ const place = (i: number) => {
     margin-inline: auto;
   }
 
-  /* Without JavaScript: the mark above a simple, centred list of links.
-     Behind it, in every mode, a soft glow made only from token colours: the
-     accent at the centre, the panel colour around it, both fading to nothing
-     so the page background shows at the edges. */
+  /* Behind the stage, in every mode, a soft glow made only from token
+     colours: the accent behind the head, the panel colour around it, both
+     fading to nothing so the page background shows at the edges. */
   .orbit-stage {
     display: grid;
     justify-items: center;
     gap: var(--ic-space-4);
     padding-block: var(--ic-space-4);
     background:
-      radial-gradient(closest-side, color-mix(in oklab, var(--ic-color-accent) 20%, transparent), color-mix(in oklab, var(--ic-color-accent) 7%, transparent) 55%, transparent),
-      radial-gradient(farthest-side, color-mix(in oklab, var(--ic-color-panel) 50%, transparent), transparent);
+      radial-gradient(closest-side, color-mix(in oklab, var(--ic-color-accent) 22%, transparent), color-mix(in oklab, var(--ic-color-accent) 8%, transparent) 55%, transparent),
+      radial-gradient(farthest-side, color-mix(in oklab, var(--ic-color-panel) 55%, transparent), transparent);
   }
+
+  /* Without JavaScript: the head above a plain, centred list of links.
+     The artwork sits on black; the radial mask fades its edges to nothing,
+     so it melts into the glow behind it. */
   .orbit-core {
     position: relative;
-    width: 6em;
-    aspect-ratio: 1;
+    width: 50%;
+    mask-image: radial-gradient(closest-side, black 58%, transparent 98%);
+  }
+  .orbit-core > :global(*) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .orbit-poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .orbit-video {
+    position: absolute;
+    inset: 0;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity var(--ic-duration-base) ease;
+  }
+  [data-video="on"] .orbit-video {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .orbit-video {
+      display: none;
+    }
   }
   .orbit-badges {
     list-style: none;
@@ -109,83 +169,26 @@ const place = (i: number) => {
     }
   }
 
-  /* The planet poster: a lit sphere with two tilted rings, all in tokens. */
-  .orbit-planet {
-    position: absolute;
-    inset: 20%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 34% 30%, var(--ic-color-panel) 0%, var(--ic-color-panel-2) 55%, var(--ic-color-bg) 100%);
-    border: var(--ic-border-width) solid var(--ic-color-hairline);
-  }
-  .orbit-planet::before,
-  .orbit-planet::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    border-radius: 50%;
-    translate: -50% -50%;
-  }
-  .orbit-planet::before {
-    width: 142%;
-    height: 34%;
-    border: var(--ic-border-strong-width) solid var(--ic-color-accent);
-    rotate: -18deg;
-  }
-  .orbit-planet::after {
-    width: 162%;
-    height: 22%;
-    border: var(--ic-border-width) solid var(--ic-color-soft);
-    rotate: 24deg;
-  }
-  .orbit-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .orbit-mark {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 30%;
-    height: 30%;
-    translate: -50% -52%;
-    display: flex;
-    justify-content: center;
-  }
-  .orbit-core-custom {
-    width: 60%;
-    aspect-ratio: auto;
-  }
-  .orbit-core-custom > :global(*) {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  [data-state="live"] .orbit-planet {
-    visibility: hidden;
-  }
-
   /* With JavaScript: the orbit. The space is reserved by the aspect ratio, so
-     nothing moves when the script starts. */
+     nothing moves when the script starts. --rx and --ry (the ring's radii)
+     and --cy (how far the head is raised above the ring's centre) are set
+     by the script to fit the stage. */
   :global(.js) .orbit-stage {
     display: block;
     position: relative;
     padding-block: 0;
     aspect-ratio: 1;
     container-type: size;
-    --rx: 30cqw;
-    --ry: 40cqh;
+    --rx: 40cqw;
+    --ry: 13cqw;
+    --cy: 12cqh;
   }
   @media (min-width: 48rem) {
     :global(.js) .orbit-stage {
       aspect-ratio: 16 / 10;
-      --rx: 38cqw;
-      --ry: 40cqh;
     }
   }
-  /* Beside the headline, the column is narrower, so the stage is taller. */
+  /* Beside the headline the column is narrower, so the stage is taller. */
   @media (min-width: 64rem) {
     :global(.js) .orbit-stage {
       aspect-ratio: 5 / 4;
@@ -194,32 +197,24 @@ const place = (i: number) => {
   :global(.js) .orbit-core {
     position: absolute;
     left: 50%;
-    top: 50%;
-    width: 54cqmin;
+    top: calc(50% - var(--cy));
+    width: auto;
+    height: 62cqh;
     translate: -50% -50%;
-    z-index: 2;
+    z-index: 5;
     pointer-events: none;
   }
   @media (min-width: 48rem) {
     :global(.js) .orbit-core {
-      width: 64cqmin;
+      height: 70cqh;
     }
-  }
-  /* A custom core keeps its own shape and sits behind the badges' front half. */
-  :global(.js) .orbit-core-custom {
-    width: 50cqw;
-    max-height: 60cqh;
-    aspect-ratio: auto;
-    display: grid;
-    place-items: center;
-  }
-  :global(.js) .orbit-core-custom > :global(*) {
-    max-height: 60cqh;
-    width: auto;
-    max-width: 100%;
   }
   :global(.js) .orbit-badges {
     display: block;
+  }
+  /* Tall enough that a badge at the back, scaled down, is still a 24 px target. */
+  :global(.js) .orbit-badge {
+    padding-block: var(--ic-space-2);
   }
   :global(.js) .orbit-item {
     position: absolute;
@@ -232,30 +227,29 @@ const place = (i: number) => {
   :global(.js) .orbit-item:focus-within,
   :global(.js) .orbit-item:hover {
     opacity: 1;
-    z-index: 10;
+    z-index: 11;
   }
 </style>
 
 <script>
-  import { orbitPoint, orbitLook, ORBIT, ORBIT_START } from "../lib/orbit";
-  import type { OrbitCore } from "../scripts/orbit-core-3d";
+  import { orbitPoint, orbitLook, orbitLayer, ORBIT, ORBIT_START } from "../lib/orbit";
 
   const root = document.querySelector<HTMLElement>("[data-orbit]");
   if (root) {
     const stage = root.querySelector<HTMLElement>("[data-orbit-stage]")!;
-    // Absent when the core is a custom visual: then no 3D code is loaded.
-    let canvas = root.querySelector<HTMLCanvasElement>("[data-orbit-canvas]");
+    const core = root.querySelector<HTMLElement>("[data-orbit-core]")!;
+    const video = root.querySelector<HTMLVideoElement>("[data-orbit-video]");
     const items = [...root.querySelectorAll<HTMLElement>("[data-orbit-item]")];
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    const forced = matchMedia("(forced-colors: active)");
     const n = items.length;
 
     let turn = ORBIT_START;
     let hover = false, focus = false, seen = true;
     let frame = 0, last = 0;
-    let core: OrbitCore | null = null, loading = false, armed = false;
 
-    // The ellipse is as large as the stage allows, with every badge inside it.
+    // The widest flat ellipse that keeps every badge inside the stage. The
+    // ring is centred in the stage and the head is raised by --cy, so the
+    // ring meets the head at chin height.
     function fit() {
       const w = stage.clientWidth, h = stage.clientHeight;
       if (!w || !h) return;
@@ -264,15 +258,16 @@ const place = (i: number) => {
         bw = Math.max(bw, it.offsetWidth);
         bh = Math.max(bh, it.offsetHeight);
       }
-      const pad = 4, c = Math.cos(ORBIT.roll), s = Math.abs(Math.sin(ORBIT.roll));
-      const maxX = Math.max(0, w / 2 - bw / 2 - pad), maxY = Math.max(0, h / 2 - bh / 2 - pad);
-      let rx = maxX, ry = maxY;
-      for (let k = 0; k < 4; k++) {
-        rx = Math.sqrt(Math.max(0, maxX * maxX - ry * ry * s * s)) / c;
-        ry = Math.sqrt(Math.max(0, maxY * maxY - rx * rx * s * s)) / c;
-      }
+      const em = parseFloat(getComputedStyle(stage).fontSize) || 16;
+      const pad = 4, k = w < 30 * em ? ORBIT.flatNarrow : ORBIT.flat;
+      const c = Math.cos(ORBIT.roll), s = Math.abs(Math.sin(ORBIT.roll));
+      const cy = core.offsetHeight * ORBIT.drop;
+      const maxX = Math.max(0, w / 2 - bw / 2 - pad);
+      const maxY = Math.max(0, h / 2 - bh / 2 - pad);
+      const rx = Math.min(maxX / Math.sqrt(c * c + k * k * s * s), maxY / Math.sqrt(s * s + k * k * c * c));
       stage.style.setProperty("--rx", `${rx.toFixed(1)}px`);
-      stage.style.setProperty("--ry", `${ry.toFixed(1)}px`);
+      stage.style.setProperty("--ry", `${(rx * k).toFixed(1)}px`);
+      stage.style.setProperty("--cy", `${cy.toFixed(1)}px`);
     }
 
     function place() {
@@ -283,11 +278,12 @@ const place = (i: number) => {
         it.style.setProperty("--y", p.y.toFixed(4));
         it.style.setProperty("--s", look.scale.toFixed(3));
         it.style.setProperty("--o", look.opacity.toFixed(3));
-        it.style.setProperty("--z", p.depth > 0 ? "3" : "1");
+        it.style.setProperty("--z", String(orbitLayer(p.depth)));
       });
     }
 
-    const running = () => !reduce.matches && !hover && !focus && seen && !document.hidden;
+    const visible = () => seen && !document.hidden;
+    const running = () => !reduce.matches && !hover && !focus && visible();
 
     function tick(now: number) {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
@@ -311,56 +307,17 @@ const place = (i: number) => {
         cancelAnimationFrame(frame);
         frame = 0;
       }
-      core?.setReduced(reduce.matches);
-      core?.setActive(seen && !document.hidden && !hover && !focus);
+      // The head clip plays only on screen, in a visible tab, without reduced motion.
+      if (video) {
+        if (!reduce.matches && visible()) video.play().catch(() => {});
+        else video.pause();
+      }
     }
 
-    // The 3D planet, checked for WebGL first and fetched only once needed.
-    function retire() {
-      if (core) {
-        core.dispose();
-        core = null;
-        if (canvas) {
-          const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
-          canvas.replaceWith(fresh);
-          canvas = fresh;
-        }
-      }
-      if (!canvas) return;
-      canvas.hidden = true;
-      root!.dataset.state = "poster";
+    if (video) {
+      video.addEventListener("playing", () => (root.dataset.video = "on"));
+      video.addEventListener("error", () => delete root.dataset.video, true);
     }
-    function hasWebgl() {
-      try {
-        const gl = document.createElement("canvas").getContext("webgl2");
-        gl?.getExtension("WEBGL_lose_context")?.loseContext();
-        return !!gl;
-      } catch {
-        return false;
-      }
-    }
-    function load() {
-      if (!canvas || core || loading || forced.matches || !hasWebgl()) return;
-      loading = true;
-      import("../scripts/orbit-core-3d")
-        .then(({ mount }) => {
-          if (!canvas || forced.matches || !root!.isConnected) return;
-          canvas.hidden = false;
-          core = mount(canvas, { reduced: reduce.matches, onLost: retire });
-          root!.dataset.state = "live";
-          update();
-        })
-        .catch(retire)
-        .finally(() => (loading = false));
-    }
-    const events = ["pointermove", "pointerdown", "keydown", "touchstart", "scroll", "wheel"];
-    function arm() {
-      if (armed) return;
-      armed = true;
-      for (const type of events) removeEventListener(type, arm);
-      load();
-    }
-    for (const type of events) addEventListener(type, arm, { passive: true });
 
     stage.addEventListener("pointerenter", (e) => {
       if (e.pointerType === "mouse" || e.pointerType === "pen") {
@@ -388,12 +345,6 @@ const place = (i: number) => {
     }).observe(stage);
     document.addEventListener("visibilitychange", update);
     reduce.addEventListener("change", update);
-    forced.addEventListener("change", () => (forced.matches ? retire() : armed && load()));
-    const themes = new MutationObserver(() => core?.tint());
-    themes.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => core?.tint());
-    addEventListener("pagehide", retire);
-    addEventListener("pageshow", (e) => e.persisted && armed && load());
 
     new ResizeObserver(fit).observe(stage);
     fit();

@@ -1,6 +1,8 @@
-// The technology orbit on the homepage hero: eight badge links to the pages
-// that show each technology, a pause on hover and on focus, a still layout
-// with reduced motion, and a plain list of the same links without JavaScript.
+// The homepage hero: an AI head at the centre of a technology orbit. Eight
+// badge links to the pages that show each technology, a pause on hover and on
+// focus, a still layout with reduced motion, a plain list of the same links
+// without JavaScript, a token gradient behind the stage, and the headline and
+// call to action above the fold.
 import { test, expect } from "@playwright/test";
 
 const targets = [
@@ -22,6 +24,46 @@ const positions = (page) =>
   }));
 
 test.describe("technology orbit", () => {
+  for (const [width, height] of [[1280, 800], [360, 740]]) {
+    test(`keeps the headline and the call to action above the fold at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      for (const sel of [".hero h1", ".hero .button-primary"]) {
+        const b = await page.locator(sel).boundingBox();
+        expect(b.y + b.height, sel).toBeLessThanOrEqual(height);
+      }
+    });
+  }
+
+  test("draws a gradient from tokens behind the stage", async ({ page }) => {
+    await page.goto("/");
+    const bg = await stage(page).evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(bg).toContain("radial-gradient");
+  });
+
+  test("puts back badges behind the head and front badges in front", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const coreZ = Number(await page.locator("[data-orbit-core]").evaluate((el) => getComputedStyle(el).zIndex));
+    const layers = await page.locator("[data-orbit-item]").evaluateAll((els) =>
+      els.map((el) => ({ y: parseFloat(el.style.getPropertyValue("--y")), z: Number(getComputedStyle(el).zIndex), s: parseFloat(el.style.getPropertyValue("--s")) })));
+    const front = layers.filter((l) => l.z > coreZ), back = layers.filter((l) => l.z < coreZ);
+    expect(front.length).toBe(4);
+    expect(back.length).toBe(4);
+    for (const f of front) for (const b of back) {
+      expect(f.y).toBeGreaterThan(b.y);
+      expect(f.s).toBeGreaterThan(b.s);
+    }
+  });
+
+  test("replaces the Humanoid on the home page, which stays on the Eunomia work page", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".hero .humanoid")).toHaveCount(0);
+    await expect(page.locator("svg.humanoid")).toHaveCount(0);
+    await page.goto("/work/eunomia/");
+    await expect(page.locator("svg.humanoid")).toBeVisible();
+  });
+
   for (const width of [360, 1280]) {
     test(`renders eight links to real pages at ${width}px`, async ({ page, request }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -34,11 +76,25 @@ test.describe("technology orbit", () => {
         await expect(link).toBeVisible();
         expect((await request.get(href)).status(), href).toBe(200);
       }
-      await expect(page.locator("[data-orbit-canvas]")).toHaveAttribute("aria-hidden", "true");
-      // Every badge sits inside the stage, below the hero text.
+      // The head poster sits at the centre of the stage, loaded eagerly as the largest image.
+      const head = page.locator("[data-orbit-core] picture img");
+      await expect(head).toBeVisible();
+      await expect(head).toHaveAttribute("alt", /synthetic face/);
+      await expect(head).toHaveAttribute("loading", "eager");
+      await expect(head).toHaveAttribute("fetchpriority", "high");
+      await expect(page.locator('[data-orbit-core] source[type="image/avif"]')).toHaveAttribute("srcset", /ai-head-640\.avif 640w, .*ai-head-1024\.avif 1024w/);
+      await expect(page.locator('[data-orbit-core] source[type="image/webp"]')).toHaveAttribute("srcset", /ai-head-640\.webp 640w, .*ai-head-1024\.webp 1024w/);
+      expect(await head.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+      const mask = await page.locator("[data-orbit-core]").evaluate((el) => getComputedStyle(el).maskImage || getComputedStyle(el).webkitMaskImage);
+      expect(mask).toContain("radial-gradient");
       const box = await stage(page).boundingBox();
+      const hb = await head.boundingBox();
+      expect(Math.abs(hb.x + hb.width / 2 - (box.x + box.width / 2))).toBeLessThan(2);
+      // On a phone the stage sits below the call to action; on a desktop, beside the headline.
       const actions = await page.locator(".hero .actions").boundingBox();
-      expect(box.y).toBeGreaterThan(actions.y + actions.height);
+      if (width < 1024) expect(box.y).toBeGreaterThanOrEqual(actions.y + actions.height);
+      else expect(box.x).toBeGreaterThan(actions.x + actions.width);
+      // Every badge sits inside the stage.
       for (const b of await page.locator("[data-orbit-item]").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))) {
         expect(b.left).toBeGreaterThanOrEqual(box.x - 1);
         expect(b.right).toBeLessThanOrEqual(box.x + box.width + 1);
@@ -91,6 +147,7 @@ test.describe("technology orbit", () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     await expect(page.locator("[data-orbit]")).toHaveAttribute("data-orbit-paused", "true");
+    await expect(page.locator("[data-orbit-core] picture img")).toBeVisible();
     const a = await positions(page);
     await page.waitForTimeout(600);
     expect(await positions(page)).toEqual(a);
@@ -129,5 +186,7 @@ test.describe("technology orbit without JavaScript", () => {
     // A plain list: the items flow in a row, not absolutely placed.
     const pos = await list.locator("li").first().evaluate((el) => getComputedStyle(el).position);
     expect(pos).toBe("static");
+    // The head poster still shows.
+    await expect(stage(page).locator("picture img")).toBeVisible();
   });
 });
