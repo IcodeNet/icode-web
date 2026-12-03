@@ -756,7 +756,8 @@ export interface CaseStudy {
   links: { label: string; href: string }[];
   featured?: boolean;
   /** The picture on the card and at the top of the page: a code-drawn illustration or an image. */
-  cover: { art: ArtKind } | { image: string; avif?: string; alt: string; width: number; height: number; caption?: string };
+  /** `full` is an optional longer image the viewer opens instead of the cover, as on a service hero. */
+  cover: { art: ArtKind } | { image: string; avif?: string; alt: string; width: number; height: number; caption?: string; full?: { src: string; width: number; height: number } };
   figure?: "humanoid";
   video?: { name: string; caption: string; length: string };
   images?: { src: string; avif?: string; alt: string; width: number; height: number; caption?: string; wide?: boolean }[];
@@ -1008,7 +1009,15 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "engineering-intelligence-platform",
-    cover: { art: "review" },
+    cover: {
+      image: "/images/eip/pr-review-1280.webp",
+      avif: "/images/eip/pr-review-1280.avif",
+      alt: "EIP's review of a pull request, in a dark theme: a risk tier of low, a risk score of 25 out of 100, and the dimensions table, each row with a score and a level.",
+      width: 1280,
+      height: 981,
+      caption: "EIP's advisory review on a real pull request in the public Icode Workshop repository: risk tier, 14 dimensions and findings.",
+      full: { src: "/images/eip/pr-review-full.webp", width: 1600, height: 2298 },
+    },
     title: "Engineering Intelligence Platform (EIP): review every change",
     kind: "Our product",
     summary:

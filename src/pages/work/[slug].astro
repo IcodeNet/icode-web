@@ -52,7 +52,7 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
     ) : "image" in item.cover ? (
       <figure class="media-frame">
         <div>
-          <Shot href={item.cover.image} alt={item.cover.alt} caption={item.cover.caption} width={item.cover.width} height={item.cover.height}>
+          <Shot href={item.cover.full?.src ?? item.cover.image} alt={item.cover.alt} caption={item.cover.caption} width={item.cover.full?.width ?? item.cover.width} height={item.cover.full?.height ?? item.cover.height}>
           <picture>
             {item.cover.avif && <source srcset={url(item.cover.avif)} type="image/avif" />}
             <img src={url(item.cover.image)} alt={item.cover.alt} width={item.cover.width} height={item.cover.height} loading="eager" decoding="async" />
