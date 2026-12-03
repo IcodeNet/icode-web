@@ -56,7 +56,7 @@ test.describe("technology orbit", () => {
     }
   });
 
-  test("replaces the Humanoid on the home page, which stays on the Eunomia work page", async ({ page }) => {
+  test("shows the Humanoid on the Eunomia work page and not on the home page", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator(".hero .humanoid")).toHaveCount(0);
     await expect(page.locator("svg.humanoid")).toHaveCount(0);
