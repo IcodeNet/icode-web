@@ -15,7 +15,8 @@
 //   fades the artwork's edges into the stage, so no rectangle shows.
 // - The orbit pauses while the pointer is over the stage, while focus is
 //   inside it, while it is offscreen and while the tab is hidden. Reduced
-//   motion keeps a still, evenly spaced layout.
+//   motion keeps every badge still and clear of the head: two columns beside
+//   it on a wider stage, the plain list below it on a phone.
 // - The stage keeps its space from its aspect ratio, so nothing shifts when
 //   the script starts.
 import { orbitBadges, orbitPoint, orbitLook, orbitLayer, ORBIT_START } from "../lib/orbit";
@@ -264,6 +265,34 @@ const place = (i: number) => {
     opacity: var(--o);
     z-index: var(--z);
   }
+  /* Reduced motion on a phone: the head above the plain list of links, as
+     without JavaScript, so no badge ever sits behind the head. */
+  @media (prefers-reduced-motion: reduce) and (max-width: 47.99rem) {
+    :global(.js) .orbit-stage {
+      display: grid;
+      margin-inline: 0;
+      padding-block: var(--ic-space-4);
+      aspect-ratio: auto;
+      container-type: normal;
+    }
+    :global(.js) .orbit-core {
+      position: relative;
+      left: auto;
+      top: auto;
+      translate: none;
+      width: 60%;
+      height: auto;
+      z-index: auto;
+    }
+    :global(.js) .orbit-badges {
+      display: flex;
+    }
+    :global(.js) .orbit-item {
+      position: static;
+      transform: none;
+      opacity: 1;
+    }
+  }
   :global(.js) .orbit-item:focus-within,
   :global(.js) .orbit-item:hover {
     opacity: 1;
@@ -286,6 +315,10 @@ const place = (i: number) => {
     let turn = ORBIT_START;
     let hover = false, focus = false, seen = true;
     let frame = 0, last = 0;
+    let rx = 0, ry = 0;
+    // Under reduced motion a phone shows the plain list (in CSS); a wider
+    // stage holds the badges still in two columns beside the head.
+    const narrow = matchMedia("(max-width: 47.99rem)");
 
     // The widest flat ellipse that keeps every badge inside the stage. The
     // ring is centred in the stage and the head is raised by --cy, so the
@@ -304,13 +337,38 @@ const place = (i: number) => {
       const cy = core.offsetHeight * ORBIT.drop;
       const maxX = Math.max(0, w / 2 - bw / 2 - pad);
       const maxY = Math.max(0, h / 2 - bh / 2 - pad);
-      const rx = Math.min(maxX / Math.sqrt(c * c + k * k * s * s), maxY / Math.sqrt(s * s + k * k * c * c));
+      rx = Math.min(maxX / Math.sqrt(c * c + k * k * s * s), maxY / Math.sqrt(s * s + k * k * c * c));
+      ry = rx * k;
       stage.style.setProperty("--rx", `${rx.toFixed(1)}px`);
-      stage.style.setProperty("--ry", `${(rx * k).toFixed(1)}px`);
+      stage.style.setProperty("--ry", `${ry.toFixed(1)}px`);
       stage.style.setProperty("--cy", `${cy.toFixed(1)}px`);
     }
 
+    // Still badges: half in a column left of the head and half right of it,
+    // each clear of the head's full width, all in front and at full size.
+    function placeStill() {
+      const w = stage.clientWidth, h = stage.clientHeight;
+      if (!w || !h || !rx || !ry) return;
+      const pad = 4, gap = 12, half = Math.ceil(n / 2);
+      const headHalf = core.offsetWidth / 2;
+      const raise = core.offsetHeight * ORBIT.drop;
+      const bh = Math.max(...items.map((it) => it.offsetHeight));
+      const step = Math.min((h - 2 * pad - bh) / (half - 1), bh * 2.4);
+      items.forEach((it, i) => {
+        const side = i < half ? -1 : 1, k = i < half ? i : i - half;
+        const bw = it.offsetWidth;
+        const x = side * Math.min(headHalf + gap + bw / 2, w / 2 - bw / 2 - pad);
+        const y = (k - (half - 1) / 2) * step - raise / 2;
+        it.style.setProperty("--x", (x / rx).toFixed(4));
+        it.style.setProperty("--y", (y / ry).toFixed(4));
+        it.style.setProperty("--s", "1");
+        it.style.setProperty("--o", "1");
+        it.style.setProperty("--z", "10");
+      });
+    }
+
     function place() {
+      if (reduce.matches) return placeStill();
       items.forEach((it, i) => {
         const p = orbitPoint(i, n, turn);
         const look = orbitLook(p.depth);
@@ -386,7 +444,11 @@ const place = (i: number) => {
     document.addEventListener("visibilitychange", update);
     reduce.addEventListener("change", update);
 
-    new ResizeObserver(fit).observe(stage);
+    new ResizeObserver(() => {
+      fit();
+      place();
+    }).observe(stage);
+    narrow.addEventListener("change", place);
     fit();
     place();
     update();

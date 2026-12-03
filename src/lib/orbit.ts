@@ -68,5 +68,5 @@ export function orbitLayer(depth: number) {
   return depth > 0 ? 6 + Math.round(depth * 4) : Math.round((depth + 1) * 4);
 }
 
-/** The starting turn: the first badge sits at the front, slightly left, and no badge sits straight behind the head. */
+/** The moving ring's starting turn: the badges sit 22.5 degrees either side of the front and back centre lines. */
 export const ORBIT_START = Math.PI / 2 + Math.PI / 8;

@@ -42,18 +42,21 @@ test.describe("technology orbit", () => {
   });
 
   test("puts back badges behind the head and front badges in front", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
+    // Hold the ring still with the pointer, then read the layers.
+    const box = await stage(page).boundingBox();
+    await page.mouse.move(box.x + 8, box.y + 8);
+    await expect(page.locator("[data-orbit]")).toHaveAttribute("data-orbit-paused", "true");
     const coreZ = Number(await page.locator("[data-orbit-core]").evaluate((el) => getComputedStyle(el).zIndex));
     const layers = await page.locator("[data-orbit-item]").evaluateAll((els) =>
-      els.map((el) => ({ y: parseFloat(el.style.getPropertyValue("--y")), z: Number(getComputedStyle(el).zIndex), s: parseFloat(el.style.getPropertyValue("--s")) })));
+      els.map((el) => ({ z: Number(getComputedStyle(el).zIndex), s: parseFloat(el.style.getPropertyValue("--s")) })));
     const front = layers.filter((l) => l.z > coreZ), back = layers.filter((l) => l.z < coreZ);
-    expect(front.length).toBe(4);
-    expect(back.length).toBe(4);
-    for (const f of front) for (const b of back) {
-      expect(f.y).toBeGreaterThan(b.y);
-      expect(f.s).toBeGreaterThan(b.s);
-    }
+    expect(front.length).toBeGreaterThan(0);
+    expect(back.length).toBeGreaterThan(0);
+    expect(front.length + back.length).toBe(8);
+    for (const f of front) for (const b of back) expect(f.s).toBeGreaterThan(b.s);
   });
 
   test("shows the Humanoid on the Eunomia work page and not on the home page", async ({ page }) => {
@@ -142,33 +145,36 @@ test.describe("technology orbit", () => {
     expect(await positions(page)).toEqual(held);
   });
 
-  test("reduced motion gives a still, evenly spaced layout", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto("/");
-    await expect(page.locator("[data-orbit]")).toHaveAttribute("data-orbit-paused", "true");
-    await expect(page.locator("[data-orbit-core] picture img")).toBeVisible();
-    const a = await positions(page);
-    await page.waitForTimeout(600);
-    expect(await positions(page)).toEqual(a);
-    // Evenly spaced: the badges sit at equal angles around the ellipse.
-    const angles = await page.locator("[data-orbit-item]").evaluateAll((els) => {
-      const st = els[0].closest("[data-orbit-stage]");
-      const rx = parseFloat(getComputedStyle(st).getPropertyValue("--rx"));
-      const ry = parseFloat(getComputedStyle(st).getPropertyValue("--ry"));
-      return els.map((el) => {
-        const x = parseFloat(el.style.getPropertyValue("--x")), y = parseFloat(el.style.getPropertyValue("--y"));
-        return rx > 0 && ry > 0 ? Math.atan2(y, x) : NaN;
-      });
+  for (const width of [360, 1280]) {
+    test(`reduced motion keeps every badge still and in view, clear of the head, at ${width}px`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      await expect(page.locator("[data-orbit]")).toHaveAttribute("data-orbit-paused", "true");
+      await expect(page.locator("[data-orbit-core] picture img")).toBeVisible();
+      const a = await positions(page);
+      await page.waitForTimeout(600);
+      expect(await positions(page)).toEqual(a);
+      const head = await page.locator("[data-orbit-core]").boundingBox();
+      for (const [name] of targets) {
+        const link = stage(page).getByRole("link", { name, exact: true });
+        await link.scrollIntoViewIfNeeded();
+        // Nothing covers the badge: the element at its centre is the badge.
+        const hit = await link.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return el === top || el.contains(top);
+        });
+        expect(hit, name).toBe(true);
+        // And it does not overlap the head.
+        const b = await link.boundingBox();
+        const h = await page.locator("[data-orbit-core]").boundingBox();
+        const apart = b.x + b.width <= h.x || h.x + h.width <= b.x || b.y + b.height <= h.y || h.y + h.height <= b.y;
+        expect(apart, `${name} is clear of the head`).toBe(true);
+      }
+      expect(head).not.toBeNull();
     });
-    const steps = angles.map((t, i) => {
-      let d = angles[(i + 1) % angles.length] - t;
-      while (d < 0) d += 2 * Math.PI;
-      return d;
-    });
-    // The orbit is a rotated circle in x/y units, so every step is 45 degrees.
-    for (const d of steps) expect(Math.abs(d - Math.PI / 4)).toBeLessThan(0.01);
-  });
+  }
 });
 
 test.describe("technology orbit without JavaScript", () => {
