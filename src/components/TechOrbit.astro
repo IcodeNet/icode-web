@@ -87,17 +87,53 @@ const place = (i: number) => {
     margin-inline: auto;
   }
 
-  /* Behind the stage, in every mode, a soft glow made only from token
-     colours: the accent behind the head, the panel colour around it, both
-     fading to nothing so the page background shows at the edges. */
+  /* Behind the stage, a soft glow made only from token colours: the accent
+     behind the head, a halo around it, both fading out. In the dark theme
+     the page shows through at the edges. The head artwork is on black, so
+     in the light theme the stage is a dark panel with rounded corners: the
+     light theme's ink colour, with the glow, the badges and the focus ring
+     mixed for a dark ground. */
   .orbit-stage {
+    --orbit-glow: var(--ic-color-accent);
+    --orbit-halo: var(--ic-color-panel);
+    --orbit-badge-bg: var(--ic-color-panel);
+    --orbit-badge-ink: var(--ic-color-ink);
+    --orbit-badge-border: var(--ic-color-accent-border);
+    --orbit-badge-hover: var(--ic-color-accent);
+    --orbit-focus: var(--ic-color-focus);
     display: grid;
     justify-items: center;
     gap: var(--ic-space-4);
     padding-block: var(--ic-space-4);
     background:
-      radial-gradient(closest-side, color-mix(in oklab, var(--ic-color-accent) 22%, transparent), color-mix(in oklab, var(--ic-color-accent) 8%, transparent) 55%, transparent),
-      radial-gradient(farthest-side, color-mix(in oklab, var(--ic-color-panel) 55%, transparent), transparent);
+      radial-gradient(closest-side, color-mix(in oklab, var(--orbit-glow) 22%, transparent), color-mix(in oklab, var(--orbit-glow) 8%, transparent) 55%, transparent),
+      radial-gradient(farthest-side, color-mix(in oklab, var(--orbit-halo) 55%, transparent), transparent);
+  }
+  :global(:root[data-theme="light"]) .orbit-stage {
+    --orbit-glow: color-mix(in oklab, var(--ic-color-accent) 45%, var(--ic-color-bg));
+    --orbit-halo: color-mix(in oklab, var(--ic-color-ink) 82%, var(--ic-color-bg));
+    --orbit-badge-bg: color-mix(in oklab, var(--ic-color-ink) 88%, var(--ic-color-bg));
+    --orbit-badge-ink: var(--ic-color-bg);
+    --orbit-badge-border: color-mix(in oklab, var(--orbit-glow) 65%, transparent);
+    --orbit-badge-hover: var(--orbit-glow);
+    --orbit-focus: var(--ic-color-bg);
+    background-color: var(--ic-color-ink);
+    border-radius: var(--ic-radius-2xl);
+    box-shadow: var(--ic-elevation-2);
+  }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) .orbit-stage {
+      --orbit-glow: color-mix(in oklab, var(--ic-color-accent) 45%, var(--ic-color-bg));
+      --orbit-halo: color-mix(in oklab, var(--ic-color-ink) 82%, var(--ic-color-bg));
+      --orbit-badge-bg: color-mix(in oklab, var(--ic-color-ink) 88%, var(--ic-color-bg));
+      --orbit-badge-ink: var(--ic-color-bg);
+      --orbit-badge-border: color-mix(in oklab, var(--orbit-glow) 65%, transparent);
+      --orbit-badge-hover: var(--orbit-glow);
+      --orbit-focus: var(--ic-color-bg);
+      background-color: var(--ic-color-ink);
+      border-radius: var(--ic-radius-2xl);
+      box-shadow: var(--ic-elevation-2);
+    }
   }
 
   /* Without JavaScript: the head above a plain, centred list of links.
@@ -144,10 +180,10 @@ const place = (i: number) => {
   .orbit-badge {
     display: inline-block;
     padding: var(--ic-space-1) var(--ic-space-3);
-    border: var(--ic-border-width) solid var(--ic-color-accent-border);
+    border: var(--ic-border-width) solid var(--orbit-badge-border);
     border-radius: var(--ic-radius-pill);
-    background: var(--ic-color-panel);
-    color: var(--ic-color-ink);
+    background: var(--orbit-badge-bg);
+    color: var(--orbit-badge-ink);
     font-size: var(--ic-text-xs);
     font-weight: var(--ic-weight-medium);
     line-height: var(--ic-leading-snug);
@@ -155,10 +191,11 @@ const place = (i: number) => {
     text-decoration: none;
   }
   .orbit-badge:hover {
-    border-color: var(--ic-color-accent);
+    border-color: var(--orbit-badge-hover);
     text-decoration: none;
   }
   .orbit-badge:focus-visible {
+    outline-color: var(--orbit-focus);
     outline-offset: var(--ic-border-strong-width);
     border-radius: var(--ic-radius-pill);
   }
