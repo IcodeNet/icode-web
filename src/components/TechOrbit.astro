@@ -176,8 +176,10 @@ const place = (i: number) => {
   :global(.js) .orbit-stage {
     display: block;
     position: relative;
+    /* On a phone the ring uses the full screen width, past the page margin. */
+    margin-inline: calc(-1 * var(--ic-space-4));
     padding-block: 0;
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 5;
     container-type: size;
     --rx: 40cqw;
     --ry: 13cqw;
@@ -185,6 +187,7 @@ const place = (i: number) => {
   }
   @media (min-width: 48rem) {
     :global(.js) .orbit-stage {
+      margin-inline: 0;
       aspect-ratio: 16 / 10;
     }
   }

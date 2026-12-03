@@ -19,10 +19,12 @@ const service = (slug: string) => {
   return `/services/${slug}/`;
 };
 
+// The longest label sits between the two shortest, so neighbours never
+// crowd each other as the ring turns on a narrow screen.
 export const orbitBadges: OrbitBadge[] = [
   { label: "n8n", detail: "n8n workflows", path: "/work/automations/" },
-  { label: "EIP", detail: "Engineering Intelligence Platform", path: work("engineering-intelligence-platform") },
   { label: "LLM from scratch", detail: "Homer AI course", path: work("homer-ai") },
+  { label: "EIP", detail: "Engineering Intelligence Platform", path: work("engineering-intelligence-platform") },
   { label: "Claude", detail: "iCode HQ", path: work("icode-hq") },
   { label: "AI agents", detail: "AI Software Factory", path: service("ai-software-factory") },
   { label: "Langfuse", detail: "Jeves", path: work("jeves") },
@@ -42,7 +44,7 @@ export const ORBIT = {
   /** The ellipse's height as a share of its width: a wide, flat ring. */
   flat: 0.3,
   /** On a narrow stage (under 30em wide) the ring is a little deeper, so the badges do not crowd. */
-  flatNarrow: 0.55,
+  flatNarrow: 0.75,
   /** The head is raised this share of its height above the ring's centre, so the ring meets it at chin height. */
   drop: 0.22,
 };
