@@ -1,0 +1,355 @@
+---
+// The technology orbit on the homepage hero: a planet with two tilting rings
+// and the iCode.net graph mark at the centre, and technology badges circling
+// it on a tilted ellipse. Badges at the back are smaller and fainter; badges
+// at the front are larger and on top.
+//
+// - Every badge is a real link to the page that shows that technology. The
+//   badges are HTML laid over the canvas, so they stay crisp and reachable by
+//   keyboard. Without JavaScript they are a simple list of links.
+// - The planet starts as a poster drawn in CSS with token colours. The 3D code
+//   (src/scripts/orbit-core-3d.ts) loads only after the visitor first moves,
+//   scrolls or presses a key, and the canvas is transparent and decorative.
+// - The orbit pauses while the pointer is over the stage, while focus is
+//   inside it, while it is offscreen and while the tab is hidden. Reduced
+//   motion keeps a still, evenly spaced layout.
+import Logo from "./Logo.astro";
+import { orbitBadges, orbitPoint, orbitLook, ORBIT_START } from "../lib/orbit";
+import { url } from "../lib/url";
+
+const n = orbitBadges.length;
+const place = (i: number) => {
+  const p = orbitPoint(i, n, ORBIT_START);
+  const look = orbitLook(p.depth);
+  return `--x: ${p.x.toFixed(3)}; --y: ${p.y.toFixed(3)}; --s: ${look.scale.toFixed(3)}; --o: ${look.opacity.toFixed(3)}; --z: ${p.depth > 0 ? 3 : 1}`;
+};
+---
+<div class="orbit" data-orbit data-state="poster">
+  <div class="orbit-stage" data-orbit-stage role="group" aria-label="Technologies we work with, each linked to the work that shows it">
+    <div class="orbit-core" aria-hidden="true">
+      <div class="orbit-planet" data-orbit-poster></div>
+      <canvas class="orbit-canvas" data-orbit-canvas aria-hidden="true" hidden></canvas>
+      <span class="orbit-mark"><Logo kind="mark" /></span>
+    </div>
+    <ul class="orbit-badges" data-orbit-list>
+      {orbitBadges.map((b, i) => (
+        <li class="orbit-item" data-orbit-item style={place(i)}>
+          <a class="orbit-badge" href={url(b.path)} aria-label={`${b.label}: ${b.detail}`} title={b.detail}>{b.label}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .orbit {
+    width: 100%;
+    max-width: var(--ic-layout-prose-max);
+    margin-inline: auto;
+  }
+
+  /* Without JavaScript: the mark above a simple, centred list of links. */
+  .orbit-stage {
+    display: grid;
+    justify-items: center;
+    gap: var(--ic-space-4);
+  }
+  .orbit-core {
+    position: relative;
+    width: 6em;
+    aspect-ratio: 1;
+  }
+  .orbit-badges {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ic-space-2);
+  }
+  .orbit-badge {
+    display: inline-block;
+    padding: var(--ic-space-1) var(--ic-space-3);
+    border: var(--ic-border-width) solid var(--ic-color-accent-border);
+    border-radius: var(--ic-radius-pill);
+    background: var(--ic-color-panel);
+    color: var(--ic-color-ink);
+    font-size: var(--ic-text-xs);
+    font-weight: var(--ic-weight-medium);
+    line-height: var(--ic-leading-snug);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .orbit-badge:hover {
+    border-color: var(--ic-color-accent);
+    text-decoration: none;
+  }
+  .orbit-badge:focus-visible {
+    outline-offset: var(--ic-border-strong-width);
+    border-radius: var(--ic-radius-pill);
+  }
+  @media (min-width: 48rem) {
+    .orbit-badge {
+      font-size: var(--ic-text-sm);
+      padding: var(--ic-space-2) var(--ic-space-4);
+    }
+  }
+
+  /* The planet poster: a lit sphere with two tilted rings, all in tokens. */
+  .orbit-planet {
+    position: absolute;
+    inset: 20%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, var(--ic-color-panel) 0%, var(--ic-color-panel-2) 55%, var(--ic-color-bg) 100%);
+    border: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  .orbit-planet::before,
+  .orbit-planet::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+    translate: -50% -50%;
+  }
+  .orbit-planet::before {
+    width: 142%;
+    height: 34%;
+    border: var(--ic-border-strong-width) solid var(--ic-color-accent);
+    rotate: -18deg;
+  }
+  .orbit-planet::after {
+    width: 162%;
+    height: 22%;
+    border: var(--ic-border-width) solid var(--ic-color-soft);
+    rotate: 24deg;
+  }
+  .orbit-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .orbit-mark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30%;
+    height: 30%;
+    translate: -50% -52%;
+    display: flex;
+    justify-content: center;
+  }
+  [data-state="live"] .orbit-planet {
+    visibility: hidden;
+  }
+
+  /* With JavaScript: the orbit. The space is reserved by the aspect ratio, so
+     nothing moves when the script starts. */
+  :global(.js) .orbit-stage {
+    display: block;
+    position: relative;
+    aspect-ratio: 1;
+    container-type: size;
+    --rx: 30cqw;
+    --ry: 40cqh;
+  }
+  @media (min-width: 48rem) {
+    :global(.js) .orbit-stage {
+      aspect-ratio: 16 / 10;
+      --rx: 38cqw;
+      --ry: 40cqh;
+    }
+  }
+  :global(.js) .orbit-core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 54cqmin;
+    translate: -50% -50%;
+    z-index: 2;
+    pointer-events: none;
+  }
+  @media (min-width: 48rem) {
+    :global(.js) .orbit-core {
+      width: 64cqmin;
+    }
+  }
+  :global(.js) .orbit-badges {
+    display: block;
+  }
+  :global(.js) .orbit-item {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) translate(calc(var(--x) * var(--rx)), calc(var(--y) * var(--ry))) scale(var(--s));
+    opacity: var(--o);
+    z-index: var(--z);
+  }
+  :global(.js) .orbit-item:focus-within,
+  :global(.js) .orbit-item:hover {
+    opacity: 1;
+    z-index: 10;
+  }
+</style>
+
+<script>
+  import { orbitPoint, orbitLook, ORBIT, ORBIT_START } from "../lib/orbit";
+  import type { OrbitCore } from "../scripts/orbit-core-3d";
+
+  const root = document.querySelector<HTMLElement>("[data-orbit]");
+  if (root) {
+    const stage = root.querySelector<HTMLElement>("[data-orbit-stage]")!;
+    let canvas = root.querySelector<HTMLCanvasElement>("[data-orbit-canvas]")!;
+    const items = [...root.querySelectorAll<HTMLElement>("[data-orbit-item]")];
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const forced = matchMedia("(forced-colors: active)");
+    const n = items.length;
+
+    let turn = ORBIT_START;
+    let hover = false, focus = false, seen = true;
+    let frame = 0, last = 0;
+    let core: OrbitCore | null = null, loading = false, armed = false;
+
+    // The ellipse is as large as the stage allows, with every badge inside it.
+    function fit() {
+      const w = stage.clientWidth, h = stage.clientHeight;
+      if (!w || !h) return;
+      let bw = 0, bh = 0;
+      for (const it of items) {
+        bw = Math.max(bw, it.offsetWidth);
+        bh = Math.max(bh, it.offsetHeight);
+      }
+      const pad = 4, c = Math.cos(ORBIT.roll), s = Math.abs(Math.sin(ORBIT.roll));
+      const maxX = Math.max(0, w / 2 - bw / 2 - pad), maxY = Math.max(0, h / 2 - bh / 2 - pad);
+      let rx = maxX, ry = maxY;
+      for (let k = 0; k < 4; k++) {
+        rx = Math.sqrt(Math.max(0, maxX * maxX - ry * ry * s * s)) / c;
+        ry = Math.sqrt(Math.max(0, maxY * maxY - rx * rx * s * s)) / c;
+      }
+      stage.style.setProperty("--rx", `${rx.toFixed(1)}px`);
+      stage.style.setProperty("--ry", `${ry.toFixed(1)}px`);
+    }
+
+    function place() {
+      items.forEach((it, i) => {
+        const p = orbitPoint(i, n, turn);
+        const look = orbitLook(p.depth);
+        it.style.setProperty("--x", p.x.toFixed(4));
+        it.style.setProperty("--y", p.y.toFixed(4));
+        it.style.setProperty("--s", look.scale.toFixed(3));
+        it.style.setProperty("--o", look.opacity.toFixed(3));
+        it.style.setProperty("--z", p.depth > 0 ? "3" : "1");
+      });
+    }
+
+    const running = () => !reduce.matches && !hover && !focus && seen && !document.hidden;
+
+    function tick(now: number) {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      turn += (dt * 2 * Math.PI) / ORBIT.period;
+      place();
+      frame = requestAnimationFrame(tick);
+    }
+
+    function update() {
+      const go = running();
+      root!.dataset.orbitPaused = String(!go);
+      if (reduce.matches) {
+        turn = ORBIT_START;
+        place();
+      }
+      if (go && !frame) {
+        last = 0;
+        frame = requestAnimationFrame(tick);
+      } else if (!go && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      core?.setReduced(reduce.matches);
+      core?.setActive(seen && !document.hidden && !hover && !focus);
+    }
+
+    // The 3D planet, checked for WebGL first and fetched only once needed.
+    function retire() {
+      if (core) {
+        core.dispose();
+        core = null;
+        const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
+        canvas.replaceWith(fresh);
+        canvas = fresh;
+      }
+      canvas.hidden = true;
+      root!.dataset.state = "poster";
+    }
+    function hasWebgl() {
+      try {
+        const gl = document.createElement("canvas").getContext("webgl2");
+        gl?.getExtension("WEBGL_lose_context")?.loseContext();
+        return !!gl;
+      } catch {
+        return false;
+      }
+    }
+    function load() {
+      if (core || loading || forced.matches || !hasWebgl()) return;
+      loading = true;
+      import("../scripts/orbit-core-3d")
+        .then(({ mount }) => {
+          if (forced.matches || !root!.isConnected) return;
+          canvas.hidden = false;
+          core = mount(canvas, { reduced: reduce.matches, onLost: retire });
+          root!.dataset.state = "live";
+          update();
+        })
+        .catch(retire)
+        .finally(() => (loading = false));
+    }
+    const events = ["pointermove", "pointerdown", "keydown", "touchstart", "scroll", "wheel"];
+    function arm() {
+      if (armed) return;
+      armed = true;
+      for (const type of events) removeEventListener(type, arm);
+      load();
+    }
+    for (const type of events) addEventListener(type, arm, { passive: true });
+
+    stage.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse" || e.pointerType === "pen") {
+        hover = true;
+        update();
+      }
+    });
+    stage.addEventListener("pointerleave", () => {
+      hover = false;
+      update();
+    });
+    stage.addEventListener("focusin", () => {
+      focus = true;
+      update();
+    });
+    stage.addEventListener("focusout", (e) => {
+      if (!stage.contains(e.relatedTarget as Node | null)) {
+        focus = false;
+        update();
+      }
+    });
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      update();
+    }).observe(stage);
+    document.addEventListener("visibilitychange", update);
+    reduce.addEventListener("change", update);
+    forced.addEventListener("change", () => (forced.matches ? retire() : armed && load()));
+    const themes = new MutationObserver(() => core?.tint());
+    themes.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => core?.tint());
+    addEventListener("pagehide", retire);
+    addEventListener("pageshow", (e) => e.persisted && armed && load());
+
+    new ResizeObserver(fit).observe(stage);
+    fit();
+    place();
+    update();
+  }
+</script>
