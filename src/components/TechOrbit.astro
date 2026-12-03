@@ -17,6 +17,10 @@ import Logo from "./Logo.astro";
 import { orbitBadges, orbitPoint, orbitLook, ORBIT_START } from "../lib/orbit";
 import { url } from "../lib/url";
 
+// The core is a slot: by default the 3D planet with the logo mark, or any
+// other visual passed as children (for example <TechOrbit><Humanoid /></TechOrbit>).
+// A custom core is shown as given and the 3D planet code is never loaded.
+const custom = Astro.slots.has("default");
 const n = orbitBadges.length;
 const place = (i: number) => {
   const p = orbitPoint(i, n, ORBIT_START);
@@ -24,13 +28,17 @@ const place = (i: number) => {
   return `--x: ${p.x.toFixed(3)}; --y: ${p.y.toFixed(3)}; --s: ${look.scale.toFixed(3)}; --o: ${look.opacity.toFixed(3)}; --z: ${p.depth > 0 ? 3 : 1}`;
 };
 ---
-<div class="orbit" data-orbit data-state="poster">
+<div class="orbit" data-orbit data-state={custom ? "custom" : "poster"} data-core={custom ? "custom" : "planet"}>
   <div class="orbit-stage" data-orbit-stage role="group" aria-label="Technologies we work with, each linked to the work that shows it">
-    <div class="orbit-core" aria-hidden="true">
-      <div class="orbit-planet" data-orbit-poster></div>
-      <canvas class="orbit-canvas" data-orbit-canvas aria-hidden="true" hidden></canvas>
-      <span class="orbit-mark"><Logo kind="mark" /></span>
-    </div>
+    {custom ? (
+      <div class="orbit-core orbit-core-custom"><slot /></div>
+    ) : (
+      <div class="orbit-core" aria-hidden="true">
+        <div class="orbit-planet" data-orbit-poster></div>
+        <canvas class="orbit-canvas" data-orbit-canvas aria-hidden="true" hidden></canvas>
+        <span class="orbit-mark"><Logo kind="mark" /></span>
+      </div>
+    )}
     <ul class="orbit-badges" data-orbit-list>
       {orbitBadges.map((b, i) => (
         <li class="orbit-item" data-orbit-item style={place(i)}>
@@ -48,11 +56,18 @@ const place = (i: number) => {
     margin-inline: auto;
   }
 
-  /* Without JavaScript: the mark above a simple, centred list of links. */
+  /* Without JavaScript: the mark above a simple, centred list of links.
+     Behind it, in every mode, a soft glow made only from token colours: the
+     accent at the centre, the panel colour around it, both fading to nothing
+     so the page background shows at the edges. */
   .orbit-stage {
     display: grid;
     justify-items: center;
     gap: var(--ic-space-4);
+    padding-block: var(--ic-space-4);
+    background:
+      radial-gradient(closest-side, color-mix(in oklab, var(--ic-color-accent) 20%, transparent), color-mix(in oklab, var(--ic-color-accent) 7%, transparent) 55%, transparent),
+      radial-gradient(farthest-side, color-mix(in oklab, var(--ic-color-panel) 50%, transparent), transparent);
   }
   .orbit-core {
     position: relative;
@@ -139,6 +154,15 @@ const place = (i: number) => {
     display: flex;
     justify-content: center;
   }
+  .orbit-core-custom {
+    width: 60%;
+    aspect-ratio: auto;
+  }
+  .orbit-core-custom > :global(*) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
   [data-state="live"] .orbit-planet {
     visibility: hidden;
   }
@@ -148,6 +172,7 @@ const place = (i: number) => {
   :global(.js) .orbit-stage {
     display: block;
     position: relative;
+    padding-block: 0;
     aspect-ratio: 1;
     container-type: size;
     --rx: 30cqw;
@@ -158,6 +183,12 @@ const place = (i: number) => {
       aspect-ratio: 16 / 10;
       --rx: 38cqw;
       --ry: 40cqh;
+    }
+  }
+  /* Beside the headline, the column is narrower, so the stage is taller. */
+  @media (min-width: 64rem) {
+    :global(.js) .orbit-stage {
+      aspect-ratio: 5 / 4;
     }
   }
   :global(.js) .orbit-core {
@@ -173,6 +204,19 @@ const place = (i: number) => {
     :global(.js) .orbit-core {
       width: 64cqmin;
     }
+  }
+  /* A custom core keeps its own shape and sits behind the badges' front half. */
+  :global(.js) .orbit-core-custom {
+    width: 50cqw;
+    max-height: 60cqh;
+    aspect-ratio: auto;
+    display: grid;
+    place-items: center;
+  }
+  :global(.js) .orbit-core-custom > :global(*) {
+    max-height: 60cqh;
+    width: auto;
+    max-width: 100%;
   }
   :global(.js) .orbit-badges {
     display: block;
@@ -199,7 +243,8 @@ const place = (i: number) => {
   const root = document.querySelector<HTMLElement>("[data-orbit]");
   if (root) {
     const stage = root.querySelector<HTMLElement>("[data-orbit-stage]")!;
-    let canvas = root.querySelector<HTMLCanvasElement>("[data-orbit-canvas]")!;
+    // Absent when the core is a custom visual: then no 3D code is loaded.
+    let canvas = root.querySelector<HTMLCanvasElement>("[data-orbit-canvas]");
     const items = [...root.querySelectorAll<HTMLElement>("[data-orbit-item]")];
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const forced = matchMedia("(forced-colors: active)");
@@ -275,10 +320,13 @@ const place = (i: number) => {
       if (core) {
         core.dispose();
         core = null;
-        const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
-        canvas.replaceWith(fresh);
-        canvas = fresh;
+        if (canvas) {
+          const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
+          canvas.replaceWith(fresh);
+          canvas = fresh;
+        }
       }
+      if (!canvas) return;
       canvas.hidden = true;
       root!.dataset.state = "poster";
     }
@@ -292,11 +340,11 @@ const place = (i: number) => {
       }
     }
     function load() {
-      if (core || loading || forced.matches || !hasWebgl()) return;
+      if (!canvas || core || loading || forced.matches || !hasWebgl()) return;
       loading = true;
       import("../scripts/orbit-core-3d")
         .then(({ mount }) => {
-          if (forced.matches || !root!.isConnected) return;
+          if (!canvas || forced.matches || !root!.isConnected) return;
           canvas.hidden = false;
           core = mount(canvas, { reduced: reduce.matches, onLost: retire });
           root!.dataset.state = "live";
