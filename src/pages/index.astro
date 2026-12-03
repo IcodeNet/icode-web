@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import TechOrbit from "../components/TechOrbit.astro";
+import { aiHead } from "../lib/hero-head";
 import Video from "../components/Video.astro";
 import Illustration from "../components/Illustration.astro";
 import Closing from "../components/Closing.astro";
@@ -20,14 +21,7 @@ const steps = [
   { name: "Measure and grow", text: "Evals and tracing show what it does and what it saves. Each next step is added only when the numbers say it is ready." },
 ];
 // The AI head at the centre of the hero orbit.
-const heroHead = {
-  avif: [{ src: "/images/hero/ai-head-640.avif", width: 640 }, { src: "/images/hero/ai-head-1024.avif", width: 1024 }],
-  webp: [{ src: "/images/hero/ai-head-640.webp", width: 640 }, { src: "/images/hero/ai-head-1024.webp", width: 1024 }],
-  alt: "Illustration: a synthetic face, solid silver in front of a glowing grid plane and wireframe behind it, AI taking shape",
-  width: 1024,
-  height: 1280,
-  sizes: "(min-width: 64rem) 18rem, 14rem",
-};
+const heroHead = { ...aiHead, sizes: "(min-width: 64rem) 18rem, 14rem" };
 ---
 <Base title="iCode.net" description="iCode.net Limited builds domain-specific AI agents that take safe, repetitive work off your team, so people deliver more. We also train teams to build them.">
   <section class="stage hero" aria-labelledby="hero-heading">

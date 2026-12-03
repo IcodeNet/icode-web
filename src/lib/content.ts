@@ -758,7 +758,8 @@ export interface CaseStudy {
   /** The picture on the card and at the top of the page: a code-drawn illustration or an image. */
   /** `full` is an optional longer image the viewer opens instead of the cover, as on a service hero. */
   cover: { art: ArtKind } | { image: string; avif?: string; alt: string; width: number; height: number; caption?: string; full?: { src: string; width: number; height: number } };
-  figure?: "humanoid";
+  /** A figure beside the page heading. */
+  figure?: "ai-head";
   video?: { name: string; caption: string; length: string };
   images?: { src: string; avif?: string; alt: string; width: number; height: number; caption?: string; wide?: boolean }[];
   /** A live demo shown on the case-study page. */
@@ -798,7 +799,7 @@ export const work: CaseStudy[] = [
   },
   {
     slug: "eunomia",
-    figure: "humanoid",
+    figure: "ai-head",
     cover: { image: "/media/eunomia-platforms-poster.webp", alt: "Eunomia: a customer conversation where the assistant asks for consent before sketching how savings could be spread", width: 1280, height: 720 },
     title: "Eunomia: a governed AI assistant for savings platforms",
     kind: "Our product",

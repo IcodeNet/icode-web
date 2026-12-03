@@ -59,12 +59,16 @@ test.describe("technology orbit", () => {
     for (const f of front) for (const b of back) expect(f.s).toBeGreaterThan(b.s);
   });
 
-  test("shows the Humanoid on the Eunomia work page and not on the home page", async ({ page }) => {
+  test("shows the AI head on the Eunomia work page, and the drawn head on no page", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".hero .humanoid")).toHaveCount(0);
     await expect(page.locator("svg.humanoid")).toHaveCount(0);
     await page.goto("/work/eunomia/");
-    await expect(page.locator("svg.humanoid")).toBeVisible();
+    await expect(page.locator("svg.humanoid")).toHaveCount(0);
+    const img = page.locator("[data-head-figure] img");
+    await expect(img).toBeVisible();
+    await expect(img).toHaveAttribute("alt", /synthetic face/);
+    await expect(page.locator('[data-head-figure] source[type="image/avif"]')).toHaveAttribute("srcset", /ai-head-640\.avif 640w, .*ai-head-1024\.avif 1024w/);
+    expect(await img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
   });
 
   for (const width of [360, 1280]) {
