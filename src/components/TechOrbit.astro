@@ -350,6 +350,13 @@ const place = (i: number) => {
       const w = stage.clientWidth, h = stage.clientHeight;
       if (!w || !h || !rx || !ry) return;
       const pad = 4, gap = 12, half = Math.ceil(n / 2);
+      // If the widest badge does not fit beside the head, the head shrinks.
+      core.style.height = "";
+      const bwMax = Math.max(...items.map((it) => it.offsetWidth));
+      const room = w / 2 - pad - gap - bwMax;
+      if (core.offsetWidth / 2 > room && room > 0) {
+        core.style.height = `${((2 * room * core.offsetHeight) / core.offsetWidth).toFixed(1)}px`;
+      }
       const headHalf = core.offsetWidth / 2;
       const raise = core.offsetHeight * ORBIT.drop;
       const bh = Math.max(...items.map((it) => it.offsetHeight));
@@ -369,6 +376,7 @@ const place = (i: number) => {
 
     function place() {
       if (reduce.matches) return placeStill();
+      core.style.height = "";
       items.forEach((it, i) => {
         const p = orbitPoint(i, n, turn);
         const look = orbitLook(p.depth);
