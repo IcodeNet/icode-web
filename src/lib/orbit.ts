@@ -10,8 +10,10 @@ export interface OrbitBadge {
   path: string;
 }
 
+// Work pages with their own file in src/pages/work/ rather than a case study entry.
+const workPages = new Set(["automations"]);
 const work = (slug: string) => {
-  if (!workBySlug(slug)) throw new Error(`orbit: no work page for ${slug}`);
+  if (!workBySlug(slug) && !workPages.has(slug)) throw new Error(`orbit: no work page for ${slug}`);
   return `/work/${slug}/`;
 };
 const service = (slug: string) => {
@@ -22,7 +24,7 @@ const service = (slug: string) => {
 // The longest label sits between the two shortest, so neighbours never
 // crowd each other as the ring turns on a narrow screen.
 export const orbitBadges: OrbitBadge[] = [
-  { label: "n8n", detail: "n8n workflows", path: "/work/automations/" },
+  { label: "n8n", detail: "n8n workflows", path: work("automations") },
   { label: "LLM from scratch", detail: "Homer AI course", path: work("homer-ai") },
   { label: "EIP", detail: "Engineering Intelligence Platform", path: work("engineering-intelligence-platform") },
   { label: "Claude", detail: "iCode HQ", path: work("icode-hq") },

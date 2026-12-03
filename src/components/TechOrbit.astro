@@ -62,7 +62,7 @@ const place = (i: number) => {
       <picture class="orbit-poster">
         <source type="image/avif" srcset={srcset(poster.avif)} sizes={poster.sizes} />
         <source type="image/webp" srcset={srcset(poster.webp)} sizes={poster.sizes} />
-        <img src={url(largest.src)} alt={poster.alt} width={poster.width} height={poster.height} loading="eager" decoding="async" fetchpriority="high" />
+        <img src={url(largest.src)} alt={poster.alt} width={poster.width} height={poster.height} loading="eager" fetchpriority="high" />
       </picture>
       {video && (video.webm || video.mp4) && (
         <video class="orbit-video" data-orbit-video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" width={poster.width} height={poster.height}>
