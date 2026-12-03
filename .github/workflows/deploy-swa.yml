@@ -48,3 +48,10 @@ jobs:
           output_location: ''
           skip_app_build: true
           skip_api_build: true
+      # Check the live site, not the build: every image on every sitemap page
+      # must answer 200 with an image type. A broken image fails the run.
+      - name: Check images on the live site
+        if: steps.token.outputs.present == 'true'
+        run: |
+          sleep 30
+          node scripts/check-live-images.mjs https://icode.net
