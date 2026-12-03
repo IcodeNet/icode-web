@@ -13,9 +13,9 @@
 //   loads nothing until it plays, plays only while the stage is on screen and
 //   the tab is visible, and never plays with reduced motion. A radial mask
 //   fades the artwork's edges into the stage, so no rectangle shows.
-// - The orbit pauses while the pointer is over the stage, while focus is
-//   inside it, while it is offscreen and while the tab is hidden. Reduced
-//   motion keeps every badge still and clear of the head: two columns beside
+// - The orbit pauses while the pointer is over the stage, while keyboard
+//   focus is inside it (a tap's focus does not count), while it is offscreen
+//   and while the tab is hidden. Reduced motion keeps every badge still and clear of the head: two columns beside
 //   it on a wider stage, the plain list below it on a phone.
 // - The stage keeps its space from its aspect ratio, so nothing shifts when
 //   the script starts.
@@ -437,8 +437,15 @@ const place = (i: number) => {
       hover = false;
       update();
     });
+    // Only keyboard focus holds the ring still. A tap on a phone also focuses
+    // the link, and that focus survives a Back restore from the back-forward
+    // cache, which would leave the ring stopped with badges behind the head.
+    const keyboardFocus = () => {
+      const el = document.activeElement;
+      return !!el && stage.contains(el) && el.matches(":focus-visible");
+    };
     stage.addEventListener("focusin", () => {
-      focus = true;
+      focus = keyboardFocus();
       update();
     });
     stage.addEventListener("focusout", (e) => {
@@ -452,6 +459,13 @@ const place = (i: number) => {
       update();
     }).observe(stage);
     document.addEventListener("visibilitychange", update);
+    // Back to this page from the back-forward cache: start from a clean state.
+    window.addEventListener("pageshow", (e) => {
+      if (!e.persisted) return;
+      hover = false;
+      focus = keyboardFocus();
+      update();
+    });
     reduce.addEventListener("change", update);
 
     new ResizeObserver(() => {

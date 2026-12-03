@@ -213,3 +213,64 @@ test.describe("technology orbit without JavaScript", () => {
     await expect(stage(page).locator("picture img")).toBeVisible();
   });
 });
+
+// A tap on a phone focuses the badge link. Coming back to the page (Back,
+// including a restore from the back-forward cache) must leave the ring
+// turning, so the badges behind the head come round to be tapped.
+test.describe("technology orbit on a touch phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  // Tap the badge nearest the front, where nothing covers it.
+  const tapFront = async (page) => {
+    const i = await page.locator("[data-orbit-item]").evaluateAll((els) => {
+      const z = els.map((el) => Number(getComputedStyle(el).zIndex) || 0);
+      return z.indexOf(Math.max(...z));
+    });
+    const link = page.locator("[data-orbit-item]").nth(i).locator("a");
+    await link.tap({ force: true });
+    return link;
+  };
+
+  const moving = async (page) => {
+    await expect(page.locator("[data-orbit]")).toHaveAttribute("data-orbit-paused", "false");
+    const a = await positions(page);
+    await page.waitForTimeout(400);
+    expect(await positions(page)).not.toEqual(a);
+  };
+
+  test("a tap on a badge does not stop the ring", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    // Keep the page here so the state right after the tap can be read.
+    await page.locator("[data-orbit-item] a, a[data-orbit-item]").evaluateAll((els) =>
+      els.forEach((el) => el.addEventListener("click", (e) => e.preventDefault())));
+    const link = await tapFront(page);
+    await expect(link).toBeFocused();
+    await moving(page);
+  });
+
+  test("after following a badge and going Back, the ring turns again", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    await tapFront(page);
+    await page.waitForURL((u) => u.pathname !== "/");
+    await page.goBack();
+    await moving(page);
+  });
+
+  test("a restore from the back-forward cache resumes the ring", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    await page.locator("[data-orbit-item]").evaluateAll((els) =>
+      els.forEach((el) => el.addEventListener("click", (e) => e.preventDefault())));
+    const link = await tapFront(page);
+    await expect(link).toBeFocused();
+    // What a bfcache restore looks like to the page: pagehide, then pageshow
+    // with persisted, focus still on the badge that was tapped.
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    await moving(page);
+  });
+});
