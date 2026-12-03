@@ -347,6 +347,8 @@ const place = (i: number) => {
     // Still badges: half in a column left of the head and half right of it,
     // each clear of the head's full width, all in front and at full size.
     function placeStill() {
+      // On a phone the CSS shows the head above a plain list; leave its size to the CSS.
+      if (narrow.matches) { core.style.height = ""; return; }
       const w = stage.clientWidth, h = stage.clientHeight;
       if (!w || !h || !rx || !ry) return;
       const pad = 4, gap = 12, half = Math.ceil(n / 2);

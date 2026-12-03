@@ -149,6 +149,19 @@ test.describe("technology orbit", () => {
     expect(await positions(page)).toEqual(held);
   });
 
+  for (const width of [360, 390, 480]) {
+    test(`reduced motion keeps the head a readable size on a phone at ${width}px`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      await expect(page.locator("[data-orbit]")).toHaveAttribute("data-orbit-paused", "true");
+      const box = await page.locator("[data-orbit-core]").boundingBox();
+      // The phone layout sizes the head in CSS; it must not shrink to a thumbnail.
+      expect(box.height).toBeGreaterThan(150);
+      expect(await page.locator("[data-orbit-core]").evaluate((el) => el.style.height)).toBe("");
+    });
+  }
+
   for (const width of [360, 1280]) {
     test(`reduced motion keeps every badge still and in view, clear of the head, at ${width}px`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
