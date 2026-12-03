@@ -1,0 +1,61 @@
+---
+// The AI head artwork as a page figure. The artwork is on black, so it sits
+// on a dark panel: the page itself in the dark theme, and in the light theme
+// a rounded panel in the light theme's ink colour. A radial mask fades the
+// artwork's edges and a token glow sits behind it, so no rectangle shows.
+import { aiHead } from "../lib/hero-head";
+import { url } from "../lib/url";
+
+interface Props {
+  /** The figure's displayed width, for the browser's choice of file. */
+  sizes: string;
+}
+const { sizes } = Astro.props;
+const srcset = (list: { src: string; width: number }[]) => list.map((f) => `${url(f.src)} ${f.width}w`).join(", ");
+---
+<div class="head-panel" data-head-figure>
+  <picture>
+    <source type="image/avif" srcset={srcset(aiHead.avif)} sizes={sizes} />
+    <source type="image/webp" srcset={srcset(aiHead.webp)} sizes={sizes} />
+    <img src={url(aiHead.webp[aiHead.webp.length - 1].src)} alt={aiHead.alt} width={aiHead.width} height={aiHead.height} loading="eager" />
+  </picture>
+</div>
+
+<style>
+  .head-panel {
+    --head-glow: var(--ic-color-accent);
+    --head-halo: var(--ic-color-panel);
+    display: grid;
+    place-items: center;
+    padding: var(--ic-space-5);
+    background:
+      radial-gradient(closest-side, color-mix(in oklab, var(--head-glow) 22%, transparent), color-mix(in oklab, var(--head-glow) 8%, transparent) 55%, transparent),
+      radial-gradient(farthest-side, color-mix(in oklab, var(--head-halo) 55%, transparent), transparent);
+  }
+  :global(:root[data-theme="light"]) .head-panel {
+    --head-glow: color-mix(in oklab, var(--ic-color-accent) 45%, var(--ic-color-bg));
+    --head-halo: color-mix(in oklab, var(--ic-color-ink) 82%, var(--ic-color-bg));
+    background-color: var(--ic-color-ink);
+    border-radius: var(--ic-radius-2xl);
+    box-shadow: var(--ic-elevation-2);
+  }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) .head-panel {
+      --head-glow: color-mix(in oklab, var(--ic-color-accent) 45%, var(--ic-color-bg));
+      --head-halo: color-mix(in oklab, var(--ic-color-ink) 82%, var(--ic-color-bg));
+      background-color: var(--ic-color-ink);
+      border-radius: var(--ic-radius-2xl);
+      box-shadow: var(--ic-elevation-2);
+    }
+  }
+  picture {
+    display: block;
+    width: min(100%, 22em);
+    mask-image: radial-gradient(closest-side, black 58%, transparent 98%);
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

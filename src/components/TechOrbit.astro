@@ -1,0 +1,466 @@
+---
+// The homepage hero visual: an AI head at the centre, and technology badges
+// circling it on a wide, flat, tilted ellipse. Badges at the back are
+// smaller, fainter and behind the head; badges at the front are larger and in
+// front of it. The ring passes the head at chin height, so front badges cross
+// below the face.
+//
+// - Every badge is a real link to the page that shows that technology.
+//   Without JavaScript the badges are a plain list of the same links.
+// - The core is the head poster: a <picture> (AVIF, then WebP, each at
+//   several widths), loaded eagerly as the page's largest image. With a
+//   `video` too, a muted, looping clip is laid over the poster. The clip
+//   loads nothing until it plays, plays only while the stage is on screen and
+//   the tab is visible, and never plays with reduced motion. A radial mask
+//   fades the artwork's edges into the stage, so no rectangle shows.
+// - The orbit pauses while the pointer is over the stage, while focus is
+//   inside it, while it is offscreen and while the tab is hidden. Reduced
+//   motion keeps every badge still and clear of the head: two columns beside
+//   it on a wider stage, the plain list below it on a phone.
+// - The stage keeps its space from its aspect ratio, so nothing shifts when
+//   the script starts.
+import { orbitBadges, orbitPoint, orbitLook, orbitLayer, ORBIT_START } from "../lib/orbit";
+import { url } from "../lib/url";
+
+export interface PosterSource {
+  src: string;
+  /** The file's width in pixels, for srcset. */
+  width: number;
+}
+export interface CorePoster {
+  avif: PosterSource[];
+  webp: PosterSource[];
+  alt: string;
+  /** The artwork's full size, which sets its aspect ratio. */
+  width: number;
+  height: number;
+  /** The poster's displayed width, for the browser's choice of file. */
+  sizes: string;
+}
+export interface CoreVideo {
+  webm?: string;
+  mp4?: string;
+}
+interface Props {
+  poster: CorePoster;
+  video?: CoreVideo;
+}
+const { poster, video } = Astro.props;
+const srcset = (list: PosterSource[]) => list.map((f) => `${url(f.src)} ${f.width}w`).join(", ");
+const largest = [...poster.webp].sort((a, b) => b.width - a.width)[0];
+
+const n = orbitBadges.length;
+const place = (i: number) => {
+  const p = orbitPoint(i, n, ORBIT_START);
+  const look = orbitLook(p.depth);
+  return `--x: ${p.x.toFixed(3)}; --y: ${p.y.toFixed(3)}; --s: ${look.scale.toFixed(3)}; --o: ${look.opacity.toFixed(3)}; --z: ${orbitLayer(p.depth)}`;
+};
+---
+<div class="orbit" data-orbit>
+  <div class="orbit-stage" data-orbit-stage role="group" aria-label="Technologies we work with, each linked to the work that shows it">
+    <div class="orbit-core" data-orbit-core style={`aspect-ratio: ${poster.width} / ${poster.height}`}>
+      <picture class="orbit-poster">
+        <source type="image/avif" srcset={srcset(poster.avif)} sizes={poster.sizes} />
+        <source type="image/webp" srcset={srcset(poster.webp)} sizes={poster.sizes} />
+        <img src={url(largest.src)} alt={poster.alt} width={poster.width} height={poster.height} loading="eager" fetchpriority="high" />
+      </picture>
+      {video && (video.webm || video.mp4) && (
+        <video class="orbit-video" data-orbit-video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" width={poster.width} height={poster.height}>
+          {video.webm && <source src={url(video.webm)} type="video/webm" />}
+          {video.mp4 && <source src={url(video.mp4)} type="video/mp4" />}
+        </video>
+      )}
+    </div>
+    <ul class="orbit-badges" data-orbit-list>
+      {orbitBadges.map((b, i) => (
+        <li class="orbit-item" data-orbit-item style={place(i)}>
+          <a class="orbit-badge" href={url(b.path)} aria-label={`${b.label}: ${b.detail}`} title={b.detail}>{b.label}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .orbit {
+    width: 100%;
+    max-width: var(--ic-layout-prose-max);
+    margin-inline: auto;
+  }
+
+  /* Behind the stage, a soft glow made only from token colours: the accent
+     behind the head, a halo around it, both fading out. In the dark theme
+     the page shows through at the edges. The head artwork is on black, so
+     in the light theme the stage is a dark panel with rounded corners: the
+     light theme's ink colour, with the glow, the badges and the focus ring
+     mixed for a dark ground. */
+  .orbit-stage {
+    --orbit-glow: var(--ic-color-accent);
+    --orbit-halo: var(--ic-color-panel);
+    --orbit-badge-bg: var(--ic-color-panel);
+    --orbit-badge-ink: var(--ic-color-ink);
+    --orbit-badge-border: var(--ic-color-accent-border);
+    --orbit-badge-hover: var(--ic-color-accent);
+    --orbit-focus: var(--ic-color-focus);
+    display: grid;
+    justify-items: center;
+    gap: var(--ic-space-4);
+    padding-block: var(--ic-space-4);
+    background:
+      radial-gradient(closest-side, color-mix(in oklab, var(--orbit-glow) 22%, transparent), color-mix(in oklab, var(--orbit-glow) 8%, transparent) 55%, transparent),
+      radial-gradient(farthest-side, color-mix(in oklab, var(--orbit-halo) 55%, transparent), transparent);
+  }
+  :global(:root[data-theme="light"]) .orbit-stage {
+    --orbit-glow: color-mix(in oklab, var(--ic-color-accent) 45%, var(--ic-color-bg));
+    --orbit-halo: color-mix(in oklab, var(--ic-color-ink) 82%, var(--ic-color-bg));
+    --orbit-badge-bg: color-mix(in oklab, var(--ic-color-ink) 88%, var(--ic-color-bg));
+    --orbit-badge-ink: var(--ic-color-bg);
+    --orbit-badge-border: color-mix(in oklab, var(--orbit-glow) 65%, transparent);
+    --orbit-badge-hover: var(--orbit-glow);
+    --orbit-focus: var(--ic-color-bg);
+    background-color: var(--ic-color-ink);
+    border-radius: var(--ic-radius-2xl);
+    box-shadow: var(--ic-elevation-2);
+  }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) .orbit-stage {
+      --orbit-glow: color-mix(in oklab, var(--ic-color-accent) 45%, var(--ic-color-bg));
+      --orbit-halo: color-mix(in oklab, var(--ic-color-ink) 82%, var(--ic-color-bg));
+      --orbit-badge-bg: color-mix(in oklab, var(--ic-color-ink) 88%, var(--ic-color-bg));
+      --orbit-badge-ink: var(--ic-color-bg);
+      --orbit-badge-border: color-mix(in oklab, var(--orbit-glow) 65%, transparent);
+      --orbit-badge-hover: var(--orbit-glow);
+      --orbit-focus: var(--ic-color-bg);
+      background-color: var(--ic-color-ink);
+      border-radius: var(--ic-radius-2xl);
+      box-shadow: var(--ic-elevation-2);
+    }
+  }
+
+  /* Without JavaScript: the head above a plain, centred list of links.
+     The artwork sits on black; the radial mask fades its edges to nothing,
+     so it melts into the glow behind it. */
+  .orbit-core {
+    position: relative;
+    width: 50%;
+    mask-image: radial-gradient(closest-side, black 58%, transparent 98%);
+  }
+  .orbit-core > :global(*) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .orbit-poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .orbit-video {
+    position: absolute;
+    inset: 0;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity var(--ic-duration-base) ease;
+  }
+  [data-video="on"] .orbit-video {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .orbit-video {
+      display: none;
+    }
+  }
+  .orbit-badges {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ic-space-2);
+  }
+  .orbit-badge {
+    display: inline-block;
+    padding: var(--ic-space-1) var(--ic-space-3);
+    border: var(--ic-border-width) solid var(--orbit-badge-border);
+    border-radius: var(--ic-radius-pill);
+    background: var(--orbit-badge-bg);
+    color: var(--orbit-badge-ink);
+    font-size: var(--ic-text-xs);
+    font-weight: var(--ic-weight-medium);
+    line-height: var(--ic-leading-snug);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .orbit-badge:hover {
+    border-color: var(--orbit-badge-hover);
+    text-decoration: none;
+  }
+  .orbit-badge:focus-visible {
+    outline-color: var(--orbit-focus);
+    outline-offset: var(--ic-border-strong-width);
+    border-radius: var(--ic-radius-pill);
+  }
+  @media (min-width: 48rem) {
+    .orbit-badge {
+      font-size: var(--ic-text-sm);
+      padding: var(--ic-space-2) var(--ic-space-4);
+    }
+  }
+
+  /* With JavaScript: the orbit. The space is reserved by the aspect ratio, so
+     nothing moves when the script starts. --rx and --ry (the ring's radii)
+     and --cy (how far the head is raised above the ring's centre) are set
+     by the script to fit the stage. */
+  :global(.js) .orbit-stage {
+    display: block;
+    position: relative;
+    /* On a phone the ring uses the full screen width, past the page margin. */
+    margin-inline: calc(-1 * var(--ic-space-4));
+    padding-block: 0;
+    aspect-ratio: 4 / 5;
+    container-type: size;
+    --rx: 40cqw;
+    --ry: 13cqw;
+    --cy: 12cqh;
+  }
+  @media (min-width: 48rem) {
+    :global(.js) .orbit-stage {
+      margin-inline: 0;
+      aspect-ratio: 16 / 10;
+    }
+  }
+  /* Beside the headline the column is narrower, so the stage is taller. */
+  @media (min-width: 64rem) {
+    :global(.js) .orbit-stage {
+      aspect-ratio: 5 / 4;
+    }
+  }
+  :global(.js) .orbit-core {
+    position: absolute;
+    left: 50%;
+    top: calc(50% - var(--cy));
+    width: auto;
+    height: 62cqh;
+    translate: -50% -50%;
+    z-index: 5;
+    pointer-events: none;
+  }
+  @media (min-width: 48rem) {
+    :global(.js) .orbit-core {
+      height: 70cqh;
+    }
+  }
+  :global(.js) .orbit-badges {
+    display: block;
+  }
+  /* Tall enough that a badge at the back, scaled down, is still a 24 px target. */
+  :global(.js) .orbit-badge {
+    padding-block: var(--ic-space-2);
+  }
+  :global(.js) .orbit-item {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) translate(calc(var(--x) * var(--rx)), calc(var(--y) * var(--ry))) scale(var(--s));
+    opacity: var(--o);
+    z-index: var(--z);
+  }
+  /* Reduced motion on a phone: the head above the plain list of links, as
+     without JavaScript, so no badge ever sits behind the head. */
+  @media (prefers-reduced-motion: reduce) and (max-width: 47.99rem) {
+    :global(.js) .orbit-stage {
+      display: grid;
+      margin-inline: 0;
+      padding-block: var(--ic-space-4);
+      aspect-ratio: auto;
+      container-type: normal;
+    }
+    :global(.js) .orbit-core {
+      position: relative;
+      left: auto;
+      top: auto;
+      translate: none;
+      width: 60%;
+      height: auto;
+      z-index: auto;
+    }
+    :global(.js) .orbit-badges {
+      display: flex;
+    }
+    :global(.js) .orbit-item {
+      position: static;
+      transform: none;
+      opacity: 1;
+    }
+  }
+  :global(.js) .orbit-item:focus-within,
+  :global(.js) .orbit-item:hover {
+    opacity: 1;
+    z-index: 11;
+  }
+</style>
+
+<script>
+  import { orbitPoint, orbitLook, orbitLayer, ORBIT, ORBIT_START } from "../lib/orbit";
+
+  const root = document.querySelector<HTMLElement>("[data-orbit]");
+  if (root) {
+    const stage = root.querySelector<HTMLElement>("[data-orbit-stage]")!;
+    const core = root.querySelector<HTMLElement>("[data-orbit-core]")!;
+    const video = root.querySelector<HTMLVideoElement>("[data-orbit-video]");
+    const items = [...root.querySelectorAll<HTMLElement>("[data-orbit-item]")];
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const n = items.length;
+
+    let turn = ORBIT_START;
+    let hover = false, focus = false, seen = true;
+    let frame = 0, last = 0;
+    let rx = 0, ry = 0;
+    // Under reduced motion a phone shows the plain list (in CSS); a wider
+    // stage holds the badges still in two columns beside the head.
+    const narrow = matchMedia("(max-width: 47.99rem)");
+
+    // The widest flat ellipse that keeps every badge inside the stage. The
+    // ring is centred in the stage and the head is raised by --cy, so the
+    // ring meets the head at chin height.
+    function fit() {
+      const w = stage.clientWidth, h = stage.clientHeight;
+      if (!w || !h) return;
+      let bw = 0, bh = 0;
+      for (const it of items) {
+        bw = Math.max(bw, it.offsetWidth);
+        bh = Math.max(bh, it.offsetHeight);
+      }
+      const em = parseFloat(getComputedStyle(stage).fontSize) || 16;
+      const pad = 4, k = w < 30 * em ? ORBIT.flatNarrow : ORBIT.flat;
+      const c = Math.cos(ORBIT.roll), s = Math.abs(Math.sin(ORBIT.roll));
+      const cy = core.offsetHeight * ORBIT.drop;
+      const maxX = Math.max(0, w / 2 - bw / 2 - pad);
+      const maxY = Math.max(0, h / 2 - bh / 2 - pad);
+      rx = Math.min(maxX / Math.sqrt(c * c + k * k * s * s), maxY / Math.sqrt(s * s + k * k * c * c));
+      ry = rx * k;
+      stage.style.setProperty("--rx", `${rx.toFixed(1)}px`);
+      stage.style.setProperty("--ry", `${ry.toFixed(1)}px`);
+      stage.style.setProperty("--cy", `${cy.toFixed(1)}px`);
+    }
+
+    // Still badges: half in a column left of the head and half right of it,
+    // each clear of the head's full width, all in front and at full size.
+    function placeStill() {
+      // On a phone the CSS shows the head above a plain list; leave its size to the CSS.
+      if (narrow.matches) { core.style.height = ""; return; }
+      const w = stage.clientWidth, h = stage.clientHeight;
+      if (!w || !h || !rx || !ry) return;
+      const pad = 4, gap = 12, half = Math.ceil(n / 2);
+      // If the widest badge does not fit beside the head, the head shrinks.
+      core.style.height = "";
+      const bwMax = Math.max(...items.map((it) => it.offsetWidth));
+      const room = w / 2 - pad - gap - bwMax;
+      if (core.offsetWidth / 2 > room && room > 0) {
+        core.style.height = `${((2 * room * core.offsetHeight) / core.offsetWidth).toFixed(1)}px`;
+      }
+      const headHalf = core.offsetWidth / 2;
+      const raise = core.offsetHeight * ORBIT.drop;
+      const bh = Math.max(...items.map((it) => it.offsetHeight));
+      const step = Math.min((h - 2 * pad - bh) / (half - 1), bh * 2.4);
+      items.forEach((it, i) => {
+        const side = i < half ? -1 : 1, k = i < half ? i : i - half;
+        const bw = it.offsetWidth;
+        const x = side * Math.min(headHalf + gap + bw / 2, w / 2 - bw / 2 - pad);
+        const y = (k - (half - 1) / 2) * step - raise / 2;
+        it.style.setProperty("--x", (x / rx).toFixed(4));
+        it.style.setProperty("--y", (y / ry).toFixed(4));
+        it.style.setProperty("--s", "1");
+        it.style.setProperty("--o", "1");
+        it.style.setProperty("--z", "10");
+      });
+    }
+
+    function place() {
+      if (reduce.matches) return placeStill();
+      core.style.height = "";
+      items.forEach((it, i) => {
+        const p = orbitPoint(i, n, turn);
+        const look = orbitLook(p.depth);
+        it.style.setProperty("--x", p.x.toFixed(4));
+        it.style.setProperty("--y", p.y.toFixed(4));
+        it.style.setProperty("--s", look.scale.toFixed(3));
+        it.style.setProperty("--o", look.opacity.toFixed(3));
+        it.style.setProperty("--z", String(orbitLayer(p.depth)));
+      });
+    }
+
+    const visible = () => seen && !document.hidden;
+    const running = () => !reduce.matches && !hover && !focus && visible();
+
+    function tick(now: number) {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      turn += (dt * 2 * Math.PI) / ORBIT.period;
+      place();
+      frame = requestAnimationFrame(tick);
+    }
+
+    function update() {
+      const go = running();
+      root!.dataset.orbitPaused = String(!go);
+      if (reduce.matches) {
+        turn = ORBIT_START;
+        place();
+      }
+      if (go && !frame) {
+        last = 0;
+        frame = requestAnimationFrame(tick);
+      } else if (!go && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      // The head clip plays only on screen, in a visible tab, without reduced motion.
+      if (video) {
+        if (!reduce.matches && visible()) video.play().catch(() => {});
+        else video.pause();
+      }
+    }
+
+    if (video) {
+      video.addEventListener("playing", () => (root.dataset.video = "on"));
+      video.addEventListener("error", () => delete root.dataset.video, true);
+    }
+
+    stage.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse" || e.pointerType === "pen") {
+        hover = true;
+        update();
+      }
+    });
+    stage.addEventListener("pointerleave", () => {
+      hover = false;
+      update();
+    });
+    stage.addEventListener("focusin", () => {
+      focus = true;
+      update();
+    });
+    stage.addEventListener("focusout", (e) => {
+      if (!stage.contains(e.relatedTarget as Node | null)) {
+        focus = false;
+        update();
+      }
+    });
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      update();
+    }).observe(stage);
+    document.addEventListener("visibilitychange", update);
+    reduce.addEventListener("change", update);
+
+    new ResizeObserver(() => {
+      fit();
+      place();
+    }).observe(stage);
+    narrow.addEventListener("change", place);
+    fit();
+    place();
+    update();
+  }
+</script>

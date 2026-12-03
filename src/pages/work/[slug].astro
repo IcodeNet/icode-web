@@ -6,7 +6,7 @@ import { url } from "../../lib/url";
 import Video from "../../components/Video.astro";
 import Illustration from "../../components/Illustration.astro";
 import Shot from "../../components/Shot.astro";
-import Humanoid from "../../components/Humanoid.astro";
+import AiHeadFigure from "../../components/AiHeadFigure.astro";
 import LiquidityDemo from "../../components/LiquidityDemo.astro";
 import InterestDemo from "../../components/InterestDemo.astro";
 import ProductLogo from "../../components/ProductLogo.astro";
@@ -33,9 +33,9 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
         </ul>
       )}
     </div>
-    {item.figure === "humanoid" && (
-      <div class="figure reveal">
-        <Humanoid label="Illustration: a head in profile, human at the front and AI machinery at the back, sending out passages that each carry a citation" />
+    {item.figure === "ai-head" && (
+      <div class="figure">
+        <AiHeadFigure sizes="(min-width: 48rem) 22em, 80vw" />
       </div>
     )}
   </section>
