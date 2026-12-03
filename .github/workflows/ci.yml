@@ -1,8 +1,14 @@
 name: CI
 on:
+  # Every branch push runs CI, so a PR gets checks from its branch push even
+  # when GitHub does not deliver the pull_request event. workflow_dispatch adds
+  # a Run workflow button for any branch.
   push:
-    branches: [main]
-  pull_request:
+    branches: ['**']
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
