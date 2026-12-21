@@ -10,8 +10,7 @@ test.describe("AI assurance page", () => {
   test("shows the offer, with no unconfirmed price", async ({ page }) => {
     await page.goto("/ai-assurance/");
     await expect(page.getByRole("heading", { level: 2, name: "AI Engineering Assurance Audit" })).toBeVisible();
-    await expect(page.locator("[data-price]")).toHaveText("Price on request");
-    await expect(page.locator("main")).not.toContainText("£");
+    await expect(page.locator("[data-price]")).toHaveText("From £4,500 + VAT");
   });
 
   test("does not name the audited project, and links the proof", async ({ page }) => {
