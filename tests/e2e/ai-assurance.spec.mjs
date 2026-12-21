@@ -18,6 +18,7 @@ test.describe("AI assurance page", () => {
     await page.goto("/ai-assurance/");
     const main = page.locator("main");
     await expect(main).not.toContainText(/smolagents|hugging ?face/i);
+    await expect(main).not.toContainText(/write and run their own code|AI-written code/i);
     await expect(main.getByRole("link", { name: "Read the book: Building Trustworthy AI Agents" })).toHaveAttribute("href", "https://icodenet.github.io/enterprise-sovereign-hub/");
     await expect(main.getByRole("link", { name: "EIP on GitHub" })).toHaveAttribute("href", "https://github.com/IcodeNet/icode-engineering-intelligence-platform");
     await expect(main.locator('a[href$="/contact/"]').first()).toBeVisible();

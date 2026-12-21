@@ -21,16 +21,16 @@ const checks = [
 ];
 
 const sample = [
-  "We ran the audit on a widely used open-source library for building AI agents, including agents that write and run their own code.",
-  "The checks are fixed rules, with no AI model, so the same run gives the same result. They found no secrets across the whole codebase.",
-  "The most complex code in the project is the part that keeps AI-written code in check. We recommend more tests and smaller functions there.",
+  "We ran the audit on an open-source AI agent library.",
+  "The checks are fixed rules, with no AI model, so the same run gives the same result. They found no passwords or keys left in the code.",
+  "We found where the code is hardest to change safely, and recommend more tests and smaller functions there.",
   "The routes that can run untrusted code are switched off by default, which is good practice. We recommend naming an expert reviewer for those files.",
 ];
 
 const steps = [
   { name: "Agree the scope", text: "A short call to choose the repositories and agree a policy: the house rules your code is checked against. Where possible, the checks run inside your own GitHub, so your code stays in your environment." },
   { name: "Run the checks", text: "We run our tools on your code and on recent changes, then read every finding ourselves, so the report holds only what is real." },
-  { name: "Review and plan", text: "You get the report and the fix list, then the findings call. If you want, we leave the checks running on every pull request, in advice-only mode first." },
+  { name: "Review and plan", text: "You get the report and the fix list, then the findings call. If you want, we leave the checks running on every proposed code change (pull request), giving advice only at first." },
 ];
 ---
 <Base title="AI Engineering Assurance Audit" description="AI adoption done safely: a fixed-price audit of the code behind your AI, with a plain-English report, a findings call and a prioritised fix list.">
@@ -38,7 +38,7 @@ const steps = [
     <div class="intro">
       <p class="label">AI assurance</p>
       <h1 class="headline">Adopt AI safely, with proof</h1>
-      <p class="subhead">We help organisations adopt AI with evals and governance built in, so you can show what your AI does, what it may not do and who approved it.</p>
+      <p class="subhead">We help organisations adopt AI with evals (repeatable tests of what an AI system does) and governance built in, so you can show what your AI does, what it may not do and who approved it.</p>
       <p class="lead">For councils, law firms, hotels and finance teams that want the benefits of AI without the surprises. A senior team, assembled for your work, does the checking and stays with you through the fixes.</p>
       <div class="actions">
         <a class="button button-primary" href={url("/contact/")}>Ask about an audit</a>
@@ -50,7 +50,7 @@ const steps = [
   <section class="section band" aria-labelledby="offer">
     <div class="wrap reveal stack">
       <div class="section-head">
-        <p class="kicker">Fixed price</p>
+        <p class="kicker">One offer</p>
         <h2 id="offer">AI Engineering Assurance Audit</h2>
         <p class="lead">An independent check of the code behind your AI system or AI-assisted software: is it governed, is it safe and can your team keep it that way?</p>
       </div>
@@ -93,7 +93,7 @@ const steps = [
 
       <article class="tile proof">
         <h3>Eunomia: a governed AI assistant</h3>
-        <p>Eunomia is our worked example of an AI assistant built for regulated settings. Every message passes an input check and a policy decision, risky actions wait for a person to approve them, each answer is checked before it is shown, and everything is recorded for audit.</p>
+        <p>Eunomia is our worked example, with fictional data, of an AI assistant built for regulated settings. Every message passes an input check and a policy decision, risky actions wait for a person to approve them, each answer is checked before it is shown, and everything is recorded for audit.</p>
         <p>The ideas behind it are written up in our free book, Building Trustworthy AI Agents.</p>
         <div class="actions">
           <a class="button button-quiet" href={BOOK}>Read the book: Building Trustworthy AI Agents</a>
@@ -104,7 +104,7 @@ const steps = [
       <article class="tile proof">
         <h3>A 15-lesson course on LangChain and LangGraph</h3>
         <p>Our hands-on course takes Python developers from a first model call to a support agent that combines retrieval, tools, memory and human approval. LangChain and LangGraph are widely used libraries for building AI applications and agents.</p>
-        <p>Every lesson has working code and automated tests. It runs on a free model on your own computers, so nothing is sent to an outside AI service. We run it as a corporate workshop for engineering teams.</p>
+        <p>Every lesson has working code and automated tests. It runs on a free model on your own computers, so nothing needs to be sent to an outside AI service. It is available as a workshop for engineering teams on request.</p>
         <div class="actions">
           <a class="text-link" href={url("/training/")}>See our training formats ›</a>
         </div>
@@ -112,7 +112,7 @@ const steps = [
 
       <article class="tile proof">
         <h3>Open-source tools</h3>
-        <p>The audit runs on our Engineering Intelligence Platform (EIP), which is public on GitHub. It checks every proposed change against a team's written rules and labels its risk. Its optional AI reviewer only gives advice, and people stay in charge of what ships.</p>
+        <p>The audit runs on our Engineering Intelligence Platform (EIP), which is public on GitHub. Its built-in checks look for passwords and keys left in code, overly complex code and missing governance files, and we add a written audit policy that flags risky code patterns. It checks every proposed change against a team's written rules and labels its risk. Its optional AI reviewer only gives advice, and people stay in charge of what ships.</p>
         <div class="actions">
           <a class="button button-quiet" href={EIP_REPO}>EIP on GitHub</a>
           <a class="text-link" href={url("/open-source/")}>All our open-source tools ›</a>
