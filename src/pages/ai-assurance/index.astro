@@ -1,8 +1,9 @@
 ---
-import Base from "../layouts/Base.astro";
-import Closing from "../components/Closing.astro";
-import { url } from "../lib/url";
-import { AUDIT_OFFER, priceLine } from "../lib/offer";
+import Base from "../../layouts/Base.astro";
+import Closing from "../../components/Closing.astro";
+import { url } from "../../lib/url";
+import { AUDIT_OFFER, priceLine } from "../../lib/offer";
+import { PDF_PATH } from "../../lib/sample-audit";
 
 const BOOK = "https://icodenet.github.io/enterprise-sovereign-hub/";
 const EIP_REPO = "https://github.com/IcodeNet/icode-engineering-intelligence-platform";
@@ -21,10 +22,10 @@ const checks = [
 ];
 
 const sample = [
-  "We ran the audit on an open-source AI agent library.",
-  "The checks are fixed rules, with no AI model, so the same run gives the same result. They found no passwords or keys left in the code.",
-  "We found where the code is hardest to change safely, and recommend more tests and smaller functions there.",
-  "The routes that can run untrusted code are switched off by default, which is good practice. We recommend naming an expert reviewer for those files.",
+  "We ran the audit on our own open-source AI Software Factory, the same way we would run it on yours, fixed the cheap findings the same day and ran it again. The report shows the before and after, with what found each problem.",
+  "The checks are fixed rules, with no AI model, so the same run gives the same result. They found no real passwords or keys left in the code.",
+  "What is still open is ranked by priority, each finding with what to do about it, and the report says plainly what the audit does not cover.",
+  "It is a self-audit: we wrote both the tool and the code, and the report says so.",
 ];
 
 const steps = [
@@ -80,15 +81,14 @@ const steps = [
       </div>
 
       <article class="tile proof">
-        <h3>A sample audit</h3>
+        <h3>A sample audit: the AI Software Factory</h3>
         <ul class="facts">
           {sample.map((s) => <li>{s}</li>)}
         </ul>
-        {AUDIT_OFFER.sampleAuditUrl ? (
-          <p><a class="button button-quiet" href={AUDIT_OFFER.sampleAuditUrl}>Read the sample audit report</a></p>
-        ) : (
-          <p>The full sample report is available on request: <a href={url("/contact/")}>ask us for the sample audit report</a>.</p>
-        )}
+        <div class="actions">
+          <a class="button button-quiet" href={url(AUDIT_OFFER.sampleAuditUrl)}>Read the sample audit report</a>
+          <a class="text-link" href={url(PDF_PATH)} download>Download the sample audit as a PDF ›</a>
+        </div>
       </article>
 
       <article class="tile proof">

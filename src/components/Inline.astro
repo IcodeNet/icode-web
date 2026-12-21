@@ -1,0 +1,6 @@
+---
+// Text with `code` written between backticks, rendered with <code>.
+interface Props { text: string }
+const parts = Astro.props.text.split("`");
+---
+{parts.map((p, i) => (i % 2 ? <code>{p}</code> : p))}

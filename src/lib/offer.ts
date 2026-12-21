@@ -7,13 +7,12 @@
  * page shows "From £4,500 + VAT". Set `priceFrom` to null to show "Price on
  * request" instead.
  *
- * TODO(owner): approve publishing the sample audit. While `sampleAuditUrl` is
- * null the page describes the sample without naming the project it was run on,
- * and offers it on request instead of linking to it.
+ * Sample audit: the report on iCode's own AI Software Factory, published at
+ * `sampleAuditUrl`. Its text is in src/lib/sample-audit.ts.
  */
-export const AUDIT_OFFER: { priceFrom: string | null; sampleAuditUrl: string | null } = {
+export const AUDIT_OFFER: { priceFrom: string | null; sampleAuditUrl: string } = {
   priceFrom: "£4,500",
-  sampleAuditUrl: null,
+  sampleAuditUrl: "/ai-assurance/sample-report/",
 };
 
 /** The price line shown on the page: the confirmed "from" price, or "Price on request". */

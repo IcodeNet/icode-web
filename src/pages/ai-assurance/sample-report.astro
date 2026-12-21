@@ -1,0 +1,308 @@
+---
+import Base from "../../layouts/Base.astro";
+import Inline from "../../components/Inline.astro";
+import { url } from "../../lib/url";
+import { priceLine } from "../../lib/offer";
+import { report, PDF_PATH, REPO_URL } from "../../lib/sample-audit";
+
+const pdf = url(PDF_PATH);
+---
+<Base title={report.title} description={report.description}>
+  <article class="wrap report">
+    <header class="page-hero">
+      <p class="crumbs"><a href={url("/ai-assurance/")}>AI assurance</a> / Sample report</p>
+      <img class="print-logo" src={url("/brand/lockup-light.svg")} alt="iCode.net" width="270" height="64" />
+      <h1 class="headline">{report.title}</h1>
+      <p class="lead"><Inline text={report.intro} /></p>
+      <dl class="meta">
+        <div><dt>Date</dt><dd><time datetime={report.dateIso}>{report.date}</time></dd></div>
+        <div><dt>Commits audited</dt><dd><a href={report.commitBeforeUrl}><code>{report.commitBefore}</code></a> (before) and <a href={report.commitUrl}><code>{report.commit}</code></a> (after)</dd></div>
+        <div><dt>Kind of audit</dt><dd>Self-audit of iCode's own open-source project</dd></div>
+      </dl>
+      <p class="note"><Inline text={report.selfAudit} /></p>
+      <div class="actions no-print">
+        <a class="button button-primary" href={pdf} download>Download the PDF</a>
+        <a class="button button-quiet" href={url("/ai-assurance/")}>About the audit</a>
+      </div>
+    </header>
+
+    <section class="part" aria-labelledby="fixed">
+      <h2 id="fixed">Found, then fixed</h2>
+      <p class="lead"><Inline text={report.fixedIntro} /></p>
+      <table class="stack fixed" role="table">
+        <caption class="visually-hidden">Problems the first run found, which tool or check found each, what was done and how we checked it</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">What the first run found</th>
+            <th scope="col" role="columnheader">Found by</th>
+            <th scope="col" role="columnheader">What was done</th>
+            <th scope="col" role="columnheader">How we checked it</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {report.fixed.map((f) => (
+            <tr role="row">
+              <th scope="row" role="rowheader" data-label="What the first run found"><strong><Inline text={f.title} /></strong> <span class="plain"><Inline text={f.detail} /></span></th>
+              <td role="cell" data-label="Found by"><Inline text={f.foundBy} /></td>
+              <td role="cell" data-label="What was done"><Inline text={f.done} /></td>
+              <td role="cell" data-label="How we checked it"><Inline text={f.checked} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p><Inline text={report.fixedOutro} /></p>
+    </section>
+
+    <section class="part" aria-labelledby="audited">
+      <h2 id="audited">What was audited</h2>
+      <dl class="facts-list">
+        {report.audited.map(([term, text]) => (
+          <div><dt>{term}</dt><dd><Inline text={text} /></dd></div>
+        ))}
+      </dl>
+      <p>The project is public: <a href={REPO_URL}>IcodeNet/ai-software-factory on GitHub</a>.</p>
+    </section>
+
+    <section class="part" aria-labelledby="findings">
+      <h2 id="findings">Still open</h2>
+      <p class="lead"><Inline text={report.findingsIntro} /></p>
+      <table class="stack findings" role="table">
+        <caption class="visually-hidden">Open findings in order of priority, with the EIP severity and what to do</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">#</th>
+            <th scope="col" role="columnheader">Finding</th>
+            <th scope="col" role="columnheader">EIP severity</th>
+            <th scope="col" role="columnheader">Priority</th>
+            <th scope="col" role="columnheader">What to do</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {report.findings.map((f) => (
+            <tr role="row" data-finding={f.n}>
+              <td role="cell" data-label="Finding number">{f.n}</td>
+              <td role="cell" data-label="Finding"><strong><Inline text={f.title} /></strong> <Inline text={f.detail} /></td>
+              <td role="cell" data-label="EIP severity"><Inline text={f.severity} /></td>
+              <td role="cell" data-label="Priority"><span class={`priority priority-${f.priority.toLowerCase()}`}>{f.priority}</span></td>
+              <td role="cell" data-label="What to do"><Inline text={f.action} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="part" aria-labelledby="strengths">
+      <h2 id="strengths">Strengths</h2>
+      <p class="lead">{report.strengthsIntro}</p>
+      <ul class="bullets">
+        {report.strengths.map((s) => <li><Inline text={s} /></li>)}
+      </ul>
+    </section>
+
+    <section class="part" aria-labelledby="results">
+      <h2 id="results">Results in numbers</h2>
+      <p class="lead">{report.resultsIntro}</p>
+      <table class="stack results" role="table">
+        <caption class="visually-hidden">Results of the first run and the second run</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Measure</th>
+            <th scope="col" role="columnheader">First run, <code>{report.commitBefore}</code> (before)</th>
+            <th scope="col" role="columnheader">Second run, <code>{report.commit}</code> (after)</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {report.results.map(([row, before, after]) => (
+            <tr role="row">
+              <th scope="row" role="rowheader" data-label="Measure">{row}</th>
+              <td role="cell" data-label="Before">{before}</td>
+              <td role="cell" data-label="After">{after}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {report.resultsOutro.map((t) => <p><Inline text={t} /></p>)}
+    </section>
+
+    <section class="part" aria-labelledby="limits">
+      <h2 id="limits">Limits: what this does not show</h2>
+      <ul class="bullets">
+        {report.limits.map((s) => <li><Inline text={s} /></li>)}
+      </ul>
+    </section>
+
+    <section class="part" aria-labelledby="method">
+      <h2 id="method">How this audit was made</h2>
+      <p><Inline text={report.methodIntro} /></p>
+      <ol class="bullets">
+        {report.method.map((s) => <li><Inline text={s} /></li>)}
+      </ol>
+      {report.methodOutro.map((t) => <p><Inline text={t} /></p>)}
+      <p>Terms used in this report:</p>
+      <dl class="facts-list">
+        {report.glossary.map(([term, text]) => (
+          <div><dt>{term}</dt><dd><Inline text={text} /></dd></div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="part" aria-labelledby="reproduce">
+      <h2 id="reproduce">Versions, and how to repeat this audit</h2>
+      <ul class="bullets">
+        {report.versions.map((s) => <li><Inline text={s} /></li>)}
+      </ul>
+      <p><Inline text={report.reproduceIntro} /></p>
+      <ol class="bullets">
+        {report.reproduce.map((s) => <li><Inline text={s} /></li>)}
+      </ol>
+      <p><Inline text={report.reproduceOutro} /></p>
+      <p>{report.repoNote} <a href={REPO_URL}>IcodeNet/ai-software-factory on GitHub</a>.</p>
+    </section>
+
+    <section class="part cta" aria-labelledby="cta">
+      <h2 id="cta">Have us audit your code</h2>
+      <p class="lead"><Inline text={report.runIntro} /></p>
+      <p><strong>{priceLine()}</strong></p>
+      <div class="actions no-print">
+        <a class="button button-primary" href={url("/ai-assurance/")}>See the AI Engineering Assurance Audit</a>
+        <a class="button button-quiet" href={pdf} download>Download the PDF</a>
+      </div>
+      <p class="print-only">icode.net/ai-assurance/ · byron@icode.net</p>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .report {
+    padding-bottom: var(--ic-space-8);
+  }
+  .part {
+    display: grid;
+    gap: var(--ic-space-4);
+    padding-block: var(--ic-space-6);
+    border-top: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  .part > p,
+  .bullets,
+  .facts-list {
+    max-width: var(--ic-layout-prose-max);
+  }
+  .meta,
+  .facts-list {
+    display: grid;
+    gap: var(--ic-space-3);
+  }
+  .meta div,
+  .facts-list div {
+    display: grid;
+    gap: var(--ic-space-1);
+  }
+  dt {
+    font-weight: var(--ic-weight-bold);
+    color: var(--ic-color-ink);
+  }
+  dd {
+    margin: 0;
+    color: var(--ic-color-soft);
+  }
+  .note {
+    max-width: var(--ic-layout-prose-max);
+    padding: var(--ic-space-4);
+    border: var(--ic-border-width) solid var(--ic-color-hairline);
+    border-radius: var(--ic-radius-lg);
+    background: var(--ic-color-panel-2);
+    color: var(--ic-color-soft);
+  }
+  .bullets {
+    padding-left: var(--ic-space-5);
+    display: grid;
+    gap: var(--ic-space-3);
+    color: var(--ic-color-soft);
+  }
+  .priority {
+    font-weight: var(--ic-weight-bold);
+    color: var(--ic-color-ink);
+  }
+  code {
+    overflow-wrap: anywhere;
+  }
+
+  /* Tables: stacked cards at phone width, a table from 48rem. */
+  .stack,
+  .stack tbody,
+  .stack tr,
+  .stack td,
+  .stack th[scope="row"] {
+    display: block;
+  }
+  .stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stack tr {
+    margin-bottom: var(--ic-space-4);
+    padding: var(--ic-space-4);
+    background: var(--ic-color-panel-2);
+    border: var(--ic-border-width) solid var(--ic-color-hairline);
+    border-radius: var(--ic-radius-lg);
+  }
+  .stack td,
+  .stack th[scope="row"] {
+    padding: var(--ic-space-2) 0;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+  .stack td::before,
+  .stack th[scope="row"]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--ic-text-xs);
+    font-weight: var(--ic-weight-bold);
+    color: var(--ic-color-ink);
+  }
+  .stack th[scope="row"] {
+    text-align: left;
+    font-weight: var(--ic-weight-regular);
+    color: var(--ic-color-soft);
+  }
+  .plain {
+    color: var(--ic-color-soft);
+  }
+  @media (min-width: 64rem) {
+    .stack {
+      display: table;
+    }
+    .stack thead {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      display: table-header-group;
+    }
+    .stack tbody {
+      display: table-row-group;
+    }
+    .stack tr {
+      display: table-row;
+      margin: 0;
+      padding: 0;
+      background: none;
+      border: 0;
+      border-radius: 0;
+    }
+    .stack td,
+    .stack th[scope="row"] {
+      display: table-cell;
+      padding: var(--ic-space-3);
+      border-bottom: var(--ic-border-width) solid var(--ic-color-hairline);
+    }
+    .stack td::before,
+    .stack th[scope="row"]::before {
+      display: none;
+    }
+  }
+</style>

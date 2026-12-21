@@ -14,7 +14,8 @@
     "test": "npm run test:tokens && npm run build && npm run test:links && npm run test:structure && npm run test:e2e",
     "tokens:vendor": "node scripts/vendor-tokens.mjs",
     "brand": "node scripts/brand.mjs",
-    "test:live-images": "node scripts/check-live-images.mjs"
+    "test:live-images": "node scripts/check-live-images.mjs",
+    "build:pdf": "node scripts/build-report-pdf.mjs"
   },
   "repository": {
     "type": "git",
