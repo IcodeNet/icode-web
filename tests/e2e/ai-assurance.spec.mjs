@@ -28,3 +28,38 @@ test.describe("AI assurance page", () => {
     await expect(page.locator("footer").getByRole("link", { name: "AI assurance audit" })).toHaveAttribute("href", /\/ai-assurance\/$/);
   });
 });
+
+test.describe("AI assurance entry points", () => {
+  test.use({ viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
+
+  test("the home page links to the audit from the hero and its own section, with the price from offer.ts", async ({ page }) => {
+    const { priceLine } = await import("../../src/lib/offer.ts");
+    await page.goto("/");
+    const hero = page.locator('[data-assurance-entry="hero"]');
+    await expect(hero).toHaveAttribute("href", /\/ai-assurance\/$/);
+    await expect(hero).toContainText(priceLine().replace("From ", "from ").replace(" + VAT", ""));
+    const section = page.locator('[data-assurance-entry="home-section"]');
+    await expect(section).toHaveAttribute("href", /\/ai-assurance\/$/);
+    await expect(page.locator("[data-price]")).toHaveText(priceLine());
+    await section.click();
+    await expect(page).toHaveURL(/\/ai-assurance\/$/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
+  test("the home page has no sideways scrolling at 360 px", async ({ page }) => {
+    await page.goto("/");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
+  test("the services page links to the audit, with the price from offer.ts", async ({ page }) => {
+    const { priceLine } = await import("../../src/lib/offer.ts");
+    await page.goto("/services/");
+    const link = page.locator('[data-assurance-entry="services"]');
+    await expect(link).toHaveAttribute("href", /\/ai-assurance\/$/);
+    await expect(page.locator("[data-price]")).toHaveText(priceLine());
+    await link.click();
+    await expect(page).toHaveURL(/\/ai-assurance\/$/);
+    await page.goto("/services/");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+});
