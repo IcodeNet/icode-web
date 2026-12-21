@@ -1,5 +1,5 @@
-// The AI assurance page: it shows the one fixed-price offer, shows no price
-// until the owner confirms one, does not name the project the sample audit was
+// The AI assurance page: it shows the one fixed-price offer with the
+// starting price the owner confirmed, does not name the project the sample audit was
 // run on, links the book and EIP, and is reachable from the footer. axe and
 // sideways scrolling on every page are covered by pages.spec.mjs.
 import { test, expect } from "@playwright/test";
