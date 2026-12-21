@@ -42,6 +42,14 @@ test("static web app config leaves file URLs without a trailing slash", () => {
   assert.notEqual(config.trailingSlash, "always");
 });
 
+// Azure Static Web Apps serves file types it does not know as application/octet-stream. AVIF is
+// not on its list, so without this line every .avif picture is sent with the wrong type, and the
+// deploy's live image check (scripts/check-live-images.mjs) fails.
+test("static web app config serves .avif pictures as image/avif", () => {
+  const config = JSON.parse(readFileSync("dist/staticwebapp.config.json", "utf8"));
+  assert.equal(config.mimeTypes?.[".avif"], "image/avif");
+});
+
 // Search results cut descriptions at about 160 characters, and every page
 // needs its own title so results and browser tabs can be told apart.
 const unescape = (s) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
