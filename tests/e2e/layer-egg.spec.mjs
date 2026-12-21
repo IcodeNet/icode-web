@@ -110,6 +110,10 @@ for (const width of [360, 1280]) {
 }
 
 test("the citations layer points at the RAG service, and the wheel guard lapses after a pause", async ({ page }) => {
+  // This test is about the wheel guard, not the 3D view. Pressing the stage starts loading the 3D
+  // view; with two tests sharing the CI machine, rendering it in software held up the guard's
+  // 1.5-second timer (issue #55). Without WebGL the stage stays a picture and the timer runs freely.
+  await page.addInitScript(noWebgl);
   await page.goto("/explore/");
   const egg = page.locator('[data-egg="rag"]');
   const links = egg.locator('[data-egg-layer="answer"] .egg-help a');

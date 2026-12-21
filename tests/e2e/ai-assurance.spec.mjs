@@ -7,7 +7,7 @@ import { test, expect } from "@playwright/test";
 test.describe("AI assurance page", () => {
   test.use({ viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
 
-  test("shows the offer, with no unconfirmed price", async ({ page }) => {
+  test("shows the offer, with its confirmed starting price", async ({ page }) => {
     await page.goto("/ai-assurance/");
     await expect(page.getByRole("heading", { level: 2, name: "AI Engineering Assurance Audit" })).toBeVisible();
     await expect(page.locator("[data-price]")).toHaveText("From £4,500 + VAT");
