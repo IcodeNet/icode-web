@@ -147,7 +147,7 @@ export const report = {
       n: 4,
       title: "Test files with deliberately fake credentials trip the secret scan.",
       detail:
-        "EIP flagged 3 lines in test files, as in the first run: a fake private-key header (in `src/gateway/review.test.ts`, 2 lines, rated Blocker) and a fake web token (in `src/events/otel-mapping.test.ts`, 1 line, rated Minor). We read each one. They are made-up test values, not real credentials, so they are false positives. But they will keep tripping scanners, including the GitHub scanning that is now on, and the project's own list of test files that hold fake secrets is read only by its commit check, not by EIP or GitHub.",
+        "EIP flagged 3 lines in test files, as in the first run: a fake private-key header (in `src/gateway/review.test.ts`, 2 lines, rated Blocker) and a fake web token (in `src/events/otel-mapping.test.ts`, 1 line, rated Minor). We read each one. They are made-up test values, not real credentials, so they are false positives. But they will keep tripping scanners, including the GitHub scanning that is now on, and only one of the two files is on the project's own list of files that hold fake secrets, a list read only by its commit check, not by EIP or GitHub.",
       severity: "Blocker (2) and Minor (1), all false positives",
       priority: "Low",
       action:
