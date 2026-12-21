@@ -21,7 +21,9 @@ npm test          # tokens-only check, build, link check, Playwright and axe
 |---|---|
 | `src/pages/` | One file per route; services, work and insights pages are generated |
 | `src/lib/content.ts` | Levels, services, engagement steps, case studies and clients |
-| `src/lib/offer.ts` | The AI Engineering Assurance Audit on `/ai-assurance/`: its starting price (£4,500 plus VAT) and the sample-report link, which stays empty until the owner approves publishing it. The home page (hero link and a section after the services) and `/services/` link to it, with the price read from this file |
+| `src/lib/offer.ts` | The AI Engineering Assurance Audit on `/ai-assurance/`: its starting price (£4,500 plus VAT) and the link to the sample report. The home page (hero link and a section after the services) and `/services/` link to it, with the price read from this file |
+| `src/lib/sample-audit.ts` | All the text of the sample audit report (`/ai-assurance/sample-report/`, built by `src/pages/ai-assurance/sample-report.astro`) and of its PDF |
+| `public/downloads/` | The sample audit PDF, generated and committed (see below) |
 | `src/content/insights/` | Articles in Markdown |
 | `src/components/` | Header, footer, logo, the trace and other shared pieces |
 | `src/styles/site.css` | Global styles, built from `--ic-*` tokens only |
@@ -33,6 +35,17 @@ npm test          # tokens-only check, build, link check, Playwright and axe
 - Colours, type and spacing come from `@icodenet/icode-design-tokens`. `tests/tokens-only.test.mjs` fails on raw colours or px/rem lengths in site CSS.
 - Every page passes axe (no serious or critical issues) at 360 px and 1280 px, in dark and light, with no sideways scrolling at 360 px.
 - The site works without JavaScript. The only scripts are the theme preference and its control.
+
+## Sample audit report and PDF
+
+The report is the audit of iCode's own AI Software Factory. Its text is in one file, `src/lib/sample-audit.ts`; the page `/ai-assurance/sample-report/` and the PDF both read it. When the text changes, rebuild the PDF and commit it with the text:
+
+```sh
+npm run build        # builds the page
+npm run build:pdf    # scripts/build-report-pdf.mjs: prints the built page to public/downloads/icode-sample-audit-software-factory.pdf
+```
+
+The PDF is text-based and tagged, A4, light theme, with the logo and page numbers. The print rules (no navigation or footer, links written out as text) are at the end of `src/styles/site.css`. `build:pdf` needs the Playwright Chromium (or `CHROME_PATH`) and a prior `npm run build`. The owner-only internal notes in the source plan are never copied into the page.
 
 ## Base path
 

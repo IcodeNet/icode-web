@@ -915,3 +915,75 @@ td {
     border-color: CanvasText;
   }
 }
+
+/* ---------- Print (the sample audit PDF is printed from the page) ---------- */
+.print-logo,
+.print-only {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm;
+}
+
+@media print {
+  html,
+  body {
+    background: var(--ic-color-bg);
+    color: var(--ic-color-ink);
+    font-size: var(--ic-text-sm);
+  }
+  .skip-link,
+  .site-header,
+  .site-footer,
+  .footer-waves,
+  .no-print,
+  .crumbs,
+  canvas {
+    display: none !important;
+  }
+  .print-logo {
+    display: block;
+    height: var(--ic-space-7);
+    width: auto;
+  }
+  .print-only {
+    display: block;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .wrap {
+    max-width: none;
+    padding-inline: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  tr,
+  li,
+  dl > div,
+  .note {
+    break-inside: avoid;
+  }
+  a {
+    color: var(--ic-color-ink);
+    text-decoration: underline;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: var(--ic-text-xs);
+    color: var(--ic-color-soft);
+    overflow-wrap: anywhere;
+  }
+  a[href^="/"]::after {
+    content: " (icode.net" attr(href) ")";
+    font-size: var(--ic-text-xs);
+    color: var(--ic-color-soft);
+  }
+}

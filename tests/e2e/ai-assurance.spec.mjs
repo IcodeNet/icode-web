@@ -1,6 +1,6 @@
 // The AI assurance page: it shows the one fixed-price offer with the
-// starting price the owner confirmed, does not name the project the sample audit was
-// run on, links the book and EIP, and is reachable from the footer. axe and
+// starting price the owner confirmed, links the sample audit (our own AI
+// Software Factory), the book and EIP, and is reachable from the footer. axe and
 // sideways scrolling on every page are covered by pages.spec.mjs.
 import { test, expect } from "@playwright/test";
 
@@ -13,9 +13,13 @@ test.describe("AI assurance page", () => {
     await expect(page.locator("[data-price]")).toHaveText("From £4,500 + VAT");
   });
 
-  test("does not name the audited project, and links the proof", async ({ page }) => {
+  test("links the sample audit and its PDF, never names a third-party project, and links the proof", async ({ page }) => {
     await page.goto("/ai-assurance/");
     const main = page.locator("main");
+    await expect(main).toContainText("AI Software Factory");
+    await expect(main.getByRole("link", { name: "Read the sample audit report" })).toHaveAttribute("href", /\/ai-assurance\/sample-report\/$/);
+    await expect(main.getByRole("link", { name: /Download the sample audit as a PDF/ })).toHaveAttribute("href", /\/downloads\/icode-sample-audit-software-factory\.pdf$/);
+    await expect(main).not.toContainText(/available on request/i);
     await expect(main).not.toContainText(/smolagents|hugging ?face/i);
     await expect(main).not.toContainText(/write and run their own code|AI-written code/i);
     await expect(main.getByRole("link", { name: "Read the book: Building Trustworthy AI Agents" })).toHaveAttribute("href", "https://icodenet.github.io/enterprise-sovereign-hub/");

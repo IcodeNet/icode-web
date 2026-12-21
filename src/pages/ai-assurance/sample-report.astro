@@ -1,0 +1,234 @@
+---
+import Base from "../../layouts/Base.astro";
+import Inline from "../../components/Inline.astro";
+import { url } from "../../lib/url";
+import { priceLine } from "../../lib/offer";
+import { report, PDF_PATH, REPO_URL } from "../../lib/sample-audit";
+
+const pdf = url(PDF_PATH);
+---
+<Base title={report.title} description={report.description}>
+  <article class="wrap report">
+    <header class="page-hero">
+      <p class="crumbs"><a href={url("/ai-assurance/")}>AI assurance</a> / Sample report</p>
+      <img class="print-logo" src={url("/brand/lockup-light.svg")} alt="iCode.net" width="270" height="64" />
+      <h1 class="headline">{report.title}</h1>
+      <p class="lead"><Inline text={report.intro} /></p>
+      <dl class="meta">
+        <div><dt>Date</dt><dd><time datetime={report.dateIso}>{report.date}</time></dd></div>
+        <div><dt>Commit audited</dt><dd><a href={report.commitUrl}><code>{report.commit}</code></a></dd></div>
+        <div><dt>Kind of audit</dt><dd>Self-audit of iCode's own open-source project</dd></div>
+      </dl>
+      <p class="note"><Inline text={report.selfAudit} /></p>
+      <div class="actions no-print">
+        <a class="button button-primary" href={pdf} download>Download the PDF</a>
+        <a class="button button-quiet" href={url("/ai-assurance/")}>About the audit</a>
+      </div>
+    </header>
+
+    <section class="part" aria-labelledby="audited">
+      <h2 id="audited">What was audited</h2>
+      <dl class="facts-list">
+        {report.audited.map(([term, text]) => (
+          <div><dt>{term}</dt><dd><Inline text={text} /></dd></div>
+        ))}
+      </dl>
+      <p>The project is public: <a href={REPO_URL}>IcodeNet/ai-software-factory on GitHub</a>.</p>
+    </section>
+
+    <section class="part" aria-labelledby="findings">
+      <h2 id="findings">Findings</h2>
+      <p class="lead"><Inline text={report.findingsIntro} /></p>
+      <table class="findings" role="table">
+        <caption class="visually-hidden">Findings in order of priority, with the EIP severity and what to do</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">#</th>
+            <th scope="col" role="columnheader">Finding</th>
+            <th scope="col" role="columnheader">EIP severity</th>
+            <th scope="col" role="columnheader">Priority</th>
+            <th scope="col" role="columnheader">What to do</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {report.findings.map((f) => (
+            <tr role="row" data-finding={f.n}>
+              <td role="cell" data-label="Number">{f.n}</td>
+              <td role="cell" data-label="Finding"><strong><Inline text={f.title} /></strong> <Inline text={f.detail} /></td>
+              <td role="cell" data-label="EIP severity"><Inline text={f.severity} /></td>
+              <td role="cell" data-label="Priority"><span class={`priority priority-${f.priority.toLowerCase()}`}>{f.priority}</span></td>
+              <td role="cell" data-label="What to do"><Inline text={f.action} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="part" aria-labelledby="strengths">
+      <h2 id="strengths">Strengths</h2>
+      <p class="lead">{report.strengthsIntro}</p>
+      <ul class="bullets">
+        {report.strengths.map((s) => <li><Inline text={s} /></li>)}
+      </ul>
+    </section>
+
+    <section class="part" aria-labelledby="limits">
+      <h2 id="limits">Limits: what this does not show</h2>
+      <ul class="bullets">
+        {report.limits.map((s) => <li><Inline text={s} /></li>)}
+      </ul>
+    </section>
+
+    <section class="part" aria-labelledby="method">
+      <h2 id="method">How this audit was made</h2>
+      <p><Inline text={report.methodIntro} /></p>
+      <ol class="bullets">
+        {report.method.map((s) => <li><Inline text={s} /></li>)}
+      </ol>
+      <p><Inline text={report.methodOutro} /></p>
+      <p>Terms used in the findings:</p>
+      <dl class="facts-list">
+        {report.glossary.map(([term, text]) => (
+          <div><dt>{term}</dt><dd>{text}</dd></div>
+        ))}
+      </dl>
+      <p>{report.repoNote} <a href={REPO_URL}>IcodeNet/ai-software-factory on GitHub</a>.</p>
+    </section>
+
+    <section class="part cta" aria-labelledby="cta">
+      <h2 id="cta">Have us audit your code</h2>
+      <p class="lead">We run the same checks on your repositories, inside your own GitHub where possible, with a policy agreed with you. You get a short plain-English report like this one, the raw evidence, and a walk-through of the findings with your technical lead.</p>
+      <p><strong>{priceLine()}</strong></p>
+      <div class="actions no-print">
+        <a class="button button-primary" href={url("/ai-assurance/")}>See the AI Engineering Assurance Audit</a>
+        <a class="button button-quiet" href={pdf} download>Download the PDF</a>
+      </div>
+      <p class="print-only">icode.net/ai-assurance/ · byron@icode.net</p>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .report {
+    padding-bottom: var(--ic-space-8);
+  }
+  .part {
+    display: grid;
+    gap: var(--ic-space-4);
+    padding-block: var(--ic-space-6);
+    border-top: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  .part > p,
+  .bullets,
+  .facts-list {
+    max-width: var(--ic-layout-prose-max);
+  }
+  .meta,
+  .facts-list {
+    display: grid;
+    gap: var(--ic-space-3);
+  }
+  .meta div,
+  .facts-list div {
+    display: grid;
+    gap: var(--ic-space-1);
+  }
+  dt {
+    font-weight: var(--ic-weight-bold);
+    color: var(--ic-color-ink);
+  }
+  dd {
+    margin: 0;
+    color: var(--ic-color-soft);
+  }
+  .note {
+    max-width: var(--ic-layout-prose-max);
+    padding: var(--ic-space-4);
+    border: var(--ic-border-width) solid var(--ic-color-hairline);
+    border-radius: var(--ic-radius-lg);
+    background: var(--ic-color-panel-2);
+    color: var(--ic-color-soft);
+  }
+  .bullets {
+    padding-left: var(--ic-space-5);
+    display: grid;
+    gap: var(--ic-space-3);
+    color: var(--ic-color-soft);
+  }
+  .priority {
+    font-weight: var(--ic-weight-bold);
+    color: var(--ic-color-ink);
+  }
+  code {
+    overflow-wrap: anywhere;
+  }
+
+  /* Findings: stacked cards at phone width, a table from 48rem. */
+  .findings,
+  .findings tbody,
+  .findings tr,
+  .findings td {
+    display: block;
+  }
+  .findings thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .findings tr {
+    margin-bottom: var(--ic-space-4);
+    padding: var(--ic-space-4);
+    background: var(--ic-color-panel-2);
+    border: var(--ic-border-width) solid var(--ic-color-hairline);
+    border-radius: var(--ic-radius-lg);
+  }
+  .findings td {
+    padding: var(--ic-space-2) 0;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+  .findings td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--ic-text-xs);
+    font-weight: var(--ic-weight-bold);
+    color: var(--ic-color-ink);
+  }
+  .findings td[data-label="Number"]::before {
+    content: "Finding number";
+  }
+  @media (min-width: 64rem) {
+    .findings {
+      display: table;
+    }
+    .findings thead {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      display: table-header-group;
+    }
+    .findings tbody {
+      display: table-row-group;
+    }
+    .findings tr {
+      display: table-row;
+      margin: 0;
+      padding: 0;
+      background: none;
+      border: 0;
+      border-radius: 0;
+    }
+    .findings td {
+      display: table-cell;
+      padding: var(--ic-space-3);
+      border-bottom: var(--ic-border-width) solid var(--ic-color-hairline);
+    }
+    .findings td::before {
+      display: none;
+    }
+  }
+</style>
