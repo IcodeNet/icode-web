@@ -6,7 +6,7 @@ module.exports = {
   ci: {
     collect: {
       staticDistDir: "./dist",
-      url: ["/", "/services/agents-and-mcp/", "/services/rag-and-knowledge-systems/", "/explore/", "/work/", "/contact/", "/open-source/", "/work/automations/"],
+      url: ["/", "/services/agents-and-mcp/", "/services/rag-and-knowledge-systems/", "/explore/", "/work/", "/contact/", "/open-source/", "/work/automations/", "/ai-assurance/"],
       numberOfRuns: 3,
       settings: { chromeFlags: "--headless=new --no-sandbox" },
     },
