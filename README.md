@@ -45,7 +45,7 @@ npm run build        # builds the page
 npm run build:pdf    # scripts/build-report-pdf.mjs: prints the built page to public/downloads/icode-sample-audit-software-factory.pdf
 ```
 
-The PDF is text-based and tagged, A4, light theme, with the logo and page numbers. The print rules (no navigation or footer, links written out as text) are at the end of `src/styles/site.css`. `build:pdf` needs the Playwright Chromium (or `CHROME_PATH`) and a prior `npm run build`. The PDF is printed in TrueType fonts (Liberation Sans, with Arial and DejaVu Sans as fallbacks) so every character stays searchable; a test reads the text back with `pdftotext`. The owner-only internal notes in the source plan are never copied into the page, and the page promises no material that is not public.
+The PDF is text-based and tagged, A4, light theme, with the logo and page numbers. The print rules (no navigation or footer, links written out as text) are at the end of `src/styles/site.css`. `build:pdf` needs the Playwright Chromium (or `CHROME_PATH`) and a prior `npm run build`. The PDF is printed in TrueType fonts (Liberation Sans, with Arial and DejaVu Sans as fallbacks) so every character stays searchable; a test reads the text back with `pdftotext`. Only the text in `src/lib/sample-audit.ts` is published, and the page promises no material that is not public.
 
 ## Base path
 
