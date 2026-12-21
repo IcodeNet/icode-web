@@ -21,7 +21,7 @@ npm test          # tokens-only check, build, link check, Playwright and axe
 |---|---|
 | `src/pages/` | One file per route; services, work and insights pages are generated |
 | `src/lib/content.ts` | Levels, services, engagement steps, case studies and clients |
-| `src/lib/offer.ts` | The AI Engineering Assurance Audit on `/ai-assurance/`: its starting price (£4,500 plus VAT) and the sample-report link, which stays empty until the owner approves publishing it |
+| `src/lib/offer.ts` | The AI Engineering Assurance Audit on `/ai-assurance/`: its starting price (£4,500 plus VAT) and the sample-report link, which stays empty until the owner approves publishing it. The home page (hero link and a section after the services) and `/services/` link to it, with the price read from this file |
 | `src/content/insights/` | Articles in Markdown |
 | `src/components/` | Header, footer, logo, the trace and other shared pieces |
 | `src/styles/site.css` | Global styles, built from `--ic-*` tokens only |

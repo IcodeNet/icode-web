@@ -3,6 +3,7 @@ import Base from "../../layouts/Base.astro";
 import Closing from "../../components/Closing.astro";
 import { levels, services } from "../../lib/content";
 import { url } from "../../lib/url";
+import { priceLine } from "../../lib/offer";
 ---
 <Base title="Services" description="AI strategy, training, RAG, agents and MCP, AI product engineering, evals, engineering intelligence for code review, the AI Software Factory and iCode HQ.">
   <section class="wrap page-hero">
@@ -36,6 +37,23 @@ import { url } from "../../lib/url";
       </div>
     </section>
   ))}
+
+  <section class="section level" aria-labelledby="audit-heading">
+    <div class="wrap reveal grid">
+      <div class="level-head">
+        <p class="step-number">Fixed price</p>
+        <h2 id="audit-heading">A place to start</h2>
+        <p class="soft">One week, one fixed price, no commitment to anything larger.</p>
+      </div>
+      <ul class="service-list">
+        <li>
+          <h3><a href={url("/ai-assurance/")} data-assurance-entry="services">AI Engineering Assurance Audit</a></h3>
+          <p class="soft">A short report, a call to go through the findings and a prioritised fix list, in about a week.</p>
+          <p data-price>{priceLine()}</p>
+        </li>
+      </ul>
+    </div>
+  </section>
 
   <Closing />
 </Base>

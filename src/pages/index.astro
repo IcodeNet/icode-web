@@ -10,6 +10,7 @@ import Explode from "../components/Explode.astro";
 import InterestDemo from "../components/InterestDemo.astro";
 import { services, clients, workBySlug } from "../lib/content";
 import { url } from "../lib/url";
+import { priceLine } from "../lib/offer";
 import { getCollection } from "astro:content";
 
 const insights = (await getCollection("insights")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
@@ -32,6 +33,7 @@ const heroHead = { ...aiHead, sizes: "(min-width: 64rem) 18rem, 14rem" };
         <p class="subhead">Agents tailored to how your business really runs, starting with the safe work.</p>
         <div class="actions actions-centre">
           <a class="button button-primary" href={url("/contact/")}>Talk to us about your project</a>
+          <a class="text-link" href={url("/ai-assurance/")} data-assurance-entry="hero">Fixed-price AI audit, {priceLine().replace("From ", "from ")} ›</a>
           <a class="text-link" href="#safe-work">How we start ›</a>
         </div>
       </div>
@@ -143,6 +145,18 @@ const heroHead = { ...aiHead, sizes: "(min-width: 64rem) 18rem, 14rem" };
         </li>
       ))}
     </ul>
+  </section>
+
+  <section class="stage" aria-labelledby="audit-heading">
+    <div class="wrap-wide split">
+      <div class="split-text reveal">
+        <p class="kicker">AI Engineering Assurance Audit</p>
+        <h2 id="audit-heading" class="headline">Is your AI-built software safe to rely on?</h2>
+        <p>In about a week we review how your team builds software with AI. You get a short written report, a call to go through the findings with you, and a prioritised list of fixes.</p>
+        <p data-price>{priceLine()}</p>
+        <p><a class="button button-primary" href={url("/ai-assurance/")} data-assurance-entry="home-section">See the audit</a></p>
+      </div>
+    </div>
   </section>
 
   <section class="stage" aria-labelledby="inside-heading">
