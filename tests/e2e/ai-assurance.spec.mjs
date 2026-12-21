@@ -1,5 +1,5 @@
-// The AI assurance page: it shows the one fixed-price offer, shows no price
-// until the owner confirms one, does not name the project the sample audit was
+// The AI assurance page: it shows the one fixed-price offer with the
+// starting price the owner confirmed, does not name the project the sample audit was
 // run on, links the book and EIP, and is reachable from the footer. axe and
 // sideways scrolling on every page are covered by pages.spec.mjs.
 import { test, expect } from "@playwright/test";
@@ -7,11 +7,10 @@ import { test, expect } from "@playwright/test";
 test.describe("AI assurance page", () => {
   test.use({ viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
 
-  test("shows the offer, with no unconfirmed price", async ({ page }) => {
+  test("shows the offer, with its confirmed starting price", async ({ page }) => {
     await page.goto("/ai-assurance/");
     await expect(page.getByRole("heading", { level: 2, name: "AI Engineering Assurance Audit" })).toBeVisible();
-    await expect(page.locator("[data-price]")).toHaveText("Price on request");
-    await expect(page.locator("main")).not.toContainText("£");
+    await expect(page.locator("[data-price]")).toHaveText("From £4,500 + VAT");
   });
 
   test("does not name the audited project, and links the proof", async ({ page }) => {
