@@ -12,23 +12,34 @@ import { join, extname, normalize } from "node:path";
 import { chromium } from "@playwright/test";
 
 const DIST = "dist";
-const PAGE = "/ai-assurance/sample-report/";
+// SITE_BASE is the base path the site was built with (see astro.config.mjs).
+const SITE_BASE = (process.env.SITE_BASE ?? "/").replace(/\/?$/, "/");
+// Fonts with TrueType outlines. Chromium writes these into the PDF with a full
+// character-to-text map, so every character (such as "+" and ")") can be
+// copied and searched. OpenType (CFF) fonts such as the system Inter come out
+// as Type 3 fonts, which some PDF readers cannot map back to text.
+const PRINT_FONTS = '"Liberation Sans", Arimo, Arial, Helvetica, "DejaVu Sans", sans-serif';
+const PAGE = `${SITE_BASE}ai-assurance/sample-report/`;
 const OUT = "public/downloads/icode-sample-audit-software-factory.pdf";
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".woff": "font/woff", ".json": "application/json" };
 
-await stat(join(DIST, PAGE, "index.html")).catch(() => {
-  console.error(`Missing ${DIST}${PAGE}index.html: run "npm run build" first.`);
+await stat(join(DIST, "ai-assurance/sample-report/index.html")).catch(() => {
+  console.error(`Missing ${DIST}/ai-assurance/sample-report/index.html: run "npm run build" first.`);
   process.exit(1);
 });
 
 const tokens = JSON.parse(await readFile("node_modules/@icodenet/icode-design-tokens/dist/tokens.json", "utf8"));
 const light = tokens.themes.light.color;
-const font = tokens.core.font.body ?? tokens.core.font.display;
+const font = PRINT_FONTS;
 
 const server = createServer(async (req, res) => {
   try {
-    let path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
-    if (path.endsWith("/")) path += "index.html";
+    // Look at the trailing slash before normalising: on Windows normalize()
+    // turns "/" into "\\". Then drop the site base path to find the file.
+    let pathname = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    if (pathname.startsWith(SITE_BASE)) pathname = "/" + pathname.slice(SITE_BASE.length);
+    if (pathname.endsWith("/")) pathname += "index.html";
+    const path = normalize(pathname).replace(/^(\.\.[/\\])+/, "");
     const data = await readFile(join(DIST, path));
     res.writeHead(200, { "Content-Type": TYPES[extname(path)] ?? "application/octet-stream" });
     res.end(data);
@@ -46,6 +57,7 @@ try {
   const page = await context.newPage();
   await page.goto(origin + PAGE, { waitUntil: "networkidle" });
   await page.emulateMedia({ media: "print", colorScheme: "light", reducedMotion: "reduce" });
+  await page.addStyleTag({ content: `:root { --ic-font-ui: ${PRINT_FONTS}; --ic-font-display: ${PRINT_FONTS}; }` });
   await page.evaluate(() => document.fonts.ready);
   const footer = `<div style="width:100%;font-family:${font.replaceAll('"', "'")};font-size:8px;color:${light.soft};padding:0 16mm;display:flex;justify-content:space-between">
     <span>iCode.net Limited · Sample audit: the AI Software Factory</span>
