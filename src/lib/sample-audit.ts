@@ -6,10 +6,9 @@
  *   2. run `npm run build && npm run build:pdf` to rebuild the PDF;
  *   3. commit this file and public/downloads/icode-sample-audit-software-factory.pdf.
  *
- * Source: the reviewed plan "factory-sample-audit" in iCode's private HQ
- * repository (figures from commit 36c55e5). Its owner-only "Internal notes"
- * section and its internal file paths are never published. Do not promise
- * readers material that is not public.
+ * Source: the reviewed source report of this audit (figures from commit
+ * 36c55e5 of the audited repository). Only what is written below is
+ * published. Do not promise readers material that is not public.
  */
 
 export const PDF_PATH = "/downloads/icode-sample-audit-software-factory.pdf";
@@ -62,7 +61,7 @@ export const report = {
 
   // Found, then fixed.
   fixedIntro:
-    "The first run found the problems below. The \"Found by\" column says which tool or check found each one: only two came from EIP's file checks, and the others came from GitHub's settings or alerts, which EIP does not read. The owner of the repository fixed them the same afternoon, and we ran the audit again on the result.",
+    "The first run found the problems below. The \"Found by\" column says which tool or check found each one: two came from EIP's file checks, one from reading a settings file, and three from GitHub's settings or alerts, which EIP does not read. The owner of the repository fixed them the same afternoon, and we ran the audit again on the result.",
   fixed: [
     {
       title: "No rules on `main`.",
@@ -101,7 +100,7 @@ export const report = {
     },
     {
       title: "Three known weaknesses in dependencies, which EIP could not see.",
-      detail: "EIP does not scan dependencies. Once GitHub's Dependabot alerts were switched on, three appeared: one critical (`vite`), one high and one medium (both `dompurify`).",
+      detail: "EIP does not scan dependencies. Once GitHub's Dependabot alerts were switched on, three appeared: one critical (in `vite`, the tool that builds the web pages) and one high and one medium (both in `dompurify`, a library that removes unsafe content from web pages before they are shown).",
       foundBy: "GitHub Dependabot alerts (not EIP)",
       done: "Pull request #100 upgraded `dompurify` from 3.4.17 to 3.5.2, and #101 upgraded `vite` from 8.3.5 to 8.4.5.",
       checked: "GitHub's alert list: 0 open, 3 fixed, all on 21 December 2026.",
@@ -148,7 +147,7 @@ export const report = {
       n: 4,
       title: "Test files with deliberately fake credentials trip the secret scan.",
       detail:
-        "EIP flagged 3 lines in test files, as in the first run: a fake private-key header (in `src/gateway/review.test.ts`, 2 lines, rated Blocker) and a fake web token (in `src/events/otel-mapping.test.ts`, 1 line, rated Minor). We read each one. They are made-up test values, not real credentials, so they are false positives. But they will keep tripping scanners, including the GitHub scanning that is now on, and one of the two files is not on the project's own list of test files that hold fake secrets.",
+        "EIP flagged 3 lines in test files, as in the first run: a fake private-key header (in `src/gateway/review.test.ts`, 2 lines, rated Blocker) and a fake web token (in `src/events/otel-mapping.test.ts`, 1 line, rated Minor). We read each one. They are made-up test values, not real credentials, so they are false positives. But they will keep tripping scanners, including the GitHub scanning that is now on, and only one of the two files is on the project's own list of files that hold fake secrets, a list read only by its commit check, not by EIP or GitHub.",
       severity: "Blocker (2) and Minor (1), all false positives",
       priority: "Low",
       action:
