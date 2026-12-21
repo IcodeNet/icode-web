@@ -6,6 +6,8 @@ const port = process.env.PORT ?? "4321";
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
+  // The CI machine has two processors. Playwright's default there is one worker.
+  workers: process.env.CI ? 2 : undefined,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: `http://127.0.0.1:${port}`,
