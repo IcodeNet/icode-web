@@ -28,6 +28,7 @@
     }
   ],
   "mimeTypes": {
+    ".avif": "image/avif",
     ".webmanifest": "application/manifest+json",
     ".vtt": "text/vtt"
   }
