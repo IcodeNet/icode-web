@@ -151,7 +151,7 @@ export const report = {
       severity: "Blocker (2) and Minor (1), all false positives",
       priority: "Low",
       action:
-        "Build the fake values in the test from pieces at run time, so no scanner sees a whole key, or list the two files in the `secretScan.excludePaths` setting of EIP.",
+        "Build the fake values in the test from pieces at run time, so no scanner sees a whole key, or list the two files in the `secretScan.excludePaths` setting of EIP. Since this report: done on 21 December 2026 in pull request #102 of the Factory's repository, which builds both fake values from pieces. The scanners' patterns no longer match a whole key in either file from that change onwards; an audit of commit `36c55e5` still reports them.",
     },
     {
       n: 5,
