@@ -106,7 +106,7 @@ export const sectors: Sector[] = [
       },
     ],
     audit:
-      "If you already run AI tools, or a supplier is building one for you, the audit is a fixed-price check of the code behind it. A fixed scope and a fixed starting price make it easier to explain what you are buying and why.",
+      "If you already run AI tools, or a supplier is building one for you, the audit is a fixed-price check of the code behind it. A fixed scope, and a price agreed before any work starts, make it easier to explain what you are buying and why.",
     closing: {
       heading: "Tell us what your council wants AI to do",
       text: "Describe the service, the problem or the tool you already have. We reply with a short written view of what we would do and what it would take.",
@@ -124,7 +124,7 @@ export const sectors: Sector[] = [
     problems: [
       {
         title: "Time lost searching",
-        text: "Precedents, past advice and know-how sit across document systems, shared drives and inboxes. Fee earners, the lawyers whose time is billed, spend hours finding what the firm already knows.",
+        text: "Precedents, past advice and know-how sit across document systems, shared drives and inboxes. Fee earners, the lawyers and staff whose time is billed, spend hours finding what the firm already knows.",
       },
       {
         title: "AI that makes things up",
@@ -151,7 +151,7 @@ export const sectors: Sector[] = [
       },
       {
         title: "Search across your own documents, with sources",
-        text: "An assistant that answers only from documents you choose, links each answer to the passage it came from, and shows people only what they are allowed to see. This is often called RAG (retrieval-augmented generation). When the evidence is thin, it says it does not know.",
+        text: "An assistant that answers only from documents you choose, links each answer to the passage it came from, and can be set up so that people see only the documents they are allowed to see. This is often called RAG (retrieval-augmented generation). When the evidence is thin, it says it does not know.",
         link: rag,
       },
       {
@@ -166,7 +166,7 @@ export const sectors: Sector[] = [
       },
       {
         title: "A worked example you can inspect",
-        text: "Eunomia is our governed AI assistant, built with fictional data. Every message passes a policy check, risky actions wait for a person and everything is recorded for audit.",
+        text: "Eunomia, our governed AI assistant for savings platforms, shows the approach. Every answer passes a fixed series of checks, risky steps wait for a person, and every turn is recorded for audit.",
         link: { href: "/work/eunomia/", label: "About Eunomia" },
       },
     ],
@@ -193,7 +193,7 @@ export const sectors: Sector[] = [
       },
       {
         title: "Small teams, busy seasons",
-        text: "Seasonal peaks and staff turnover mean new people must learn fast, while knowing how things are done lives in a few heads.",
+        text: "Seasonal peaks and staff turnover mean new people must learn fast, while the know-how lives in a few people's heads.",
       },
       {
         title: "Information in many places",
