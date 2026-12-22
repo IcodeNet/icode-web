@@ -1,0 +1,140 @@
+---
+// /sectors/<slug>/: one page for each kind of buyer we serve. All text is in
+// src/lib/sectors.ts; the audit price comes from src/lib/offer.ts.
+import Base from "../../layouts/Base.astro";
+import Closing from "../../components/Closing.astro";
+import { sectors, CARE_NOTE, type Sector } from "../../lib/sectors";
+import { AUDIT_OFFER, priceLine } from "../../lib/offer";
+import { url } from "../../lib/url";
+
+export function getStaticPaths() {
+  return sectors.map((sector) => ({ params: { slug: sector.slug }, props: { sector } }));
+}
+const { sector } = Astro.props as { sector: Sector };
+---
+<Base title={sector.headline} description={sector.description}>
+  <section class="wrap page-hero">
+    <div class="intro">
+      <p class="crumbs"><a href={url("/sectors/")}>Sectors</a> / {sector.name}</p>
+      <h1 class="headline">{sector.headline}</h1>
+      <p class="subhead">{sector.intro}</p>
+      <div class="actions">
+        <a class="button button-primary" href={url("/contact/")}>Talk to us</a>
+        <a class="text-link" href="#audit">Start with a fixed-price audit ›</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="problems">
+    <div class="wrap reveal stack">
+      <div class="section-head">
+        <p class="kicker">The problems</p>
+        <h2 id="problems">What gets in the way</h2>
+      </div>
+      <ul class="tiles">
+        {sector.problems.map((p) => <li class="tile"><h3>{p.title}</h3><p>{p.text}</p></li>)}
+      </ul>
+      <p class="care soft">{CARE_NOTE}</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="help">
+    <div class="wrap reveal stack">
+      <div class="section-head">
+        <p class="kicker">What we do</p>
+        <h2 id="help">How we help</h2>
+        <p class="soft">A senior team, assembled for your work, builds and checks each piece, and a person stays in charge of every decision that matters.</p>
+      </div>
+      <ul class="help">
+        {sector.help.map((h) => (
+          <li>
+            <h3>{h.title}</h3>
+            <p class="soft">{h.text}</p>
+            {h.link && <a class="text-link" href={url(h.link.href)}>{h.link.label} ›</a>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="audit">
+    <div class="wrap reveal stack">
+      <div class="section-head">
+        <p class="kicker">A place to start</p>
+        <h2 id="audit">AI Engineering Assurance Audit</h2>
+        <p class="lead">{sector.audit}</p>
+      </div>
+      <div class="panel terms">
+        <dl>
+          <div><dt>What you get</dt><dd>A plain-English report, a call to go through the findings and a prioritised fix list.</dd></div>
+          <div><dt>How long</dt><dd>About a week from agreeing the scope to the findings call.</dd></div>
+          <div><dt>Price</dt><dd data-price>{priceLine()}</dd></div>
+        </dl>
+        <div class="actions">
+          <a class="button button-primary" href={url("/ai-assurance/")} data-sector-audit>About the audit</a>
+          <a class="text-link" href={url(AUDIT_OFFER.sampleAuditUrl)}>Read the sample audit report ›</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Closing heading={sector.closing.heading} text={sector.closing.text} subject={sector.closing.subject} />
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    gap: var(--ic-space-4);
+  }
+  .stack {
+    display: grid;
+    gap: var(--ic-space-5);
+    align-content: start;
+  }
+  .stack > .section-head {
+    margin-bottom: 0;
+  }
+  .band {
+    background: var(--ic-color-surface);
+    border-block: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  .care {
+    max-width: var(--ic-layout-prose-max);
+    font-size: var(--ic-text-sm);
+  }
+  .help {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-6);
+  }
+  .help > li {
+    display: grid;
+    gap: var(--ic-space-2);
+    align-content: start;
+    max-width: var(--ic-layout-prose-max);
+  }
+  @media (min-width: 48rem) {
+    .help {
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: var(--ic-space-7);
+    }
+  }
+  .terms {
+    display: grid;
+    gap: var(--ic-space-4);
+    justify-items: start;
+    max-width: var(--ic-layout-prose-max);
+  }
+  .terms dl {
+    display: grid;
+    gap: var(--ic-space-3);
+  }
+  .terms dt {
+    font-weight: var(--ic-weight-bold);
+    color: var(--ic-color-ink);
+  }
+  .terms dd {
+    margin: 0;
+    color: var(--ic-color-soft);
+  }
+</style>
