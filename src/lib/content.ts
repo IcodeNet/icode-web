@@ -1221,7 +1221,7 @@ export const clients = [
   { name: "Betfred", work: "React front ends on AWS serverless" },
   { name: "Bet365", work: "Web application engineering" },
   { name: "BBC Worldwide", work: "Web application engineering" },
-  { name: "Dunnhumby", work: "React and .NET analytics applications" },
+  { name: "Dunnhumby / KSS", work: "React and .NET analytics applications" },
   { name: "Centrica / British Gas", work: "Web application engineering" },
   { name: "Human Recognition Systems", work: ".NET service APIs for identity systems" },
   { name: "Late Rooms", work: "Web application engineering for an online hotel booking site" },
