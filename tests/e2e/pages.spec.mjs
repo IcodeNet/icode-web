@@ -59,6 +59,14 @@ test.describe("theme and navigation", () => {
     await expect(page.locator(".nav-narrow").getByRole("link", { name: "Services" })).toBeVisible();
     await context.close();
   });
+  test("on a short screen the open mobile menu scrolls to its Contact button", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 390 });
+    await page.goto("/");
+    await page.getByText("Menu", { exact: true }).click();
+    const contact = page.locator(".nav-narrow").getByRole("link", { name: "Contact us" });
+    await contact.scrollIntoViewIfNeeded();
+    await expect(contact).toBeInViewport();
+  });
   test("the mobile menu offers one way to contact us: the button", async ({ page }) => {
     await page.goto("/");
     await page.getByText("Menu", { exact: true }).click();
