@@ -1,0 +1,69 @@
+---
+// Trust and security: where a client's code stays, who sees what, what is kept,
+// which outside services handle personal data, and how work is contracted.
+// Every line comes from text already on the site (the privacy page, the
+// AI assurance audit page, the sample audit report, the EIP pages) or from the
+// HQ website plan (W12). No insurance or certification claims: none are confirmed.
+import Base from "../layouts/Base.astro";
+import { url, CONTACT_EMAIL, mailto } from "../lib/url";
+import { COMPANY } from "../lib/company";
+
+const subProcessors = [
+  {
+    name: "Microsoft Azure Static Web Apps",
+    role: "hosts this website. The hosting provider may keep standard server logs, such as IP addresses and the pages requested, to run and protect the service.",
+  },
+  {
+    name: "Web3Forms",
+    role: "a form delivery service. It carries messages sent with our contact form, with the name, email, company and message you type, to our inbox.",
+  },
+  {
+    name: "Zoho Mail",
+    role: `hosts our mailbox, ${CONTACT_EMAIL}. Emails you send to that address arrive there.`,
+  },
+];
+---
+<Base title="Trust and security" description="Where your code stays, who sees what, what we keep, the outside services we use and how work with iCode.net Limited is contracted.">
+  <section class="wrap page-hero">
+    <h1>Trust and security</h1>
+    <p class="lead">What happens to your code and your data when you work with us, in plain words.</p>
+  </section>
+  <section class="section first">
+    <div class="wrap prose">
+      <h2 id="your-code">Your code stays in your GitHub</h2>
+      <p>Our review tool, the Engineering Intelligence Platform (EIP), runs in GitHub Actions: the automation built into GitHub that runs checks each time code changes. When we set EIP up for you, it runs in your own repositories, and we hand it over so your team runs it without us.</p>
+      <p>For an AI Engineering Assurance Audit, the checks run inside your own GitHub where possible, so your source code does not leave your environment. Nothing starts until you agree the scope: which repositories we check and the house rules they are checked against.</p>
+      <p>The audit's checks are fixed rules, with no AI model, so the same run gives the same result. No AI model is used unless you ask for one. EIP's optional AI reviewer only gives advice; people stay in charge of what ships.</p>
+
+      <h2 id="who-sees-what">Who sees what</h2>
+      <ul>
+        <li><strong>Our team</strong> runs the checks on the repositories you choose and reads every finding, so the report holds only what is real.</li>
+        <li><strong>You and your technical lead</strong> get the report, the raw evidence behind it and a call that walks through the findings.</li>
+        <li><strong>Your reviewers</strong> see EIP's findings on each proposed code change (a pull request), inside your own GitHub.</li>
+        <li><strong>The public</strong> sees only our own work. Our published sample audit report is an audit of our own open-source AI Software Factory, and it says so.</li>
+      </ul>
+
+      <h2 id="retention">What we keep</h2>
+      <ul>
+        <li>Every EIP run leaves a record of what it checked, what it found and what was decided, kept with the run in your own GitHub.</li>
+        <li>We use your name, email, company and message only to reply to you and to arrange the work you ask about. We do not share them or add you to a mailing list.</li>
+        <li>This website sets no cookies and runs no analytics or advertising scripts. If you choose a theme, your browser stores that choice on your own device.</li>
+        <li>How long we keep enquiries and project material: on request.</li>
+      </ul>
+
+      <h2 id="sub-processors">Outside services we use</h2>
+      <p>For the website and our email, these companies handle personal data on our behalf (companies in this role are called sub-processors):</p>
+      <ul>
+        {subProcessors.map((s) => <li><strong>{s.name}</strong> {s.role}</li>)}
+      </ul>
+      <p>More on how the website handles your data is on our <a href={url("/privacy/")}>privacy page</a>.</p>
+
+      <h2 id="contract">Contract</h2>
+      <p>Work is contracted with {COMPANY.name}, registered in {COMPANY.registeredIn}, company number <a href={COMPANY.companiesHouse}>{COMPANY.number}</a> (its entry at Companies House, the UK register of companies). Contract terms on request.</p>
+
+      <h2 id="questions">Questions</h2>
+      <p>For a security or data question, or to ask for any of the details above, email <a href={mailto("Trust and security")}>{CONTACT_EMAIL}</a>.</p>
+    </div>
+  </section>
+</Base>
+<style>.first { padding-top: 0; }</style>

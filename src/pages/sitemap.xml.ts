@@ -5,7 +5,7 @@ import { services, work } from "../lib/content";
 import { sectors } from "../lib/sectors";
 import { url } from "../lib/url";
 
-const STATIC = ["/", "/services/", "/ai-assurance/", "/ai-assurance/sample-report/", "/sectors/", "/work/", "/work/automations/", "/explore/", "/training/", "/about/", "/insights/", "/open-source/", "/contact/", "/privacy/", "/accessibility/"];
+const STATIC = ["/", "/services/", "/ai-assurance/", "/ai-assurance/sample-report/", "/sectors/", "/work/", "/work/automations/", "/explore/", "/training/", "/about/", "/insights/", "/open-source/", "/contact/", "/trust/", "/privacy/", "/accessibility/"];
 
 export const GET: APIRoute = async ({ site }) => {
   const insights = await getCollection("insights");
