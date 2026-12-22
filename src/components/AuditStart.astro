@@ -1,0 +1,95 @@
+---
+// The audit as a place to start: a short section that links /ai-assurance/ and
+// the sample report, with the price read from src/lib/offer.ts. Used by the
+// sector pages and by the service and work pages listed in AUDIT_START.
+// `options`, when given, lists the ways to buy a service above the audit panel.
+import { AUDIT_OFFER, priceLine, type BuyOption } from "../lib/offer";
+import { url } from "../lib/url";
+
+interface Props {
+  /** Why the audit is a sensible first step on this page. */
+  lead: string;
+  kicker?: string;
+  /** Shown on a surface band, to set it apart from the sections either side. */
+  band?: boolean;
+  options?: { heading: string; intro: string; items: BuyOption[] };
+}
+const { lead, kicker = "A fixed-price place to start", band = true, options } = Astro.props;
+---
+<section class:list={["section", "audit-start", { band }]} aria-labelledby={options ? "options" : "audit"}>
+  <div class="wrap reveal stack">
+    {options && (
+      <div class="stack" data-buy-options>
+        <div class="section-head">
+          <h2 id="options">{options.heading}</h2>
+          <p class="soft">{options.intro}</p>
+        </div>
+        <ul class="tiles">
+          {options.items.map((o) => (
+            <li class="tile">
+              <h3>{o.title}</h3>
+              <p>{o.text}</p>
+              <p class="option-price" data-option-price>{o.audit ? priceLine() : "Price on request"}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+    <div class="section-head">
+      <p class="kicker">{kicker}</p>
+      {options ? <h3 class="audit-title" id="audit">AI Engineering Assurance Audit</h3> : <h2 id="audit">AI Engineering Assurance Audit</h2>}
+      <p class="lead">{lead}</p>
+    </div>
+    <div class="panel terms">
+      <dl>
+        <div><dt>What you get</dt><dd>A plain-English report, a call to go through the findings and a prioritised fix list.</dd></div>
+        <div><dt>How long</dt><dd>About a week from agreeing the scope to the findings call.</dd></div>
+        <div><dt>Price</dt><dd data-price>{priceLine()}</dd></div>
+      </dl>
+      <div class="actions">
+        <a class="button button-primary" href={url("/ai-assurance/")} data-sector-audit>About the audit</a>
+        <a class="text-link" href={url(AUDIT_OFFER.sampleAuditUrl)}>Read the sample audit report ›</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .band {
+    background: var(--ic-color-surface);
+    border-block: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  .stack {
+    display: grid;
+    gap: var(--ic-space-5);
+    align-content: start;
+  }
+  .stack > .section-head {
+    margin-bottom: 0;
+  }
+  .audit-title {
+    font-size: var(--ic-text-2xl);
+  }
+  .option-price {
+    font-weight: var(--ic-weight-bold);
+    color: var(--ic-color-ink);
+  }
+  .terms {
+    display: grid;
+    gap: var(--ic-space-4);
+    justify-items: start;
+    max-width: var(--ic-layout-prose-max);
+  }
+  .terms dl {
+    display: grid;
+    gap: var(--ic-space-3);
+  }
+  .terms dt {
+    font-weight: var(--ic-weight-bold);
+    color: var(--ic-color-ink);
+  }
+  .terms dd {
+    margin: 0;
+    color: var(--ic-color-soft);
+  }
+</style>

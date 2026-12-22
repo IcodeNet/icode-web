@@ -66,7 +66,15 @@ test.describe("ai software factory content", () => {
     for (const banned of [/retrain/, /fully autonomous/, /no human needed/, /self-healing/, /learns continuously/, /\d+\s*%/, /\bsavings?\b/, /\bsaves?\b/, /\bfaster\b/, /\bnow\b/]) {
       expect(text, String(banned)).not.toMatch(banned);
     }
-    expect(text).not.toMatch(/[£$€]\s?\d/);
+    // The only price allowed is the audit's, in the "A fixed-price place to start" block, read from offer.ts.
+    const { priceLine } = await import("../../src/lib/offer.ts");
+    await expect(page.locator("main .audit-start [data-price]")).toHaveText(priceLine());
+    const withoutAudit = (await page.locator("main").evaluate((m) => {
+      const copy = m.cloneNode(true);
+      copy.querySelectorAll(".audit-start").forEach((el) => el.remove());
+      return copy.textContent;
+    })).toLowerCase();
+    expect(withoutAudit).not.toMatch(/[£$€]\s?\d/);
     expect(text).not.toMatch(/\(?\+?\d[\d\s()-]{8,}\d/);
     expect(text).not.toMatch(/@(?!icode\.net)[a-z0-9.-]+\.[a-z]{2,}/);
     expect(text).toContain("never merges");
