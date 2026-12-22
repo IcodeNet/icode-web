@@ -20,10 +20,11 @@ test("on a 360 px screen the two offers stack and nothing is wider than the scre
   expect(width).toBeLessThanOrEqual(360);
 });
 
-test("on a wide screen the two panels' first buttons sit level", async ({ page }) => {
+test("on a wide screen the two panels' button rows end level at the bottom", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/training/");
-  const free = await page.getByRole("link", { name: "Start the free course" }).boundingBox();
-  const paid = await page.getByRole("link", { name: "Ask about training for your team" }).boundingBox();
-  expect(Math.abs(free.y - paid.y)).toBeLessThanOrEqual(1);
+  const rows = page.locator(".offer > li > .actions");
+  await expect(rows).toHaveCount(2);
+  const [a, b] = [await rows.nth(0).boundingBox(), await rows.nth(1).boundingBox()];
+  expect(Math.abs(a.y + a.height - (b.y + b.height))).toBeLessThanOrEqual(1);
 });
