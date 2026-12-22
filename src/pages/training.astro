@@ -53,7 +53,7 @@ const formats = [
         <li class="panel">
           <p class="label">Free</p>
           <h3>LangChain and LangGraph: build LLM apps and agents in Python</h3>
-          <p class="soft">An open-source course for Python developers who have never built an agent. Sixteen lessons, from a first model call to a support agent with retrieval, tools, memory and human approval, ending in a capstone project. It runs on a free local model through Ollama, so it costs nothing, and every step has tests that pass when the work is done.</p>
+          <p class="soft">A free course, public on GitHub, for Python developers who have never built an agent. Sixteen lessons, from a first model call to a support agent with retrieval, tools, memory and human approval, ending in a capstone project. It runs on a free local model through Ollama, so it costs nothing, and every step has tests that pass when the work is done.</p>
           <p class="soft">Also free: the <a href="https://icodenet.github.io/langfuse-101/">evals feedback loop guide</a>, below.</p>
           <div class="actions">
             <a class="button button-primary" href="https://github.com/IcodeNet/langchain-langgraph-course">Start the free course</a>
@@ -219,12 +219,12 @@ const formats = [
     }
   }
   .offer li {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: var(--ic-space-3);
-    align-content: start;
   }
   .offer .actions {
-    align-self: end;
+    margin-top: auto;
   }
   .length {
     color: var(--ic-color-accent);

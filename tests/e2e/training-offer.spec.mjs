@@ -19,3 +19,11 @@ test("on a 360 px screen the two offers stack and nothing is wider than the scre
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });
+
+test("on a wide screen the two panels' first buttons sit level", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/training/");
+  const free = await page.getByRole("link", { name: "Start the free course" }).boundingBox();
+  const paid = await page.getByRole("link", { name: "Ask about training for your team" }).boundingBox();
+  expect(Math.abs(free.y - paid.y)).toBeLessThanOrEqual(1);
+});
