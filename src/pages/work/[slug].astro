@@ -27,6 +27,7 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
       {brand && <ProductLogo logo={brand.logo} />}
       <h1 class="headline">{item.title}</h1>
       <p class="subhead">{item.summary}</p>
+      {item.maturity && <p class="maturity panel" data-maturity>{item.maturity}</p>}
       {links.length > 0 && (
         <ul class="links">
           {links.map((l) => <li><a class="button button-quiet" href={l.href}>{l.label}</a></li>)}
@@ -116,10 +117,19 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
     </div>
   </section>
 
-  <Closing />
+  {item.pilot ? (
+    <Closing heading={item.pilot.heading} text={item.pilot.text} cta={item.pilot.cta} href={`/contact/?from=${item.pilot.from}`} />
+  ) : (
+    <Closing />
+  )}
 </Base>
 
 <style>
+  .maturity {
+    max-width: var(--ic-layout-prose-max);
+    border-left: var(--ic-border-strong-width) solid var(--ic-color-accent);
+    color: var(--ic-color-soft);
+  }
   .demos {
     display: grid;
     gap: var(--ic-space-6);
