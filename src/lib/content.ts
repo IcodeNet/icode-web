@@ -1208,6 +1208,12 @@ export const work: CaseStudy[] = [
 
 ];
 
+/**
+ * Organisations iCode.net Limited has delivered contracts for (owner decision
+ * D1, 22 Dec 2026). Each is named with the kind of work only: no years,
+ * project details, figures or internal names. Shown on /about/#clients and,
+ * names only, in the home page band.
+ */
 export const clients = [
   { name: "Barclays", work: "Front-end and .NET engineering for regulatory platforms" },
   { name: "Bank of America", work: "Angular and .NET application engineering" },
@@ -1218,6 +1224,8 @@ export const clients = [
   { name: "Dunnhumby", work: "React and .NET analytics applications" },
   { name: "Centrica / British Gas", work: "Web application engineering" },
   { name: "Human Recognition Systems", work: ".NET service APIs for identity systems" },
+  { name: "Late Rooms", work: "Web application engineering for an online hotel booking site" },
+  { name: "Payvyne", work: "React and Angular front ends backed by .NET Core APIs for payment products" },
 ];
 
 export const serviceBySlug = (slug: string) => services.find((s) => s.slug === slug);
