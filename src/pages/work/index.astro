@@ -53,6 +53,12 @@ const groups = workGroups();
     background: var(--ic-color-surface);
     border-block: var(--ic-border-width) solid var(--ic-color-hairline);
   }
+  /* The demo sits below the fold here. Its lazy rendering (content-visibility in
+     InterestDemo.astro) would leave a placeholder height that lets the link
+     below overlap its event list, so on this page it renders straight away. */
+  [data-portfolio-demo] :global(.demo) {
+    content-visibility: visible;
+  }
   .case-link {
     margin-top: var(--ic-space-4);
   }
