@@ -23,7 +23,7 @@ npm test          # tokens-only check, build, link check, Playwright and axe
 | `src/lib/content.ts` | Levels, services, engagement steps, case studies and clients |
 | `src/lib/offer.ts` | The AI Engineering Assurance Audit on `/ai-assurance/`: its starting price (£4,500 plus VAT) and the link to the sample report. The home page (hero link and a section after the services) and `/services/` link to it, with the price read from this file |
 | `src/lib/sample-audit.ts` | All the text of the sample audit report (`/ai-assurance/sample-report/`, built by `src/pages/ai-assurance/sample-report.astro`) and of its PDF |
-| `src/lib/sectors.ts` | All the text of `/sectors/` and the three sector pages (councils and public bodies, solicitors and law firms, hotels and hospitality), built by `src/pages/sectors/`. The pages show the audit price from `src/lib/offer.ts`, link `/ai-assurance/` and the sample report, and are linked from the footer |
+| `src/lib/sectors.ts` | All the text of `/sectors/` and the three sector pages (councils and public bodies, solicitors and law firms, hotels and hospitality), built by `src/pages/sectors/`. The pages show the audit price from `src/lib/offer.ts`, link `/ai-assurance/` and the sample report, and are linked from the header menu and the footer |
 | `public/downloads/` | The sample audit PDF, generated and committed (see below) |
 | `src/content/insights/` | Articles in Markdown |
 | `src/components/` | Header, footer, logo, the trace and other shared pieces |

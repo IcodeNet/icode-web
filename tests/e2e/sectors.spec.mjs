@@ -38,9 +38,10 @@ test.describe("sector pages", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
-  test("the index is linked from the footer and listed in the sitemap", async ({ page, request }) => {
+  test("the index is linked from the header and the footer, and listed in the sitemap", async ({ page, request }) => {
     await page.goto("/");
     await expect(page.locator("footer").getByRole("link", { name: "Sectors", exact: true })).toHaveAttribute("href", /\/sectors\/$/);
+    await expect(page.locator('header a[href$="/sectors/"]').first()).toHaveText("Sectors");
     const sitemap = await (await request.get("/sitemap.xml")).text();
     for (const path of ["/sectors/", ...SLUGS.map((s) => `/sectors/${s}/`)]) expect(sitemap).toContain(`${path}</loc>`);
   });
