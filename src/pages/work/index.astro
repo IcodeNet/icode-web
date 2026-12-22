@@ -3,8 +3,11 @@ import Base from "../../layouts/Base.astro";
 import Closing from "../../components/Closing.astro";
 import InterestDemo from "../../components/InterestDemo.astro";
 import WorkGallery from "../../components/WorkGallery.astro";
-import { work } from "../../lib/content";
+import { workGroups } from "../../lib/content";
 import { url } from "../../lib/url";
+
+// Client work first, then our products, then demos and courses (W7, 22 Dec re-review).
+const groups = workGroups();
 ---
 <Base title="Work" description="Products, courses, open-source tools and anonymised client work by the iCode.net team.">
   <section class="stage first-stage">
@@ -13,17 +16,47 @@ import { url } from "../../lib/url";
       <p class="subhead">Each piece of work is described by what it does and how it is tested. Where a project is public, the case study links to the code or a running version; the rest is described from what the code does.</p>
     </div>
   </section>
-  <section class="section showcase" aria-label="Featured demo">
-    <div class="wrap"><InterestDemo /></div>
-    <div class="wrap"><p><a class="text-link" href={url("/work/money-over-time/")}>The case study, with a second demo ›</a></p></div>
+
+  <section class="section" aria-labelledby="client-work" data-work-group="client">
+    <div class="wrap section-head">
+      <h2 id="client-work">Client work</h2>
+      <p class="soft">Work for a client, anonymised: no names, figures or internal details.</p>
+    </div>
+    <div class="wrap-wide"><WorkGallery items={groups.client} level={3} /></div>
   </section>
-  <section class="section">
-    <div class="wrap-wide"><WorkGallery items={work} level={2} /></div>
+
+  <section class="section band" aria-labelledby="our-products" data-work-group="products">
+    <div class="wrap section-head">
+      <h2 id="our-products">Our products</h2>
+      <p class="soft">Products our team builds, each with its own case study.</p>
+    </div>
+    <div class="wrap-wide"><WorkGallery items={groups.products} level={3} /></div>
   </section>
+
+  <section class="section" aria-labelledby="demos-and-courses" data-work-group="demos">
+    <div class="wrap section-head">
+      <h2 id="demos-and-courses">Demos and courses</h2>
+      <p class="soft">Live demos, courses, reference builds and open-source tools.</p>
+    </div>
+    <div class="wrap showcase" data-portfolio-demo><InterestDemo /></div>
+    <div class="wrap"><p class="case-link"><a class="text-link" href={url("/work/money-over-time/")}>The case study, with a second demo ›</a></p></div>
+    <div class="wrap-wide gallery-gap"><WorkGallery items={groups.demos} level={3} /></div>
+  </section>
+
   <Closing />
 </Base>
 <style>
   .first-stage {
     padding-bottom: var(--ic-space-6);
+  }
+  .band {
+    background: var(--ic-color-surface);
+    border-block: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  .case-link {
+    margin-top: var(--ic-space-4);
+  }
+  .gallery-gap {
+    margin-top: var(--ic-space-8);
   }
 </style>

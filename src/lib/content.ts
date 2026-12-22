@@ -1220,6 +1220,17 @@ export const clients = [
   { name: "Human Recognition Systems", work: ".NET service APIs for identity systems" },
 ];
 
+/**
+ * The three groups on /work/, in page order, by each case study's `kind`:
+ * client work first, then our products, then everything else (live demos,
+ * courses, reference builds and open-source tools).
+ */
+export const workGroups = (items: CaseStudy[] = work) => ({
+  client: items.filter((w) => w.kind.startsWith("Client work")),
+  products: items.filter((w) => w.kind === "Our product"),
+  demos: items.filter((w) => !w.kind.startsWith("Client work") && w.kind !== "Our product"),
+});
+
 export const serviceBySlug = (slug: string) => services.find((s) => s.slug === slug);
 export const workBySlug = (slug: string) => work.find((w) => w.slug === slug);
 export const levelById = (id: LevelId) => levels.find((l) => l.id === id)!;
