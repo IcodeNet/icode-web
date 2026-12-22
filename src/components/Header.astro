@@ -217,6 +217,9 @@ const current = (href: string) => here.startsWith(url(href));
     left: 0;
     right: 0;
     top: 100%;
+    /* Six menu rows and the Contact button can be taller than a short screen; the panel scrolls instead. */
+    max-height: calc(100dvh - var(--ic-header-height));
+    overflow-y: auto;
     background: var(--ic-color-bg);
     border-bottom: var(--ic-border-width) solid var(--ic-color-hairline);
     padding: var(--ic-space-4);
