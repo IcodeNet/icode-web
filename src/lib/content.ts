@@ -764,6 +764,10 @@ export interface CaseStudy {
   images?: { src: string; avif?: string; alt: string; width: number; height: number; caption?: string; wide?: boolean }[];
   /** A live demo shown on the case-study page. */
   demo?: "liquidity" | "interest";
+  /** Where a product stands today (its data, how it runs for a client, its licence), shown under the summary. */
+  maturity?: string;
+  /** Replaces the generic closing call to action. `from` tags the contact link (/contact/?from=…) with where the visitor came from. */
+  pilot?: { heading: string; text: string; cta: string; from: string };
 }
 
 export type ArtKind = "search" | "rag" | "agents" | "sdk" | "evals" | "training" | "strategy" | "civic" | "review" | "ingest";
@@ -832,6 +836,14 @@ export const work: CaseStudy[] = [
       { label: "Watch: a second Eunomia film (LinkedIn)", href: "https://lnkd.in/p/eN3Arisg" },
     ],
     video: { name: "eunomia-platforms", caption: "Eunomia for savings platforms, filmed from the running product", length: "2:23" },
+    maturity:
+      "Where it stands: Eunomia runs on fictional data today, for sample savings platforms and councils. For a client it runs as a pilot in the client's own environment. Its licence is proprietary, so the code is not open source.",
+    pilot: {
+      heading: "Ask about a design-partner pilot",
+      text: "A design partner is an early client who helps shape the product. Your pilot runs in your own environment, with the rules, tools and tests for your service.",
+      cta: "Ask about a design-partner pilot",
+      from: "eunomia-pilot",
+    },
   },
   {
     slug: "homer-ai",
