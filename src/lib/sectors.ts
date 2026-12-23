@@ -328,7 +328,7 @@ export const sectors: Sector[] = [
         },
         {
           title: "Banking and payments experience",
-          text: "Our engineers have built software for banks and payment firms. Our clients list names the organisations iCode.net Limited has delivered for, with the kind of work for each.",
+          text: "iCode.net Limited has delivered software for banks and payment firms. Our clients list names them, with the kind of work for each, and no years.",
           link: { href: "/about/#clients", label: "See our clients list" },
         },
       ],
