@@ -764,6 +764,10 @@ export interface CaseStudy {
   images?: { src: string; avif?: string; alt: string; width: number; height: number; caption?: string; wide?: boolean }[];
   /** A live demo shown on the case-study page. */
   demo?: "liquidity" | "interest";
+  /** Where a product stands today (its data, how it runs for a client, its licence), shown under the summary. */
+  maturity?: string;
+  /** Replaces the generic closing call to action. `from` tags the contact link (/contact/?from=…) with where the visitor came from. */
+  pilot?: { heading: string; text: string; cta: string; from: string };
 }
 
 export type ArtKind = "search" | "rag" | "agents" | "sdk" | "evals" | "training" | "strategy" | "civic" | "review" | "ingest";
@@ -832,6 +836,14 @@ export const work: CaseStudy[] = [
       { label: "Watch: a second Eunomia film (LinkedIn)", href: "https://lnkd.in/p/eN3Arisg" },
     ],
     video: { name: "eunomia-platforms", caption: "Eunomia for savings platforms, filmed from the running product", length: "2:23" },
+    maturity:
+      "Where it stands: Eunomia runs on fictional data today, for sample savings platforms and councils. For a client it runs as a pilot in the client's own environment. Its licence is proprietary, so the code is not open source.",
+    pilot: {
+      heading: "Ask about a design-partner pilot",
+      text: "A design partner is an early client who helps shape the product. Your pilot runs in your own environment, with the rules, tools and tests for your service.",
+      cta: "Ask about a design-partner pilot",
+      from: "eunomia-pilot",
+    },
   },
   {
     slug: "homer-ai",
@@ -1208,6 +1220,12 @@ export const work: CaseStudy[] = [
 
 ];
 
+/**
+ * Organisations iCode.net Limited has delivered contracts for (owner decision
+ * D1, 22 Dec 2026). Each is named with the kind of work only: no years,
+ * project details, figures or internal names. Shown on /about/#clients and,
+ * names only, in the home page band.
+ */
 export const clients = [
   { name: "Barclays", work: "Front-end and .NET engineering for regulatory platforms" },
   { name: "Bank of America", work: "Angular and .NET application engineering" },
@@ -1215,10 +1233,23 @@ export const clients = [
   { name: "Betfred", work: "React front ends on AWS serverless" },
   { name: "Bet365", work: "Web application engineering" },
   { name: "BBC Worldwide", work: "Web application engineering" },
-  { name: "Dunnhumby", work: "React and .NET analytics applications" },
+  { name: "Dunnhumby / KSS", work: "React and .NET analytics applications" },
   { name: "Centrica / British Gas", work: "Web application engineering" },
   { name: "Human Recognition Systems", work: ".NET service APIs for identity systems" },
+  { name: "Late Rooms", work: "Web application engineering for an online hotel booking site" },
+  { name: "Payvyne", work: "React and Angular front ends backed by .NET Core APIs for payment products" },
 ];
+
+/**
+ * The three groups on /work/, in page order, by each case study's `kind`:
+ * client work first, then our products, then everything else (live demos,
+ * courses, reference builds and open-source tools).
+ */
+export const workGroups = (items: CaseStudy[] = work) => ({
+  client: items.filter((w) => w.kind.startsWith("Client work")),
+  products: items.filter((w) => w.kind === "Our product"),
+  demos: items.filter((w) => !w.kind.startsWith("Client work") && w.kind !== "Our product"),
+});
 
 export const serviceBySlug = (slug: string) => services.find((s) => s.slug === slug);
 export const workBySlug = (slug: string) => work.find((w) => w.slug === slug);

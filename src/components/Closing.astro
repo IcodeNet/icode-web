@@ -4,11 +4,16 @@ interface Props {
   heading?: string;
   text?: string;
   subject?: string;
+  /** The main button's label and target; by default "Talk to us about your project" and /contact/. */
+  cta?: string;
+  href?: string;
 }
 const {
   heading = "Tell us what you want AI to do",
   text = "Bring a use case, a worry or a codebase. We come back with a short written view of what we would do and what it would take.",
   subject = "About a project",
+  cta = "Talk to us about your project",
+  href = "/contact/",
 } = Astro.props;
 ---
 <section class="section closing" aria-labelledby="closing-heading">
@@ -16,7 +21,7 @@ const {
     <h2 id="closing-heading">{heading}</h2>
     <p class="lead">{text}</p>
     <div class="actions">
-      <a class="button button-primary" href={url("/contact/")}>Talk to us about your project</a>
+      <a class="button button-primary" href={url(href)}>{cta}</a>
       <a class="button button-quiet" href={url("/services/")}>See all services</a>
     </div>
   </div>

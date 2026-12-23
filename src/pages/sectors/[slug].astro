@@ -1,10 +1,11 @@
 ---
 // /sectors/<slug>/: one page for each kind of buyer we serve. All text is in
-// src/lib/sectors.ts; the audit price comes from src/lib/offer.ts.
+// src/lib/sectors.ts; the audit block, with its price from src/lib/offer.ts,
+// is src/components/AuditStart.astro.
 import Base from "../../layouts/Base.astro";
 import Closing from "../../components/Closing.astro";
 import { sectors, CARE_NOTE, type Sector } from "../../lib/sectors";
-import { AUDIT_OFFER, priceLine } from "../../lib/offer";
+import AuditStart from "../../components/AuditStart.astro";
 import { url } from "../../lib/url";
 
 export function getStaticPaths() {
@@ -57,26 +58,7 @@ const { sector } = Astro.props as { sector: Sector };
     </div>
   </section>
 
-  <section class="section band" aria-labelledby="audit">
-    <div class="wrap reveal stack">
-      <div class="section-head">
-        <p class="kicker">A place to start</p>
-        <h2 id="audit">AI Engineering Assurance Audit</h2>
-        <p class="lead">{sector.audit}</p>
-      </div>
-      <div class="panel terms">
-        <dl>
-          <div><dt>What you get</dt><dd>A plain-English report, a call to go through the findings and a prioritised fix list.</dd></div>
-          <div><dt>How long</dt><dd>About a week from agreeing the scope to the findings call.</dd></div>
-          <div><dt>Price</dt><dd data-price>{priceLine()}</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="button button-primary" href={url("/ai-assurance/")} data-sector-audit>About the audit</a>
-          <a class="text-link" href={url(AUDIT_OFFER.sampleAuditUrl)}>Read the sample audit report ›</a>
-        </div>
-      </div>
-    </div>
-  </section>
+  <AuditStart lead={sector.audit} kicker="A place to start" />
 
   <Closing heading={sector.closing.heading} text={sector.closing.text} subject={sector.closing.subject} />
 </Base>
@@ -118,23 +100,5 @@ const { sector } = Astro.props as { sector: Sector };
       grid-template-columns: repeat(2, 1fr);
       column-gap: var(--ic-space-7);
     }
-  }
-  .terms {
-    display: grid;
-    gap: var(--ic-space-4);
-    justify-items: start;
-    max-width: var(--ic-layout-prose-max);
-  }
-  .terms dl {
-    display: grid;
-    gap: var(--ic-space-3);
-  }
-  .terms dt {
-    font-weight: var(--ic-weight-bold);
-    color: var(--ic-color-ink);
-  }
-  .terms dd {
-    margin: 0;
-    color: var(--ic-color-soft);
   }
 </style>
