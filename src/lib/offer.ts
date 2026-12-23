@@ -19,6 +19,38 @@ export const AUDIT_OFFER: { priceFrom: string | null; sampleAuditUrl: string } =
 export const priceLine = (priceFrom: string | null = AUDIT_OFFER.priceFrom) =>
   priceFrom ? `From ${priceFrom} + VAT` : "Price on request";
 
+/**
+ * What the audit's base price covers. Owner decision, 23 Dec 2026 (HQ website
+ * plan, decision D2): the £4,500 covers up to 1 repository and 5 working days
+ * of the team's work. More repositories or days are priced on request.
+ */
+export const AUDIT_SCOPE = { repositories: 1, workingDays: 5 };
+
+/** "Up to 1 repository and 5 working days", built from AUDIT_SCOPE. */
+export const scopeLine = ({ repositories, workingDays } = AUDIT_SCOPE) =>
+  `Up to ${repositories} ${repositories === 1 ? "repository" : "repositories"} and ${workingDays} working ${workingDays === 1 ? "day" : "days"}`;
+
+/**
+ * "What the base price covers and what it does not", on /ai-assurance/. The
+ * limits match the sample report's own (src/lib/sample-audit.ts, `limits`) and
+ * the HQ website plan, change W5.
+ */
+export const AUDIT_LIMITS = {
+  covers:
+    "of our team's work: agreeing the scope, running the checks, reading every finding ourselves, the report, the prioritised fix list and the findings call.",
+  notIntro: "The audit is not:",
+  isNot: [
+    "A penetration test. We read your code and its settings; we do not run your system, attack it or try to get past its controls.",
+    "An ISO audit. We do not check or certify you against an ISO standard (the international standards for how an organisation is run, such as ISO/IEC 27001 for information security).",
+    "A legal compliance review. We do not tell you whether you meet the law, such as data protection law. Your legal advisers do that.",
+    "A guarantee. The report says what our checks found. It cannot promise that nothing else is wrong.",
+    "A full scan of the third-party packages your code uses. We report their known weaknesses only as GitHub's own alerts (Dependabot) show them, and we do not check their licences.",
+  ],
+  independence:
+    "We audit code we did not write, so we have no work of our own to defend in the report. If any of it is ours, we tell you before work starts and say so in the report. Our sample report is different: it checks our own code, and says so.",
+  more: "More repositories or more days: price on request. We agree the scope in writing before any work starts.",
+};
+
 /** One way to buy a service. `audit: true` shows the audit's price; every other option shows "Price on request". */
 export interface BuyOption {
   title: string;
