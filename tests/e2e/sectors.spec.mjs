@@ -1,10 +1,10 @@
-// The sector pages: /sectors/ and one page each for councils, law firms and
-// hotels. Each has one h1, links the audit and its sample report, shows the
+// The sector pages: /sectors/ and one page each for councils, law firms,
+// hotels and financial services. Each has one h1, links the audit and its sample report, shows the
 // price from offer.ts and ends with the contact route. axe and sideways
 // scrolling in both themes are also covered for every page by pages.spec.mjs.
 import { test, expect } from "@playwright/test";
 
-const SLUGS = ["councils", "law-firms", "hotels"];
+const SLUGS = ["councils", "law-firms", "hotels", "financial-services"];
 
 test.describe("sector pages", () => {
   test.use({ viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
@@ -26,7 +26,7 @@ test.describe("sector pages", () => {
     });
   }
 
-  test("the index links to all three pages, shows the price and fits 360 px", async ({ page }) => {
+  test("the index links to every sector page, shows the price and fits 360 px", async ({ page }) => {
     const { priceLine } = await import("../../src/lib/offer.ts");
     await page.goto("/sectors/");
     await expect(page.locator("h1")).toHaveCount(1);
