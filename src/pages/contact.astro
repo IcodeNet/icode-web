@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { CONTACT_EMAIL, mailto, url } from "../lib/url";
-import { WEB3FORMS_KEY, WEB3FORMS_ENDPOINT, FORM_SUBJECT, FORM_FROM_NAME } from "../lib/forms";
+import { WEB3FORMS_KEY, WEB3FORMS_ENDPOINT, FORM_SUBJECT, FORM_FROM_NAME, REPLY_TIME, CALL_OFFER, SOURCE_FIELD } from "../lib/forms";
 
 // Without JavaScript, Web3Forms sends the visitor on to our thanks page.
 const thanks = new URL(url("/contact/thanks/"), Astro.site).href;
@@ -10,6 +10,7 @@ const thanks = new URL(url("/contact/thanks/"), Astro.site).href;
   <section class="wrap page-hero">
     <h1>Talk to us about your project</h1>
     <p class="lead">Send us a few lines about what you want AI to do, or what worries you about the AI you already run. We reply to arrange a call.</p>
+    <p data-reply-promise>{REPLY_TIME} {CALL_OFFER}</p>
   </section>
   <section class="section first">
     <div class="wrap grid">
@@ -20,6 +21,8 @@ const thanks = new URL(url("/contact/thanks/"), Astro.site).href;
           <input type="hidden" name="subject" value={FORM_SUBJECT} />
           <input type="hidden" name="from_name" value={FORM_FROM_NAME} />
           <input type="hidden" name="redirect" value={thanks} />
+          {/* The page and ?from= tag the visitor came from; filled in by the script below, blank without one. */}
+          <input type="hidden" name={SOURCE_FIELD} value="" data-enquiry-source />
           {/* Honeypot: people never see it; bots that tick it are dropped. */}
           <input class="botcheck" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
@@ -61,9 +64,23 @@ const thanks = new URL(url("/contact/thanks/"), Astro.site).href;
 </Base>
 
 <script>
+  import { cleanTag, cleanReferrerPath, enquirySource } from "../lib/forms";
+
   // With JavaScript, send the form as JSON and report the result in place.
   // On an error the visitor's text stays in the form.
   const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
+
+  // Say where the enquiry came from: the ?from= tag and the same-site page
+  // before this one, both cleaned. Nothing is stored and no cookie is set.
+  if (form) {
+    const tag = cleanTag(new URLSearchParams(location.search).get("from"));
+    const path = cleanReferrerPath(document.referrer, location.origin);
+    const { source, subject } = enquirySource(path, tag);
+    const field = form.querySelector<HTMLInputElement>("[data-enquiry-source]");
+    const subjectField = form.querySelector<HTMLInputElement>('input[name="subject"]');
+    if (field) field.value = source;
+    if (subjectField) subjectField.value = subject;
+  }
   const status = form?.querySelector<HTMLElement>("[data-form-status]");
   const button = form?.querySelector<HTMLButtonElement>("button[type=submit]");
   const ERROR = "We couldn't send your message. Please email byron@icode.net.";

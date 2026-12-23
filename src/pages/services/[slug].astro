@@ -13,7 +13,7 @@ import { AUDIT_START, EIP_OPTIONS } from "../../lib/offer";
 import { productBrands } from "../../lib/product-brands";
 import { eggs } from "../../lib/layer-eggs";
 import { services, levelById, workBySlug, type Service, type CaseStudy } from "../../lib/content";
-import { url } from "../../lib/url";
+import { url, contactFrom } from "../../lib/url";
 
 export function getStaticPaths() {
   return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
@@ -41,7 +41,7 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
         <p>{service.inShort}</p>
       </div>
       <div class="actions">
-        <a class="button button-primary" href={url("/contact/")}>Talk to us about your project</a>
+        <a class="button button-primary" href={contactFrom(service.slug)}>Talk to us about your project</a>
         <a class="text-link" href="#how">How an engagement runs ›</a>
         {brand?.repo && <a class="text-link" href={brand.repo}>View on GitHub ›</a>}
       </div>

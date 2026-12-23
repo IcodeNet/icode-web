@@ -1,7 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Closing from "../../components/Closing.astro";
-import { url } from "../../lib/url";
+import { url, contactFrom } from "../../lib/url";
 import { AUDIT_OFFER, AUDIT_LIMITS, priceLine, scopeLine } from "../../lib/offer";
 import { PDF_PATH } from "../../lib/sample-audit";
 
@@ -42,7 +42,7 @@ const steps = [
       <p class="subhead">We help organisations adopt AI with evals (repeatable tests of what an AI system does) and governance built in, so you can show what your AI does, what it may not do and who approved it.</p>
       <p class="lead">For councils, law firms, hotels and finance teams that want the benefits of AI without the surprises. A senior team, assembled for your work, does the checking and stays with you through the fixes.</p>
       <div class="actions">
-        <a class="button button-primary" href={url("/contact/")}>Ask about an audit</a>
+        <a class="button button-primary" href={contactFrom("ai-assurance")}>Ask about an audit</a>
         <a class="button button-quiet" href="#proof">See the proof</a>
       </div>
     </div>
@@ -64,7 +64,7 @@ const steps = [
           <div><dt>Price</dt><dd data-price>{priceLine()}</dd></div>
           <div><dt>Base scope</dt><dd data-scope>{scopeLine()}</dd></div>
         </dl>
-        <a class="button button-primary" href={url("/contact/")}>Ask about an audit</a>
+        <a class="button button-primary" href={contactFrom("ai-assurance")}>Ask about an audit</a>
       </div>
       <h3>What we check</h3>
       <ul class="facts">

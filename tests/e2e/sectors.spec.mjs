@@ -18,7 +18,7 @@ test.describe("sector pages", () => {
       await expect(main.locator('[data-sector-audit]')).toHaveAttribute("href", /\/ai-assurance\/$/);
       await expect(main.getByRole("link", { name: /Read the sample audit report/ })).toHaveAttribute("href", new RegExp(`${AUDIT_OFFER.sampleAuditUrl}$`));
       await expect(main.locator("[data-price]")).toHaveText(priceLine());
-      await expect(main.locator('a[href$="/contact/"]').last()).toBeVisible();
+      await expect(main.locator('a[href*="/contact/?from="]').last()).toBeVisible();
       await expect(main).not.toContainText(/\bI\b|\bmy\b/);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await main.locator("[data-sector-audit]").click();

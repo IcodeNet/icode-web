@@ -48,7 +48,7 @@ test.describe("ai software factory content", () => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
     expect(sitemap).toContain("/services/ai-software-factory/</loc>");
     await page.goto(PATH);
-    await expect(page.locator('main a.button-primary[href$="/contact/"]').first()).toBeVisible();
+    await expect(page.locator('main a.button-primary[href*="/contact/?from="]').first()).toBeVisible();
   });
 
   test("links only to the public repository, never into its private paths", async ({ page }) => {

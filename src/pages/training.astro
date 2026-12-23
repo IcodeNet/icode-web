@@ -5,7 +5,7 @@ import ToolsList from "../components/ToolsList.astro";
 import Shot from "../components/Shot.astro";
 import Video from "../components/Video.astro";
 import { EMMA_CREDIT } from "../lib/transcripts";
-import { url } from "../lib/url";
+import { url, contactFrom } from "../lib/url";
 
 const topics = [
   { title: "AI principles for engineering teams", text: "How models, embeddings and retrieval work, where they fail, and how to tell good output from plausible output." },
@@ -37,7 +37,7 @@ const sessions = [
       <h1 class="headline">Training that ends in working code</h1>
       <p class="subhead">We train companies on AI and agentic development. Every course runs in Icode Workshop, our local workbench, so each lesson sits beside a live workspace and finishes when the tests pass.</p>
       <div class="actions">
-        <a class="button button-primary" href={url("/contact/")}>Ask about training</a>
+        <a class="button button-primary" href={contactFrom("training")}>Ask about training</a>
         <a class="text-link" href={url("/work/icode-workshop/")}>About Icode Workshop ›</a>
       </div>
     </div>
@@ -76,7 +76,7 @@ const sessions = [
           <p class="soft">We run any of our courses, or one built for you, as a briefing, a workshop or a programme (see Formats below). We shape the exercises around your codebase and tools, in TypeScript, Python or .NET, and your team keeps the material.</p>
           <p class="soft">Price is agreed per team, after a short call about who would attend and what they work on.</p>
           <div class="actions">
-            <a class="button button-primary" href={url("/contact/")}>Ask about training for your team</a>
+            <a class="button button-primary" href={contactFrom("training")}>Ask about training for your team</a>
             <a class="text-link" href="#formats">See the formats ›</a>
           </div>
         </li>
@@ -180,7 +180,7 @@ const sessions = [
         <p><a href={`${COURSE}#what-you-need`}>What you need, in the course README</a></p>
       </div>
       <div class="actions">
-        <a class="button button-primary" href={url("/contact/")}>Ask about the workshop for your team</a>
+        <a class="button button-primary" href={contactFrom("training")}>Ask about the workshop for your team</a>
         <a class="text-link" href={COURSE}>See the free course on GitHub ›</a>
       </div>
     </div>

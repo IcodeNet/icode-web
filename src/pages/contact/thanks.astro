@@ -1,11 +1,13 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { CONTACT_EMAIL, mailto, url } from "../../lib/url";
+import { REPLY_TIME, CALL_OFFER } from "../../lib/forms";
 ---
 <Base title="Message sent" description="Thank you for your message to iCode.net." noindex>
   <section class="wrap page-hero">
     <h1>Thank you</h1>
     <p class="lead">Your message has been sent. We will reply by email.</p>
+    <p data-reply-promise>{REPLY_TIME} {CALL_OFFER}</p>
   </section>
   <section class="section first">
     <div class="wrap prose">

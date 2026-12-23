@@ -9,7 +9,7 @@ import Shot from "../components/Shot.astro";
 import Explode from "../components/Explode.astro";
 import InterestDemo from "../components/InterestDemo.astro";
 import { services, clients, workBySlug } from "../lib/content";
-import { url } from "../lib/url";
+import { url, contactFrom } from "../lib/url";
 import { priceLine, READINESS_OFFER, EXAMPLE_PRICES, examplePriceLine } from "../lib/offer";
 import { SOLUTION_AREAS } from "../lib/solutions";
 import { getCollection } from "astro:content";
@@ -44,7 +44,7 @@ const heroHead = { ...aiHead, sizes: "(min-width: 64rem) 18rem, 14rem" };
             </li>
           </ul>
           <p class="hero-more links-row">
-            <a class="text-link" href={url("/contact/")}>Talk to us about your project ›</a>
+            <a class="text-link" href={contactFrom("home")}>Talk to us about your project ›</a>
             <a class="text-link" href="#safe-work">How we start ›</a>
           </p>
         </div>
