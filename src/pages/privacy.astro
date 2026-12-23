@@ -1,16 +1,17 @@
 ---
 import Base from "../layouts/Base.astro";
-import { CONTACT_EMAIL, mailto } from "../lib/url";
+import { url, CONTACT_EMAIL, mailto } from "../lib/url";
 ---
 <Base title="Privacy" description="How the iCode.net website handles your data.">
   <section class="wrap page-hero"><h1>Privacy</h1></section>
   <section class="section first">
     <div class="wrap prose">
       <p>This website is a set of static pages. It sets no cookies and runs no analytics or advertising scripts.</p>
-      <p>Messages sent with the contact form go through Web3Forms, a form delivery service, to our inbox. We use your name, email, company and message only to reply to you.</p>
+      <p>Messages sent with the contact form go through Web3Forms, a form delivery service, to our mailbox, {CONTACT_EMAIL}, which Zoho Mail hosts and forwards to a Gmail inbox. We use your name, email, company and message only to reply to you.</p>
       <p>If you choose a theme, your browser stores that choice on your own device. It is never sent to us.</p>
       <p>If you email us, we use your message and address only to reply and to arrange the work you ask about. We do not share them or add you to a mailing list.</p>
       <p>The site's hosting provider may keep standard server logs, such as IP addresses and the pages requested, to run and protect the service.</p>
+      <p>Where client code stays, who sees what and the outside services we use are set out on our <a href={url("/trust/")}>trust and security page</a>.</p>
       <p>Questions or requests about your data: <a href={mailto("Privacy")}>{CONTACT_EMAIL}</a>.</p>
     </div>
   </section>
