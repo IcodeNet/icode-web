@@ -1,0 +1,112 @@
+// The home page redesign (W17): the new hero line beside the unchanged
+// rotating technology orbit, the two journeys (audit and readiness review),
+// the six solution areas and the example prices, all read from src/lib, and
+// the interest demo and Homer AI moved lower, not removed.
+import { test, expect } from "@playwright/test";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+const { SOLUTION_AREAS } = await import("../../src/lib/solutions.ts");
+const { EXAMPLE_PRICES, examplePriceLine, priceLine, READINESS_OFFER } = await import("../../src/lib/offer.ts");
+
+const sha = (f) => createHash("sha256").update(readFileSync(f)).digest("hex");
+
+test.describe("home page redesign", () => {
+  test.use({ viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
+
+  // The owner asked for the rotating stack to stay exactly as it is
+  // (23 Dec 2026). A change to any of these files must be a deliberate owner
+  // decision: update the hash only then.
+  test("the rotating stack's files are unchanged", () => {
+    expect(sha("src/components/TechOrbit.astro")).toBe("d90ce55bd7dc3a37f00e7b971a21231df62ab8a1b39acd59b21b59d468f731ca");
+    expect(sha("src/lib/orbit.ts")).toBe("9213c03b48cc96f60c0221bfd6fec9201e3d85ccfc7cd8234e55afbf63424a4b");
+    expect(sha("src/lib/hero-head.ts")).toBe("3c384356506c7bfe3c35b2f38ec01c4734ba49da5ab8945d34f58d900d37ab77");
+  });
+
+  test("the hero keeps the rotating stack beside the new headline", async ({ page }) => {
+    await page.goto("/");
+    const hero = page.locator(".hero");
+    await expect(hero.locator("h1")).toHaveText("Turn AI into measurable business results.");
+    const orbit = hero.locator(".hero-art [data-orbit]");
+    await expect(orbit).toHaveCount(1);
+    await expect(orbit.locator("[data-orbit-stage]")).toHaveCount(1);
+    await expect(orbit.locator("[data-orbit-core]")).toHaveCount(1);
+    await expect(orbit.locator("[data-orbit-item]")).toHaveCount(8);
+  });
+
+  test("the hero offers two journeys: the audit and the readiness review", async ({ page }) => {
+    await page.goto("/");
+    const journeys = page.locator(".hero .journeys > li");
+    await expect(journeys).toHaveCount(2);
+    const audit = page.locator(".hero").getByRole("link", { name: "Check the AI-built software you run" });
+    await expect(audit).toHaveAttribute("href", /\/ai-assurance\/$/);
+    const readiness = page.locator(".hero").getByRole("link", { name: "Automate one process safely" });
+    await expect(readiness).toHaveAttribute("href", new RegExp(`${READINESS_OFFER.url}$`));
+    await readiness.click();
+    await expect(page).toHaveURL(/\/ai-readiness\/$/);
+  });
+
+  test("shows the six solution areas from solutions.ts, each linked to a real page", async ({ page, request }) => {
+    expect(SOLUTION_AREAS).toHaveLength(6);
+    await page.goto("/");
+    const items = page.locator("[data-solutions] > li");
+    await expect(items).toHaveCount(6);
+    for (const [i, a] of SOLUTION_AREAS.entries()) {
+      await expect(items.nth(i).locator("h3")).toHaveText(a.title);
+      await expect(items.nth(i)).toContainText(a.text);
+      const link = items.nth(i).getByRole("link", { name: a.linkText });
+      await expect(link).toHaveAttribute("href", new RegExp(`${a.href}$`));
+      expect((await request.get(a.href)).status(), a.href).toBe(200);
+    }
+  });
+
+  test("shows the example prices from offer.ts, labelled as examples and plus VAT", async ({ page }) => {
+    await page.goto("/");
+    const section = page.locator("#prices");
+    await expect(section).toContainText("example starting prices");
+    await expect(section).toContainText("depends on the scope");
+    const prices = section.locator("[data-example-price]");
+    await expect(prices).toHaveCount(EXAMPLE_PRICES.items.length);
+    for (const [i, item] of EXAMPLE_PRICES.items.entries()) {
+      await expect(prices.nth(i)).toHaveText(examplePriceLine(item));
+      await expect(prices.nth(i)).toContainText("+ VAT");
+    }
+    await expect(section.locator("[data-example-price]", { hasText: priceLine() })).toHaveCount(1);
+  });
+
+  test("the audit figure is never typed into the home page", () => {
+    expect(readFileSync("src/pages/index.astro", "utf8")).not.toMatch(/4,500/);
+  });
+
+  test("the readiness page keeps Price on request", async ({ page }) => {
+    await page.goto("/ai-readiness/");
+    await expect(page.locator("main")).toContainText("Price on request");
+    await expect(page.locator("main")).not.toContainText("£2,500");
+  });
+
+  test("the interest demo and Homer AI sit lower, below the new sections", async ({ page }) => {
+    await page.goto("/");
+    const order = await page.evaluate(() =>
+      ["#hero-heading", "#solutions-heading", "#prices-heading", "#clients-heading", "#demo-heading", "#homer-heading", "#training-heading"]
+        .map((sel) => document.querySelector(sel))
+        .map((el) => [...document.querySelectorAll("h1, h2")].indexOf(el)));
+    expect(order.every((n) => n >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  test("the new sections speak as a team and explain their terms", async ({ page }) => {
+    await page.goto("/");
+    const text = (await page.locator(".hero, #solutions, #prices").allInnerTexts()).join(" ");
+    expect(text).not.toMatch(/\bI\b|\bI'm\b|\bmy\b/);
+    await expect(page.locator("#prices")).toContainText("A pilot is");
+    await expect(page.locator("#prices")).toContainText("A managed service means");
+  });
+
+  for (const width of [360, 1280]) {
+    test(`no sideways scrolling at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+});
