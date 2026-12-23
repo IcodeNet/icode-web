@@ -3,6 +3,8 @@ import Base from "../layouts/Base.astro";
 import Closing from "../components/Closing.astro";
 import ToolsList from "../components/ToolsList.astro";
 import Shot from "../components/Shot.astro";
+import Video from "../components/Video.astro";
+import { EMMA_CREDIT } from "../lib/transcripts";
 import { url } from "../lib/url";
 
 const topics = [
@@ -17,6 +19,15 @@ const formats = [
   { name: "Briefing", length: "Half a day", text: "For leaders and product owners: what AI can do for you, what it costs and how to keep it safe." },
   { name: "Workshop", length: "Two days", text: "For engineers: hands-on exercises on one topic, on your own machines, with tests that pass when the work is done." },
   { name: "Programme", length: "Four to eight weeks", text: "For teams adopting AI: weekly sessions, exercises on your codebase and reviews of real work between sessions." },
+];
+// A sample agenda for the two-day team workshop, grouped from the 16 lessons of
+// the free LangChain and LangGraph course (its README and course/course.json).
+const COURSE = "https://github.com/IcodeNet/langchain-langgraph-course";
+const sessions = [
+  { when: "Day 1, morning", title: "LangChain foundations", lessons: "Lessons 1 to 4", text: "Set-up and the first model call; messages, prompts and streaming; structured output, where the answer comes back as a checked Python object; and tools, where the model asks your own Python function to run." },
+  { when: "Day 1, afternoon", title: "Agents and your own documents", lessons: "Lessons 5 to 7", text: "The first agent; middleware, the guardrails that mask personal data, set limits and ask a person before a risky tool; and retrieval and RAG (retrieval-augmented generation), answering from your own documents." },
+  { when: "Day 2, morning", title: "LangGraph: graphs that pause and resume", lessons: "Lessons 8 to 12", text: "LangGraph basics; persistence and memory; human in the loop, where the graph pauses for a person and resumes; multi-agent graphs; and tools from an MCP server (the Model Context Protocol, a standard way to plug tools into an agent)." },
+  { when: "Day 2, afternoon", title: "Production and the capstone", lessons: "Lessons 13 to 16", text: "Testing and evaluation; observability, tracing each step the agent takes; running it as a service; then the capstone, lesson 16: one support agent that combines retrieval, tools, memory and human approval, and a recap of what changes in production." },
 ];
 ---
 <Base title="Training" description="Hands-on training in Icode Workshop: AI principles, agentic development, RAG, agents and MCP, and setting up Claude Code, Codex, Cursor and other coding agents.">
@@ -73,6 +84,20 @@ const formats = [
     </div>
   </section>
 
+  <section class="section" aria-labelledby="films">
+    <div class="wrap-wide reveal stack">
+      <div class="section-head">
+        <p class="label">See it running</p>
+        <h2 id="films">The course and the Workshop, in two short films</h2>
+        <p class="soft">Both were filmed in the real Icode Workshop running the free LangChain and LangGraph course. Neither plays by itself, and each has captions and a transcript. The shop, its customers and its orders in the course are made up.</p>
+      </div>
+      <div class="films">
+        <Video name="langchain-course-90s" title="The free LangChain and LangGraph course" caption="The free LangChain and LangGraph course: sixteen lessons, from a first model call to a support agent" length="1:28" credit={EMMA_CREDIT} />
+        <Video name="workshop-how-it-works-90s" title="How Icode Workshop works" caption="How Icode Workshop works: a lesson beside your code, tests that pass, reset and compare" length="1:24" credit={EMMA_CREDIT} />
+      </div>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="evals-guide">
     <div class="wrap reveal stack">
       <div class="section-head">
@@ -124,6 +149,40 @@ const formats = [
           </li>
         ))}
       </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="agenda">
+    <div class="wrap reveal stack">
+      <div class="section-head">
+        <p class="label">Workshop</p>
+        <h2 id="agenda">The two-day workshop: a sample agenda</h2>
+        <p class="soft">This is a sample agenda for the two-day workshop, built on the 16 lessons of the free LangChain and LangGraph course and run on your own machines. We shape the exercises around your team, so your agenda may differ.</p>
+      </div>
+      <ol class="sessions">
+        {sessions.map((x) => (
+          <li class="panel">
+            <p class="label">{x.when}</p>
+            <h3>{x.title}</h3>
+            <p class="length">{x.lessons}</p>
+            <p class="soft">{x.text}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="tile needs">
+        <h3 id="prerequisites">What each person needs</h3>
+        <ul>
+          <li>Python 3.11 or later.</li>
+          <li>Node.js 22.13 or later, with npm. You write Python; Node.js only runs Icode Workshop, the course engine.</li>
+          <li>Git.</li>
+          <li>A laptop that runs a small local model through Ollama, a free tool that runs models on your own computer. The course uses llama3.2, a download of a couple of gigabytes that runs on an ordinary laptop. The tests use fake models, so they pass without it.</li>
+        </ul>
+        <p><a href={`${COURSE}#what-you-need`}>What you need, in the course README</a></p>
+      </div>
+      <div class="actions">
+        <a class="button button-primary" href={url("/contact/")}>Ask about the workshop for your team</a>
+        <a class="text-link" href={COURSE}>See the free course on GitHub ›</a>
+      </div>
     </div>
   </section>
 
@@ -229,5 +288,41 @@ const formats = [
   .length {
     color: var(--ic-color-accent);
     font-weight: var(--ic-weight-medium);
+  }
+  .films {
+    display: grid;
+    gap: var(--ic-space-6);
+  }
+  @media (min-width: 64rem) {
+    .films {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .sessions {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-4);
+    padding: 0;
+  }
+  @media (min-width: 48rem) {
+    .sessions {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .sessions li {
+    display: grid;
+    gap: var(--ic-space-2);
+    align-content: start;
+  }
+  .needs {
+    max-width: var(--ic-layout-prose-max);
+    display: grid;
+    gap: var(--ic-space-3);
+  }
+  .needs ul {
+    display: grid;
+    gap: var(--ic-space-2);
+    padding-left: var(--ic-space-5);
+    margin: 0;
   }
 </style>

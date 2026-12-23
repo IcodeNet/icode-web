@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { transcripts, type Transcript } from "../../lib/transcripts";
+import { transcripts, FILM_CREDIT, type Transcript } from "../../lib/transcripts";
 import { url } from "../../lib/url";
 
 export function getStaticPaths() {
@@ -10,7 +10,7 @@ const { t } = Astro.props as { t: Transcript };
 ---
 <Base title={`Transcript: ${t.title}`} description={`The full narration of the film ${t.title}.`}>
   <section class="wrap page-hero">
-    <p class="crumbs"><a href={url(t.back)}>Back to the case study</a></p>
+    <p class="crumbs"><a href={url(t.back)}>{t.backLabel ?? "Back to the case study"}</a></p>
     <h1>Transcript: {t.title}</h1>
   </section>
   <section class="section first">
@@ -24,7 +24,7 @@ const { t } = Astro.props as { t: Transcript };
         </aside>
       )}
       {t.lines.map((line) => <p>{line}</p>)}
-      <p class="soft">Music: "Inspired" by Kevin MacLeod (incompetech.com), CC BY 4.0. Narration: AI-generated voice (Kokoro-82M).</p>
+      <p class="soft">{t.credit ?? FILM_CREDIT}</p>
     </div>
   </section>
 </Base>
