@@ -80,7 +80,7 @@ test.describe("AI assurance base scope", () => {
       await expect(block).toContainText(priceLine());
       await expect(block).toContainText("up to 1 repository and 5 working days");
       await expect(page.locator("[data-scope]")).toHaveText(scopeLine());
-      for (const text of [/penetration test/, /ISO audit/, /legal compliance review/, /guarantee/, /as GitHub's own alerts \(Dependabot\) show them/, /We did not write the code we audit for you/]) {
+      for (const text of [/penetration test/, /ISO audit/, /legal compliance review/, /guarantee/, /as GitHub's own alerts \(Dependabot\) show them/, /We audit code we did not write/, /If any of it is ours, we tell you before work starts/]) {
         await expect(block).toContainText(text);
       }
       await expect(block.locator("[data-scope-more]")).toContainText("price on request");

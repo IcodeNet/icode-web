@@ -47,7 +47,7 @@ export const AUDIT_LIMITS = {
     "A full scan of the third-party packages your code uses. We report their known weaknesses only as GitHub's own alerts (Dependabot) show them, and we do not check their licences.",
   ],
   independence:
-    "We did not write the code we audit for you, so we have no work of our own to defend in the report. If we have worked on any of it, we tell you before work starts and say so in the report. Our sample report is different: it checks our own code, and says so.",
+    "We audit code we did not write, so we have no work of our own to defend in the report. If any of it is ours, we tell you before work starts and say so in the report. Our sample report is different: it checks our own code, and says so.",
   more: "More repositories or more days: price on request. We agree the scope in writing before any work starts.",
 };
 
