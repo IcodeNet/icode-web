@@ -123,3 +123,70 @@ export const READINESS_OFFER = {
   /** Set by Byron, 23 Dec 2026. */
   howLong: "About 2 to 3 working days, plus a call to go through the findings.",
 } as const;
+
+/** One example starting price on the home page. `audit: true` shows the audit's own price from priceLine(). */
+export interface ExamplePrice {
+  title: string;
+  /** The example figure, without "+ VAT", which examplePriceLine() adds. Ignored when `audit` is true. */
+  price?: string;
+  /** One plain-English sentence on what it is. */
+  text: string;
+  /** The closest page on the site, or null when there is none. */
+  href: string | null;
+  linkText?: string;
+  audit?: boolean;
+  /** Show READINESS_OFFER.priceLine ("Price on request") instead of a figure. */
+  onRequest?: boolean;
+}
+
+/**
+ * Example starting prices on the home page (W17, 23 Dec 2026). They come from
+ * an internal planning record: proposals, not yet tested with buyers. Set
+ * `show` to false to take the whole section off the home page, or change a
+ * figure here and it changes everywhere it is shown.
+ *
+ * The AI readiness review has no figure: like /ai-readiness/, it shows
+ * READINESS_OFFER.priceLine, "Price on request" (owner decision, 23 Dec 2026).
+ * Items with `onRequest: true` show that line and no "+ VAT".
+ */
+export const EXAMPLE_PRICES: { show: boolean; items: ExamplePrice[] } = {
+  show: true,
+  items: [
+    {
+      title: READINESS_OFFER.title,
+      onRequest: true,
+      text: "A short written review of one process: what is safe to automate, the risks and what to measure.",
+      href: READINESS_OFFER.url,
+      linkText: "About the AI readiness review",
+    },
+    {
+      title: "Pilot",
+      price: "£8,000–£20,000",
+      text: "A pilot is a small first version, built on your real data and used by a few of your people for a set number of weeks, to prove it works before you commit more.",
+      href: null,
+    },
+    {
+      title: "Production delivery",
+      price: "From £25,000",
+      text: "The full build, made secure, tested and monitored, so your whole team can rely on it every day.",
+      href: null,
+    },
+    {
+      title: "Managed service",
+      price: "From £2,000 a month",
+      text: "A managed service means our team runs, watches and improves what we built for you, for a monthly fee.",
+      href: null,
+    },
+    {
+      title: "AI Engineering Assurance Audit",
+      text: "A fixed-price review, in about a week, of how your team builds software with AI, with a written report and a list of fixes.",
+      href: "/ai-assurance/",
+      linkText: "About the AI Engineering Assurance Audit",
+      audit: true,
+    },
+  ],
+};
+
+/** The price shown for one example: the audit's own price line, "Price on request", or the example figure plus VAT. */
+export const examplePriceLine = (item: ExamplePrice) =>
+  item.audit ? priceLine() : item.onRequest ? READINESS_OFFER.priceLine : `${item.price} + VAT`;

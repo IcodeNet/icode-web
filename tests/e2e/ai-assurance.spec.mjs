@@ -41,7 +41,7 @@ test.describe("AI assurance entry points", () => {
     await page.goto("/");
     const hero = page.locator('[data-assurance-entry="hero"]');
     await expect(hero).toHaveAttribute("href", /\/ai-assurance\/$/);
-    await expect(hero).toContainText(priceLine().replace("From ", "from ").replace(" + VAT", ""));
+    await expect(page.locator('[data-journey="assurance"]')).toContainText(priceLine().replace("From ", "from "));
     const section = page.locator('[data-assurance-entry="home-section"]');
     await expect(section).toHaveAttribute("href", /\/ai-assurance\/$/);
     await expect(page.locator("[data-price]")).toHaveText(priceLine());
