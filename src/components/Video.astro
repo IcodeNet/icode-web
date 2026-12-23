@@ -3,6 +3,7 @@
 // the visitor presses play (preload="none"), and nothing ever plays by itself.
 // Every film carries its music and narration credit.
 import { url } from "../lib/url";
+import { FILM_CREDIT } from "../lib/transcripts";
 
 interface Props {
   /** File stem in public/media/, for example "eunomia-platforms". */
@@ -12,8 +13,10 @@ interface Props {
   caption?: string;
   /** Running time shown in the caption, for example "2:23". */
   length?: string;
+  /** The film's music and narration credit, as its licence requires. */
+  credit?: string;
 }
-const { name, title, caption, length } = Astro.props;
+const { name, title, caption, length, credit = FILM_CREDIT } = Astro.props;
 const poster = url(`/media/${name}-poster.webp`);
 ---
 <figure class="media-frame video">
@@ -29,7 +32,7 @@ const poster = url(`/media/${name}-poster.webp`);
   <figcaption>
     {caption && <span class="what">{caption}{length && ` (${length})`}</span>}
     <a class="transcript" href={url(`/transcripts/${name}/`)}>Read the transcript<span class="visually-hidden">: {title}</span></a>
-    <span class="credit">Music: "Inspired" by Kevin MacLeod (incompetech.com), CC BY 4.0. Narration: AI-generated voice (Kokoro-82M).</span>
+    <span class="credit">{credit}</span>
   </figcaption>
 </figure>
 

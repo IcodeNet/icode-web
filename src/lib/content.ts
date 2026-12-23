@@ -441,7 +441,7 @@ export const services: Service[] = [
     title: "AI product engineering",
     short: "The product around the model: fast, accessible front ends, streaming chat and agent UIs, and the tests that keep them working.",
     inShort:
-      "Our engineers have built front ends and platforms for banks, betting firms and analytics companies for two decades. We bring that discipline to AI products.",
+      "iCode.net Limited has delivered front ends and platforms for clients in banking, betting and retail analytics since 2007. We bring that discipline to AI products.",
     whatItIs: [
       "Most of an AI product is not AI. It is the interface, the API between the interface and the services, the auth, the tests and the release process.",
       "We build React and TypeScript front ends on .NET or Node back ends, with streaming answers, safe citation links, design-token component systems and end-to-end tests.",
@@ -1222,7 +1222,7 @@ export const work: CaseStudy[] = [
 
 /**
  * Organisations iCode.net Limited has delivered contracts for (owner decision
- * D1, 22 Dec 2026). Each is named with the kind of work only: no years,
+ * D1, 22 Dec 2026; Isotrack added 23 Dec 2026). Each is named with the kind of work only: no years,
  * project details, figures or internal names. Shown on /about/#clients and,
  * names only, in the home page band.
  */
@@ -1238,6 +1238,7 @@ export const clients = [
   { name: "Human Recognition Systems", work: ".NET service APIs for identity systems" },
   { name: "Late Rooms", work: "Web application engineering for an online hotel booking site" },
   { name: "Payvyne", work: "React and Angular front ends backed by .NET Core APIs for payment products" },
+  { name: "Isotrack", work: "Reports from vehicle telemetry data, built with Microsoft SQL Server Reporting Services" },
 ];
 
 /**

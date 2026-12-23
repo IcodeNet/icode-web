@@ -235,7 +235,7 @@ export const report = {
   ] as [string, string][],
 
   runIntro:
-    "We run the same checks on your repositories, inside your own GitHub where possible, with a policy agreed with you. Your source code does not leave your environment, and no AI model is used unless you ask for one. You get a short plain-English report like this one, the raw evidence, and a walk-through of the findings with your technical lead. Findings are ranked, so your team knows what to fix first, and we can run the audit again after the fixes, as here. We can then leave EIP running on every pull request, starting in advisory mode (it comments but never blocks a merge).",
+    "We run the same checks on your repository, inside your own GitHub where possible, with a policy agreed with you. Your source code does not leave your environment, and no AI model is used unless you ask for one. You get a short plain-English report like this one, the raw evidence, and a walk-through of the findings with your technical lead. Findings are ranked, so your team knows what to fix first, and we can run the audit again after the fixes, as here. We can then leave EIP running on every pull request, starting in advisory mode (it comments but never blocks a merge).",
 
   // Appendix: versions and how to reproduce, summarised.
   reproduceIntro:

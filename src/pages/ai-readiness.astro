@@ -1,0 +1,146 @@
+---
+// /ai-readiness/: the AI readiness review, a no-code first step for buyers who
+// have no software of their own for the audit to check (HQ website plan W8,
+// owner decision D2 of 23 Dec 2026: shown with "Price on request"). Its shape
+// follows the Map, Validate, Automate, Measure steps on the home page. The
+// offer's text and price line are in src/lib/offer.ts.
+import Base from "../layouts/Base.astro";
+import Closing from "../components/Closing.astro";
+import { url } from "../lib/url";
+import { READINESS_OFFER } from "../lib/offer";
+
+const youGet = [
+  { title: "The risks, in plain words", text: "What could go wrong if the process, or the supplier's tool, used AI: wrong answers, personal data in the wrong place, and decisions nobody can explain afterwards." },
+  { title: "What is safe to automate", text: "Which steps software could take on safely, and which should stay with a person, with the reasons for each." },
+  { title: "What to measure", text: "The few numbers to record before and after any change, so you can tell whether it works rather than take it on trust." },
+];
+
+const steps = [
+  { name: "Map", text: "We sit with the people who run the process, or read what the supplier says its tool does, and write down how the work really runs, exceptions included." },
+  { name: "Validate", text: "Together we sort the steps: those that are safe to hand to software (easy to undo, clearly bounded and done many times a day) and those that should stay with a person." },
+  { name: "Automate", text: "We set out how the safe steps could be automated, behind approval gates (points where a person checks and signs off before anything happens), and what that would take. Nothing is built during the review." },
+  { name: "Measure", text: "We agree what to measure, such as time taken, mistakes and how often a person has to step in, so any next step is added only when the numbers say it is ready." },
+];
+
+const notThis = [
+  "It is not a code audit. If you already run software of your own, or a supplier is building some for you, the AI Engineering Assurance Audit checks the code behind it.",
+  "It is not legal advice, and it does not make any system compliant with a law or a regulator's rules. We show plainly what a process or tool does and what data it uses, so your own advisers can judge it.",
+  "It does not commit you to anything larger. You keep the written review, whoever you choose to build with.",
+];
+---
+<Base title="AI readiness review" description="A short, no-code first step with AI: a review of one process or one supplier's AI tool, its risks, what is safe to automate and what to measure.">
+  <section class="wrap page-hero">
+    <div class="intro">
+      <p class="label">AI readiness</p>
+      <h1 class="headline">Automate one process safely</h1>
+      <p class="subhead">A short review for organisations with no software of their own to check. We look at one process, or one AI tool a supplier is offering you, and tell you its risks, what is safe to automate and what to measure.</p>
+      <p class="lead">For councils, law firms, hotels and smaller businesses that want to start with AI without the surprises. A senior team, assembled for your work, does the review. Nothing needs installing.</p>
+      <div class="actions">
+        <a class="button button-primary" href={url(READINESS_OFFER.contactHref)} data-readiness-cta="hero">Ask about a readiness review</a>
+        <a class="button button-quiet" href="#how">How it works</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="offer">
+    <div class="wrap reveal stack">
+      <div class="section-head">
+        <p class="kicker">A no-code first step</p>
+        <h2 id="offer">{READINESS_OFFER.title}</h2>
+        <p class="lead">One process or one supplier's tool, looked at closely before any money goes on building or buying.</p>
+      </div>
+      <ul class="tiles">
+        {youGet.map((g) => <li class="tile"><h3>{g.title}</h3><p>{g.text}</p></li>)}
+      </ul>
+      <div class="panel terms">
+        <dl>
+          <div><dt>What you get</dt><dd>{READINESS_OFFER.whatYouGet}</dd></div>
+          <div><dt>Who it is for</dt><dd>{READINESS_OFFER.whoFor}</dd></div>
+          <div><dt>How long</dt><dd data-readiness-length>{READINESS_OFFER.howLong}</dd></div>
+          <div><dt>Price</dt><dd data-price>{READINESS_OFFER.priceLine}</dd></div>
+        </dl>
+        <a class="button button-primary" href={url(READINESS_OFFER.contactHref)} data-readiness-cta="offer">Ask about a readiness review</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how">
+    <div class="wrap reveal">
+      <div class="section-head">
+        <p class="kicker">Four steps</p>
+        <h2 id="how">How the review works</h2>
+        <p class="soft">The same four steps we use for every piece of work, applied to one process before anything is built.</p>
+      </div>
+      <ol class="trace">
+        {steps.map((s, i) => (
+          <li>
+            <p class="step-number">Step {i + 1}</p>
+            <h3>{s.name}</h3>
+            <p class="soft">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="limits">
+    <div class="wrap reveal stack">
+      <div class="section-head">
+        <h2 id="limits">What the review is not</h2>
+      </div>
+      <ul class="facts">
+        {notThis.map((n) => <li>{n}</li>)}
+      </ul>
+      <a class="text-link" href={url("/ai-assurance/")}>About the AI Engineering Assurance Audit ›</a>
+    </div>
+  </section>
+
+  <Closing heading="Tell us about the process you want to start with" subject={READINESS_OFFER.title} text="Describe the process, or the AI tool a supplier is offering you. We reply to arrange a short call and agree what the review covers." cta="Ask about a readiness review" href={READINESS_OFFER.contactHref} />
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    gap: var(--ic-space-4);
+  }
+  .stack {
+    display: grid;
+    gap: var(--ic-space-5);
+    align-content: start;
+  }
+  .stack > .section-head {
+    margin-bottom: 0;
+  }
+  .band {
+    background: var(--ic-color-surface);
+    border-block: var(--ic-border-width) solid var(--ic-color-hairline);
+  }
+  .terms {
+    display: grid;
+    gap: var(--ic-space-4);
+    justify-items: start;
+    max-width: var(--ic-layout-prose-max);
+  }
+  .terms dl {
+    display: grid;
+    gap: var(--ic-space-3);
+  }
+  .terms dt {
+    font-weight: var(--ic-weight-bold);
+    color: var(--ic-color-ink);
+  }
+  .terms dd {
+    margin: 0;
+    color: var(--ic-color-soft);
+  }
+  .facts {
+    padding-left: var(--ic-space-5);
+    display: grid;
+    gap: var(--ic-space-2);
+    color: var(--ic-color-soft);
+    max-width: var(--ic-layout-prose-max);
+  }
+  .trace h3 {
+    margin-block: var(--ic-space-1);
+  }
+</style>
