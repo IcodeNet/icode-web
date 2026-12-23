@@ -9,6 +9,7 @@
  */
 
 export interface SectorLink {
+  /** A site path, or a full https:// address for a page off the site. */
   href: string;
   label: string;
 }
@@ -251,6 +252,73 @@ export const sectors: Sector[] = [
       subject: "AI for a hotel or hospitality business",
     },
   },
+  {
+    slug: "engineering-teams",
+    name: "Engineering teams",
+    headline: "AI for engineering teams",
+    description: "For engineering teams that use AI to write code: review every change the same way, know what the AI changed, and release with fewer surprises.",
+    short: "More AI-written code than reviewers can read, risky releases, and no clear record of what the AI changed.",
+    intro:
+      "Many teams now use AI coding assistants, such as GitHub Copilot or Claude, to write code. We help engineering leaders keep review, releases and records in step, with tools we built and ran on our own code first.",
+    problems: [
+      {
+        title: "More code than reviewers can read",
+        text: "AI assistants write changes faster than people can review them. Queues of pull requests (proposed code changes waiting for review) grow, and a careful review turns into a quick look.",
+      },
+      {
+        title: "Knowing what the AI changed",
+        text: "A change written with an AI assistant can touch more files than the ticket asked for. Later it is hard to say who or what wrote a line, and who checked it.",
+      },
+      {
+        title: "Release risk",
+        text: "What review misses reaches your users: a password or key left in the code, a change with no tests, or an edit that breaks an interface other teams depend on.",
+      },
+      {
+        title: "Rules that live in people's heads",
+        text: "Each reviewer has their own idea of what should stop a change from merging (joining the main code). Without written rules, the same mistakes come back.",
+      },
+      {
+        title: "Questions you cannot yet answer",
+        text: "Boards, customers and auditors ask how AI-written code is checked. \"We review everything\" is hard to show without a record of each review.",
+      },
+    ],
+    help: [
+      {
+        title: "An audit we ran on our own code first",
+        text: "We audited our own open-source AI Software Factory, fixed the cheap problems the same day, audited it again and published the report, limits included. We wrote both the Factory and the tool that checked it, so it is a self-audit, not an independent one, and the code is public so you can check the figures.",
+        link: { href: "/ai-assurance/sample-report/", label: "The sample audit report" },
+      },
+      {
+        title: "Review every change the same way",
+        text: "EIP, our Engineering Intelligence Platform, is our own review tool. It runs in GitHub Actions, the automation built into GitHub, inside your own repositories. Fixed checks run first, an AI reviewer adds advice that never blocks a merge on its own, and your team's written rules decide what can merge. Every run leaves a record of what was checked, found and decided.",
+        link: { href: "/services/engineering-intelligence/", label: "About EIP" },
+      },
+      {
+        title: "Routine tickets, with a person in charge",
+        text: "Our AI Software Factory takes small, well-described tickets and prepares a change in a separate copy of the code. Your own tests and build decide whether it passes. It never merges: a person reviews every change, and every run, decision and cost is recorded.",
+        link: { href: "/services/ai-software-factory/", label: "About the AI Software Factory" },
+      },
+      {
+        title: "Tests for your AI features",
+        text: "If your product has AI features, evals (repeatable tests of what an AI system does) run on every change, so you know when quality slips before your users do.",
+        link: evals,
+      },
+      {
+        title: "A free course, and a workshop for your team",
+        text: "Our free LangChain and LangGraph course, public on GitHub, takes Python developers from a first model call to an agent with tools, memory and human approval, in sixteen lessons with tests at every step. We also run it for your team as a two-day workshop, at a price agreed per team.",
+        link: { href: "https://github.com/IcodeNet/langchain-langgraph-course", label: "The free course on GitHub" },
+      },
+    ],
+    readiness:
+      "If you are deciding whether to roll out an AI coding assistant, start with one team's process, such as how changes are reviewed before release. We set out its risks, what is safe to hand to the assistant and what to measure.",
+    audit:
+      "The audit runs EIP's checks over one of your repositories (more are priced on request), and we read every finding ourselves. You see how AI-written code is reviewed and released today, and what to fix first, before you decide on anything bigger.",
+    closing: {
+      heading: "Tell us how your team uses AI to write code",
+      text: "Describe your repositories, the AI tools your team uses and what worries you. We reply with a short written view of what we would check and what it would take.",
+      subject: "AI-written code in an engineering team",
+    },
+  },
 ];
 
 export const sectorBySlug = (slug: string) => sectors.find((s) => s.slug === slug);
@@ -259,9 +327,9 @@ export const sectorBySlug = (slug: string) => sectors.find((s) => s.slug === slu
 export const SECTORS_INDEX = {
   title: "Sectors",
   headline: "Sectors we serve",
-  description: "How iCode.net helps councils and public bodies, solicitors and law firms, and hotels use AI safely, with a fixed-price audit to start.",
+  description: "How iCode.net helps councils, law firms, hotels and engineering teams use AI safely, with a fixed-price audit to start.",
   intro:
-    "We assemble a team for each project. These pages set out the problems three kinds of organisation commonly face, and what we do about them.",
+    "We assemble a team for each project. These pages set out the problems each kind of organisation we serve commonly faces, and what we do about them.",
   audit:
     "Whatever your sector, the AI Engineering Assurance Audit is a fixed-price place to start: a check of the code behind your AI, with a plain-English report, a findings call and a prioritised fix list.",
 };
