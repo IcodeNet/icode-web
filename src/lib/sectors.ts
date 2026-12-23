@@ -302,7 +302,7 @@ export const sectors: Sector[] = [
       },
     ],
     audit:
-      "The audit runs EIP's checks over your repositories once, and we read every finding ourselves. You see how AI-written code is reviewed and released today, and what to fix first, before you decide on anything bigger.",
+      "The audit runs EIP's checks over one of your repositories (more are priced on request), and we read every finding ourselves. You see how AI-written code is reviewed and released today, and what to fix first, before you decide on anything bigger.",
     closing: {
       heading: "Tell us how your team uses AI to write code",
       text: "Describe your repositories, the AI tools your team uses and what worries you. We reply with a short written view of what we would check and what it would take.",
