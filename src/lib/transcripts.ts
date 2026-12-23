@@ -3,10 +3,23 @@
 // with timings taken from each film's build plan. A transcript must match the
 // audio, so the lines are never edited after a film is published; a `note`
 // shown above them adds iCode's own current wording and links instead.
+// The music and narration credit the Eunomia and Homer AI films carry. A film
+// with another voice passes its own credit to the Video component and here.
+export const FILM_CREDIT = 'Music: "Inspired" by Kevin MacLeod (incompetech.com), CC BY 4.0. Narration: AI-generated voice (Kokoro-82M).';
+
+// The course film and the Icode Workshop walkthrough are narrated by Kokoro's
+// British English voice bf_emma (credit from the icode-media piece and the
+// Workshop's docs/video README).
+export const EMMA_CREDIT = 'Music: "Inspired" by Kevin MacLeod (incompetech.com), CC BY 4.0. Narration: AI-generated voice (Kokoro, an open text-to-speech model, with its British English voice bf_emma).';
+
 export interface Transcript {
   name: string;
   title: string;
   back: string;
+  /** Text of the link back, when the film is not on a case study. */
+  backLabel?: string;
+  /** Music and narration credit, when it differs from FILM_CREDIT. */
+  credit?: string;
   note?: { text: string; links: { label: string; href: string }[] };
   lines: string[];
 }
@@ -60,6 +73,38 @@ export const transcripts: Transcript[] = [
       "Step five. Through MCP, Claude calls your own model as a tool, exactly the way an agent calls any tool.",
       "Homer AI was created by Byron Thanopoulos. He helps companies build AI agents they can trust: evals that catch mistakes before customers do, and private models connected to their own tools.",
       "Homer AI, Ask Byron, his field guide to trustworthy AI agents, and his Langfuse reporter are all linked on Byron's profile. If your team is building AI agents, get in touch.",
+    ],
+  },
+  {
+    name: "langchain-course-90s",
+    title: "The free LangChain and LangGraph course",
+    back: "/training/",
+    backLabel: "Back to Training",
+    credit: EMMA_CREDIT,
+    lines: [
+      "Do you write Python, but have never built an AI agent? Our free LangChain and LangGraph course takes you from a first model call to a working support agent, in sixteen lessons.",
+      "You build it lesson by lesson: a model that calls your own functions, a first agent, answers from your own documents, memory that lasts, a graph that pauses for a person, and tools from an MCP server, a standard way to plug tools into an agent.",
+      "Each lesson sits beside your own copy of the code. Read on the left, answer the check questions, and write your code on the right.",
+      "It runs free, on a local model on your own computer, through Ollama. No account, no API key, and no charge per call.",
+      "The capstone is one support agent for a shop: it answers from documents, looks up orders, and remembers customers. Its tests prove the rules: a refund over fifty pounds waits for a person to approve it.",
+      "Every step starts with tests that fail. They use fake models, so they need no network. Write the code, run them again, and watch them pass.",
+      "Icode Workshop helps along the way: reset your code to the starter, the code the step began with, and a backup is kept. Or compare your code with the solution, side by side.",
+      "It is free, and public on GitHub. Liked the course? We run it as a workshop for your team. Find out more at icode.net.",
+    ],
+  },
+  {
+    name: "workshop-how-it-works-90s",
+    title: "How Icode Workshop works",
+    back: "/training/",
+    backLabel: "Back to Training",
+    credit: EMMA_CREDIT,
+    lines: [
+      "This is Icode Workshop, where iCode's courses run. Each lesson sits beside your own copy of the code, with real tests to prove that it works. Here, it is running our free LangChain and LangGraph course.",
+      "Read the lesson, with its diagrams and code. Answer the check questions, and see why the answer is right. Then write your code on the right, in your own copy of the starter.",
+      "Every hands-on step starts with tests that fail. Run them, and the Workshop shows which checks failed, and why. Write the fix, and run the tests again. Green means done, and the step is ticked off in the list.",
+      "Made a mess? Reset your code to the starter. The Workshop asks first, and keeps a backup of your work. Then Restore a backup brings it straight back, exactly as it was.",
+      "Compare puts your code, the starter, the solution, or another step side by side, with a link you can share.",
+      "It is free, and public on GitHub: clone it and run npm start. Liked the course? We run it as a workshop for your team. Find out more at icode.net.",
     ],
   },
 ];

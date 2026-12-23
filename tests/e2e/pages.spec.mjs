@@ -177,7 +177,7 @@ test.describe("normal motion, after reveals settle", () => {
 });
 
 test.describe("transcripts", () => {
-  for (const [name, film] of [["eunomia-platforms", "Eunomia for savings platforms"], ["homer-ai-overview", "Homer AI: why build a tiny LLM"]]) {
+  for (const [name, film] of [["eunomia-platforms", "Eunomia for savings platforms"], ["homer-ai-overview", "Homer AI: why build a tiny LLM"], ["langchain-course-90s", "The free LangChain and LangGraph course"], ["workshop-how-it-works-90s", "How Icode Workshop works"]]) {
     test(`${name} names the film in its heading`, async ({ page }) => {
       await page.goto(`/transcripts/${name}/`);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Transcript: ${film}`);

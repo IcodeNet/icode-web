@@ -1,7 +1,8 @@
 ---
 // /sectors/<slug>/: one page for each kind of buyer we serve. All text is in
 // src/lib/sectors.ts; the audit block, with its price from src/lib/offer.ts,
-// is src/components/AuditStart.astro.
+// is src/components/AuditStart.astro, which also shows the AI readiness review
+// (src/components/ReadinessStart.astro) as the second starting point.
 import Base from "../../layouts/Base.astro";
 import Closing from "../../components/Closing.astro";
 import { sectors, CARE_NOTE, type Sector } from "../../lib/sectors";
@@ -51,14 +52,14 @@ const { sector } = Astro.props as { sector: Sector };
           <li>
             <h3>{h.title}</h3>
             <p class="soft">{h.text}</p>
-            {h.link && <a class="text-link" href={url(h.link.href)}>{h.link.label} ›</a>}
+            {h.link && <a class="text-link" href={/^https?:/.test(h.link.href) ? h.link.href : url(h.link.href)}>{h.link.label} ›</a>}
           </li>
         ))}
       </ul>
     </div>
   </section>
 
-  <AuditStart lead={sector.audit} kicker="A place to start" />
+  <AuditStart lead={sector.audit} readiness={sector.readiness} kicker="A place to start" />
 
   <Closing heading={sector.closing.heading} text={sector.closing.text} subject={sector.closing.subject} />
 </Base>
