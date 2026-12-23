@@ -69,3 +69,23 @@ export const AUDIT_START: Record<string, string> = {
   "/work/ai-software-factory/":
     "The sample audit report is a check of this factory's own code. The audit runs the same checks on yours.",
 };
+
+/**
+ * The AI readiness review: the second way to start, for buyers who have no
+ * software of their own for the audit to check. Shown on /ai-readiness/ and
+ * beside the audit on the sector pages and the services index.
+ *
+ * Owner decision, 23 Dec 2026 (HQ plan decision D2, option b): the review is
+ * shown with "Price on request" and no price figure. Do not add one here
+ * unless the owner sets it.
+ */
+export const READINESS_OFFER = {
+  title: "AI readiness review",
+  url: "/ai-readiness/",
+  /** The contact link, tagged so an enquiry shows which page it came from. */
+  contactHref: "/contact/?from=ai-readiness",
+  priceLine: "Price on request",
+  whatYouGet:
+    "A short written review of one process or one supplier's AI tool: its risks, the steps that are safe to automate and what to measure, with a call to go through it.",
+  whoFor: "Teams with no software of their own to check, or weighing up an AI tool a supplier offers them.",
+} as const;

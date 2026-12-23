@@ -3,8 +3,12 @@
 // the sample report, with the price read from src/lib/offer.ts. Used by the
 // sector pages and by the service and work pages listed in AUDIT_START.
 // `options`, when given, lists the ways to buy a service above the audit panel.
+// `readiness`, when given (the sector pages), shows two starting points side by
+// side: the audit for teams with code, and the AI readiness review
+// (src/components/ReadinessStart.astro) for teams without.
 import { AUDIT_OFFER, priceLine, type BuyOption } from "../lib/offer";
 import { url } from "../lib/url";
+import ReadinessStart from "./ReadinessStart.astro";
 
 interface Props {
   /** Why the audit is a sensible first step on this page. */
@@ -13,11 +17,47 @@ interface Props {
   /** Shown on a surface band, to set it apart from the sections either side. */
   band?: boolean;
   options?: { heading: string; intro: string; items: BuyOption[] };
+  /** Why the AI readiness review is a sensible first step on this page; shows it beside the audit. */
+  readiness?: string;
 }
-const { lead, kicker = "A fixed-price place to start", band = true, options } = Astro.props;
+const { lead, kicker = "A fixed-price place to start", band = true, options, readiness } = Astro.props;
+const terms = [
+  { dt: "What you get", dd: "A plain-English report, a call to go through the findings and a prioritised fix list." },
+  { dt: "How long", dd: "About a week from agreeing the scope to the findings call." },
+];
 ---
-<section class:list={["section", "audit-start", { band }]} aria-labelledby={options ? "options" : "audit"}>
+<section class:list={["section", "audit-start", { band }]} aria-labelledby={options ? "options" : readiness ? "start" : "audit"}>
   <div class="wrap reveal stack">
+    {readiness ? (
+      <>
+        <div class="section-head">
+          <p class="kicker">{kicker}</p>
+          <h2 id="start">Two ways to start</h2>
+          <p class="soft">Choose by what you have today: software to check, or a process you want to hand over safely.</p>
+        </div>
+        <div class="starts">
+          <div class="start" data-start="audit">
+            <div class="section-head">
+              <p class="label">If you have software to check</p>
+              <h3 class="start-title" id="audit">AI Engineering Assurance Audit</h3>
+              <p>{lead}</p>
+            </div>
+            <div class="panel terms">
+              <dl>
+                {terms.map((t) => <div><dt>{t.dt}</dt><dd>{t.dd}</dd></div>)}
+                <div><dt>Price</dt><dd data-price>{priceLine()}</dd></div>
+              </dl>
+              <div class="actions">
+                <a class="button button-primary" href={url("/ai-assurance/")} data-sector-audit>About the audit</a>
+                <a class="text-link" href={url(AUDIT_OFFER.sampleAuditUrl)}>Read the sample audit report ›</a>
+              </div>
+            </div>
+          </div>
+          <ReadinessStart lead={readiness} />
+        </div>
+      </>
+    ) : (
+    <>
     {options && (
       <div class="stack" data-buy-options>
         <div class="section-head">
@@ -51,6 +91,8 @@ const { lead, kicker = "A fixed-price place to start", band = true, options } = 
         <a class="text-link" href={url(AUDIT_OFFER.sampleAuditUrl)}>Read the sample audit report ›</a>
       </div>
     </div>
+    </>
+    )}
   </div>
 </section>
 
@@ -74,20 +116,45 @@ const { lead, kicker = "A fixed-price place to start", band = true, options } = 
     font-weight: var(--ic-weight-bold);
     color: var(--ic-color-ink);
   }
-  .terms {
+  .starts {
+    display: grid;
+    gap: var(--ic-space-6);
+  }
+  @media (min-width: 64rem) {
+    .starts {
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: var(--ic-space-6);
+    }
+  }
+  .starts :global(.start) {
+    display: grid;
+    gap: var(--ic-space-4);
+    align-content: start;
+  }
+  .starts :global(.start > .section-head) {
+    margin-bottom: 0;
+  }
+  .starts :global(.start-title) {
+    font-size: var(--ic-text-2xl);
+  }
+  .terms,
+  .starts :global(.terms) {
     display: grid;
     gap: var(--ic-space-4);
     justify-items: start;
     max-width: var(--ic-layout-prose-max);
   }
+  .starts :global(.terms dl),
   .terms dl {
     display: grid;
     gap: var(--ic-space-3);
   }
+  .starts :global(.terms dt),
   .terms dt {
     font-weight: var(--ic-weight-bold);
     color: var(--ic-color-ink);
   }
+  .starts :global(.terms dd),
   .terms dd {
     margin: 0;
     color: var(--ic-color-soft);
