@@ -41,7 +41,7 @@ export const EIP_OPTIONS: { heading: string; intro: string; items: BuyOption[] }
       text: "We install EIP across your repositories, write your organisation's policy (the house rules your code is checked against), set the merge rules and hand over to your team.",
     },
     {
-      title: "A fixed-price review of your repositories",
+      title: "A fixed-price review of one of your repositories",
       text: "The AI Engineering Assurance Audit: we run the checks on your code, read every finding ourselves and give you a report and a prioritised fix list.",
       audit: true,
     },
@@ -59,13 +59,13 @@ export const EIP_OPTIONS: { heading: string; intro: string; items: BuyOption[] }
  */
 export const AUDIT_START: Record<string, string> = {
   "/services/engineering-intelligence/":
-    "The audit runs the same checks over your repositories once, so you see what EIP finds in your own code before you decide on a rollout.",
+    "The audit runs the same checks once over one of your repositories (more are priced on request), so you see what EIP finds in your own code before you decide on a rollout.",
   "/services/ai-software-factory/":
     "Before you let AI agents prepare changes in your repositories, the audit shows how the code is governed today and what to fix first.",
   "/services/evaluation-and-observability/":
     "If you already run an AI feature, the audit checks the code behind it: who reviews changes, how it handles text it is given, and secrets left in the code.",
   "/work/engineering-intelligence-platform/":
-    "The audit uses the same checks on your repositories, once, with a plain-English report. It is a low-risk way to see what this platform finds in your code.",
+    "The audit uses the same checks once on one of your repositories (more are priced on request), with a plain-English report. It is a low-risk way to see what this platform finds in your code.",
   "/work/ai-software-factory/":
     "The sample audit report is a check of this factory's own code. The audit runs the same checks on yours.",
 };

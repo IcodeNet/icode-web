@@ -441,7 +441,7 @@ export const services: Service[] = [
     title: "AI product engineering",
     short: "The product around the model: fast, accessible front ends, streaming chat and agent UIs, and the tests that keep them working.",
     inShort:
-      "Our engineers have built front ends and platforms for banks, betting firms and analytics companies for two decades. We bring that discipline to AI products.",
+      "iCode.net Limited has delivered front ends and platforms for banks, betting firms and analytics companies since 2007. We bring that discipline to AI products.",
     whatItIs: [
       "Most of an AI product is not AI. It is the interface, the API between the interface and the services, the auth, the tests and the release process.",
       "We build React and TypeScript front ends on .NET or Node back ends, with streaming answers, safe citation links, design-token component systems and end-to-end tests.",
