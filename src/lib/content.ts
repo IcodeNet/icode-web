@@ -1220,6 +1220,12 @@ export const work: CaseStudy[] = [
 
 ];
 
+/**
+ * Organisations iCode.net Limited has delivered contracts for (owner decision
+ * D1, 22 Dec 2026). Each is named with the kind of work only: no years,
+ * project details, figures or internal names. Shown on /about/#clients and,
+ * names only, in the home page band.
+ */
 export const clients = [
   { name: "Barclays", work: "Front-end and .NET engineering for regulatory platforms" },
   { name: "Bank of America", work: "Angular and .NET application engineering" },
@@ -1227,10 +1233,23 @@ export const clients = [
   { name: "Betfred", work: "React front ends on AWS serverless" },
   { name: "Bet365", work: "Web application engineering" },
   { name: "BBC Worldwide", work: "Web application engineering" },
-  { name: "Dunnhumby", work: "React and .NET analytics applications" },
+  { name: "Dunnhumby / KSS", work: "React and .NET analytics applications" },
   { name: "Centrica / British Gas", work: "Web application engineering" },
   { name: "Human Recognition Systems", work: ".NET service APIs for identity systems" },
+  { name: "Late Rooms", work: "Web application engineering for an online hotel booking site" },
+  { name: "Payvyne", work: "React and Angular front ends backed by .NET Core APIs for payment products" },
 ];
+
+/**
+ * The three groups on /work/, in page order, by each case study's `kind`:
+ * client work first, then our products, then everything else (live demos,
+ * courses, reference builds and open-source tools).
+ */
+export const workGroups = (items: CaseStudy[] = work) => ({
+  client: items.filter((w) => w.kind.startsWith("Client work")),
+  products: items.filter((w) => w.kind === "Our product"),
+  demos: items.filter((w) => !w.kind.startsWith("Client work") && w.kind !== "Our product"),
+});
 
 export const serviceBySlug = (slug: string) => services.find((s) => s.slug === slug);
 export const workBySlug = (slug: string) => work.find((w) => w.slug === slug);
