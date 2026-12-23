@@ -8,6 +8,8 @@
  * regulators are named only in general terms, and nothing promises compliance.
  */
 
+import { workBySlug } from "./content";
+
 export interface SectorLink {
   /** A site path, or a full https:// address for a page off the site. */
   href: string;
@@ -18,6 +20,13 @@ export interface SectorPoint {
   title: string;
   text: string;
   link?: SectorLink;
+}
+
+/** Our own work a buyer can inspect today, shown on a sector page under "How we help". */
+export interface SectorProof {
+  heading: string;
+  intro: string;
+  items: (SectorPoint & { note?: string })[];
 }
 
 export interface Sector {
@@ -36,6 +45,8 @@ export interface Sector {
   /** Why the audit is a sensible first step for this sector. */
   audit: string;
   /** Why the AI readiness review is a sensible first step for a team with no code to check. */
+  /** Optional: our own work this sector can inspect, with how far along it is. */
+  proof?: SectorProof;
   readiness: string;
   closing: { heading: string; text: string; subject: string };
 }
@@ -319,6 +330,95 @@ export const sectors: Sector[] = [
       subject: "AI-written code in an engineering team",
     },
   },
+  {
+    slug: "financial-services",
+    name: "Banks, payments and savings",
+    headline: "AI for banks, payment firms and savings platforms",
+    description: "AI for financial services: answers checked before a customer sees them, approval steps, audit trails, and a record of how each answer was reached.",
+    short: "Answers that must be right first time, approval steps, audit trails, and regulators who ask how a decision was made.",
+    intro:
+      "Banks, payment firms and savings platforms want the time AI can save, but a wrong answer about a customer's money costs more than it saves. We help you use AI with the checks, approvals and records that let you stand behind every answer.",
+    problems: [
+      {
+        title: "Answers must be right before a customer sees them",
+        text: "Customers ask about their own money: balances, rates, payments and when savings mature. One invented figure becomes a complaint, and can become a question about how the firm treats its customers.",
+      },
+      {
+        title: "Some steps need a person's approval",
+        text: "Some answers, such as a sketch of how savings could be spread, must be checked by a named person before the customer sees them. An AI tool that acts on its own leaves no point where that approval can happen.",
+      },
+      {
+        title: "Every step must be on the record",
+        text: "An audit trail is a record of who did what and when. Firms need to show later what the system said, which data it used and who signed it off, long after the conversation has ended.",
+      },
+      {
+        title: "Regulators ask how a decision was made",
+        text: "When a regulator, an auditor or a complaint asks why an answer was given, \"the AI said so\" is not an answer. Each answer has to trace back to its sources and the rules that allowed it.",
+      },
+      {
+        title: "Customers' personal and financial data",
+        text: "Account details and transactions are personal data, and often must stay inside the firm's own systems. Any AI system has to handle them in line with UK GDPR and the Data Protection Act 2018.",
+      },
+    ],
+    help: [
+      {
+        title: "Find where AI helps, and where it does not",
+        text: "We look at your customer and back-office work with you, rank the uses worth trying by value and risk, and say plainly where AI is the wrong tool.",
+        link: strategy,
+      },
+      {
+        title: "Answers only from approved sources",
+        text: "An assistant that answers only from the customer's own records and your approved product information, and shows where each figure came from. This is often called RAG (retrieval-augmented generation): the system finds the evidence first, then answers from it, or says it does not know.",
+        link: rag,
+      },
+      {
+        title: "A person approves the risky steps",
+        text: "AI agents, systems that take steps and use tools on their own, are built so that risky steps stop and wait. A named reviewer approves or declines, and the decision is recorded.",
+        link: agents,
+      },
+      {
+        title: "Tests that block a wrong figure",
+        text: "Evals (repeatable tests of what an AI system does) run on every change. A quality gate, an automatic check that stops a release, holds it back while any wrong figure remains.",
+        link: evals,
+      },
+      {
+        title: "Training for your engineers",
+        text: "Hands-on sessions for your engineering and data teams, or for your software supplier, so the knowledge stays with you after we leave.",
+        link: training,
+      },
+    ],
+    proof: {
+      heading: "What you can inspect today",
+      intro: "Our own work, built the way we would build for you. Each item says how far along it is.",
+      items: [
+        {
+          title: "Eunomia, our governed AI assistant",
+          text: "Governed means that rules, not the AI model, decide what happens. Every answer passes a fixed series of checks, every figure the model writes must be found in the evidence it was given, risky steps wait for a reviewer, and every turn is recorded for audit. Its page has a film of the running product.",
+          note: workBySlug("eunomia")?.maturity,
+          link: { href: "/work/eunomia/", label: "About Eunomia, with its film" },
+        },
+        {
+          title: "Live demos of savings over time",
+          text: "Two interactive views, with sample accounts and figures: when savings become available, and how a portfolio grows. Both stay clear on a phone, work with a keyboard and a screen reader, and come with a plain table of the data.",
+          link: { href: "/work/money-over-time/", label: "Try the demos" },
+        },
+        {
+          title: "Banking and payments experience",
+          text: "iCode.net Limited has delivered software for banks and payment firms. Our clients list names them, with the kind of work for each, and no years.",
+          link: { href: "/about/#clients", label: "See our clients list" },
+        },
+      ],
+    },
+    readiness:
+      "If you have no software of your own to check, start with one process, such as answering customers' questions about their savings, or with one AI tool a supplier is offering you. We set out its risks, what is safe to automate and what to measure.",
+    audit:
+      "If you already run AI tools, or a supplier is building one for you, the audit is a fixed-price check of the code behind it: who reviews changes, whether risky features are switched off by default, and whether passwords or keys are left in the code. A fixed scope, agreed before work starts, makes it simple to explain to a risk or audit committee what you are buying.",
+    closing: {
+      heading: "Tell us what your firm wants AI to do",
+      text: "Describe the service, the worry or the tool you already have. We reply with a short written view of what we would do and what it would take.",
+      subject: "AI for a bank, payment firm or savings platform",
+    },
+  },
 ];
 
 export const sectorBySlug = (slug: string) => sectors.find((s) => s.slug === slug);
@@ -327,7 +427,7 @@ export const sectorBySlug = (slug: string) => sectors.find((s) => s.slug === slu
 export const SECTORS_INDEX = {
   title: "Sectors",
   headline: "Sectors we serve",
-  description: "How iCode.net helps councils, law firms, hotels and engineering teams use AI safely, with a fixed-price audit to start.",
+  description: "How iCode.net helps councils, law firms, hotels, engineering teams and financial services firms use AI safely, with a fixed-price audit to start.",
   intro:
     "We assemble a team for each project. These pages set out the problems each kind of organisation we serve commonly faces, and what we do about them.",
   audit:

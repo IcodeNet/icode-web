@@ -59,7 +59,29 @@ const { sector } = Astro.props as { sector: Sector };
     </div>
   </section>
 
-  <AuditStart lead={sector.audit} readiness={sector.readiness} kicker="A place to start" />
+  {sector.proof && (
+    <section class="section band" aria-labelledby="proof" data-sector-proof>
+      <div class="wrap reveal stack">
+        <div class="section-head">
+          <p class="kicker">The proof</p>
+          <h2 id="proof">{sector.proof.heading}</h2>
+          <p class="soft">{sector.proof.intro}</p>
+        </div>
+        <ul class="help">
+          {sector.proof.items.map((p) => (
+            <li>
+              <h3>{p.title}</h3>
+              <p class="soft">{p.text}</p>
+              {p.note && <p class="note panel" data-maturity>{p.note}</p>}
+              {p.link && <a class="text-link" href={url(p.link.href)}>{p.link.label} ›</a>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <AuditStart lead={sector.audit} readiness={sector.readiness} kicker="A place to start" band={!sector.proof} />
 
   <Closing heading={sector.closing.heading} text={sector.closing.text} subject={sector.closing.subject} />
 </Base>
@@ -84,6 +106,11 @@ const { sector } = Astro.props as { sector: Sector };
   .care {
     max-width: var(--ic-layout-prose-max);
     font-size: var(--ic-text-sm);
+  }
+  .note {
+    font-size: var(--ic-text-sm);
+    border-left: var(--ic-border-strong-width) solid var(--ic-color-accent);
+    color: var(--ic-color-soft);
   }
   .help {
     list-style: none;

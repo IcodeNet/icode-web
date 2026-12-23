@@ -7,7 +7,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const { READINESS_OFFER, AUDIT_OFFER, priceLine } = await import("../../src/lib/offer.ts");
-const SLUGS = ["councils", "law-firms", "hotels", "engineering-teams"];
+const SLUGS = ["councils", "law-firms", "hotels", "engineering-teams", "financial-services"];
 const MONEY = /[£$€]\s?\d/;
 
 for (const width of [360, 1280]) {

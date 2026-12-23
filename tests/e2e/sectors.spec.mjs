@@ -1,10 +1,10 @@
 // The sector pages: /sectors/ and one page each for councils, law firms,
-// hotels and engineering teams. Each has one h1, links the audit and its sample report, shows the
+// hotels, engineering teams and financial services. Each has one h1, links the audit and its sample report, shows the
 // price from offer.ts and ends with the contact route. axe and sideways
 // scrolling in both themes are also covered for every page by pages.spec.mjs.
 import { test, expect } from "@playwright/test";
 
-const SLUGS = ["councils", "law-firms", "hotels", "engineering-teams"];
+const SLUGS = ["councils", "law-firms", "hotels", "engineering-teams", "financial-services"];
 
 test.describe("sector pages", () => {
   test.use({ viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
