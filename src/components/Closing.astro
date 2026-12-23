@@ -1,10 +1,10 @@
 ---
-import { url } from "../lib/url";
+import { url, contactFrom, pageTag } from "../lib/url";
 interface Props {
   heading?: string;
   text?: string;
   subject?: string;
-  /** The main button's label and target; by default "Talk to us about your project" and /contact/. */
+  /** The main button's label and target; by default "Talk to us about your project" and /contact/ tagged with this page (?from=, see src/lib/url.ts). */
   cta?: string;
   href?: string;
 }
@@ -13,15 +13,16 @@ const {
   text = "Bring a use case, a worry or a codebase. We come back with a short written view of what we would do and what it would take.",
   subject = "About a project",
   cta = "Talk to us about your project",
-  href = "/contact/",
+  href,
 } = Astro.props;
+const target = href ? url(href) : contactFrom(pageTag(Astro.url.pathname));
 ---
 <section class="section closing" aria-labelledby="closing-heading">
   <div class="wrap closing-inner">
     <h2 id="closing-heading">{heading}</h2>
     <p class="lead">{text}</p>
     <div class="actions">
-      <a class="button button-primary" href={url(href)}>{cta}</a>
+      <a class="button button-primary" href={target}>{cta}</a>
       <a class="button button-quiet" href={url("/services/")}>See all services</a>
     </div>
   </div>

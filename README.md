@@ -22,6 +22,7 @@ npm test          # tokens-only check, build, link check, Playwright and axe
 | `src/pages/` | One file per route; services, work and insights pages are generated |
 | `src/lib/content.ts` | Levels, services, engagement steps, case studies and clients |
 | `src/lib/offer.ts` | The AI Engineering Assurance Audit on `/ai-assurance/`: its starting price (£4,500 plus VAT) and the link to the sample report. The home page (hero link and a section after the services) and `/services/` link to it, with the price read from this file. Also the pages that show the audit as "A fixed-price place to start" (`AUDIT_START`: the Engineering intelligence, AI Software Factory and Evaluation and observability service pages, and the EIP and Factory work pages) and the three ways to buy EIP (`EIP_OPTIONS`; prices on request except the audit) |
+| `src/lib/forms.ts` | The contact form: the public Web3Forms key, the reply-time promise shown on `/contact/` and `/contact/thanks/` ("We reply within 2 working days", set by the owner on 23 Dec 2026), and the enquiry source. The form's hidden field `enquiry_source` and its email subject ("Enquiry from /ai-assurance/ (ai-assurance)") carry the `?from=` tag of the contact link and the page on this site the visitor came from (`document.referrer`, same site only), cleaned to a path and a short tag of letters, digits and hyphens. No cookie or tracking script. Main calls to action link `/contact/?from=<page>` through `contactFrom()` in `src/lib/url.ts`; the closing band tags itself with its page |
 | `src/components/AuditStart.astro` | The audit block, with the price from `src/lib/offer.ts`, used by the sector pages and the pages in `AUDIT_START` |
 | `src/lib/sample-audit.ts` | All the text of the sample audit report (`/ai-assurance/sample-report/`, built by `src/pages/ai-assurance/sample-report.astro`) and of its PDF |
 | `src/lib/sectors.ts` | All the text of `/sectors/` and the three sector pages (councils and public bodies, solicitors and law firms, hotels and hospitality), built by `src/pages/sectors/`. The pages show the audit price from `src/lib/offer.ts`, link `/ai-assurance/` and the sample report, and are linked from the header menu and the footer |
@@ -37,7 +38,7 @@ npm test          # tokens-only check, build, link check, Playwright and axe
 
 - Colours, type and spacing come from `@icodenet/icode-design-tokens`. `tests/tokens-only.test.mjs` fails on raw colours or px/rem lengths in site CSS.
 - Every page passes axe (no serious or critical issues) at 360 px and 1280 px, in dark and light, with no sideways scrolling at 360 px.
-- The site works without JavaScript. The only scripts are the theme preference and its control.
+- The site works without JavaScript. Without it the contact form still posts to Web3Forms, with no enquiry source.
 
 ## Sample audit report and PDF
 

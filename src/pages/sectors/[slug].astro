@@ -6,7 +6,7 @@ import Base from "../../layouts/Base.astro";
 import Closing from "../../components/Closing.astro";
 import { sectors, CARE_NOTE, type Sector } from "../../lib/sectors";
 import AuditStart from "../../components/AuditStart.astro";
-import { url } from "../../lib/url";
+import { url, contactFrom } from "../../lib/url";
 
 export function getStaticPaths() {
   return sectors.map((sector) => ({ params: { slug: sector.slug }, props: { sector } }));
@@ -20,7 +20,7 @@ const { sector } = Astro.props as { sector: Sector };
       <h1 class="headline">{sector.headline}</h1>
       <p class="subhead">{sector.intro}</p>
       <div class="actions">
-        <a class="button button-primary" href={url("/contact/")}>Talk to us</a>
+        <a class="button button-primary" href={contactFrom(sector.slug)}>Talk to us</a>
         <a class="text-link" href="#audit">Start with a fixed-price audit ›</a>
       </div>
     </div>

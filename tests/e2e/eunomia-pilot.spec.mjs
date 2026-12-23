@@ -24,8 +24,8 @@ for (const width of [360, 1280]) {
   });
 }
 
-test("other case studies keep the generic closing", async ({ page }) => {
+test("other case studies keep the generic closing, tagged with their own page", async ({ page }) => {
   await page.goto("/work/homer-ai/");
   await expect(page.locator("main [data-maturity]")).toHaveCount(0);
-  await expect(page.locator(".closing").getByRole("link", { name: "Talk to us about your project" })).toHaveAttribute("href", /\/contact\/$/);
+  await expect(page.locator(".closing").getByRole("link", { name: "Talk to us about your project" })).toHaveAttribute("href", /\/contact\/\?from=homer-ai$/);
 });
