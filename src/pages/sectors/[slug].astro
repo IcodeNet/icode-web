@@ -51,7 +51,7 @@ const { sector } = Astro.props as { sector: Sector };
           <li>
             <h3>{h.title}</h3>
             <p class="soft">{h.text}</p>
-            {h.link && <a class="text-link" href={url(h.link.href)}>{h.link.label} ›</a>}
+            {h.link && <a class="text-link" href={/^https?:/.test(h.link.href) ? h.link.href : url(h.link.href)}>{h.link.label} ›</a>}
           </li>
         ))}
       </ul>
