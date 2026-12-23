@@ -88,4 +88,6 @@ export const READINESS_OFFER = {
   whatYouGet:
     "A short written review of one process or one supplier's AI tool: its risks, the steps that are safe to automate and what to measure, with a call to go through it.",
   whoFor: "Teams with no software of their own to check, or weighing up an AI tool a supplier offers them.",
+  /** Set by Byron, 23 Dec 2026. */
+  howLong: "About 2 to 3 working days, plus a call to go through the findings.",
 } as const;
