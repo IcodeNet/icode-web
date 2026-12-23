@@ -2,7 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import Closing from "../../components/Closing.astro";
 import { url } from "../../lib/url";
-import { AUDIT_OFFER, priceLine } from "../../lib/offer";
+import { AUDIT_OFFER, AUDIT_LIMITS, priceLine, scopeLine } from "../../lib/offer";
 import { PDF_PATH } from "../../lib/sample-audit";
 
 const BOOK = "https://icodenet.github.io/enterprise-sovereign-hub/";
@@ -29,7 +29,7 @@ const sample = [
 ];
 
 const steps = [
-  { name: "Agree the scope", text: "A short call to choose the repositories and agree a policy: the house rules your code is checked against. Where possible, the checks run inside your own GitHub, so your code stays in your environment." },
+  { name: "Agree the scope", text: "A short call to choose the repository (more than one is priced on request) and agree a policy: the house rules your code is checked against. Where possible, the checks run inside your own GitHub, so your code stays in your environment." },
   { name: "Run the checks", text: "We run our tools on your code and on recent changes, then read every finding ourselves, so the report holds only what is real." },
   { name: "Review and plan", text: "You get the report and the fix list, then the findings call. If you want, we leave the checks running on every proposed code change (pull request), giving advice only at first." },
 ];
@@ -62,6 +62,7 @@ const steps = [
         <dl>
           <div><dt>How long</dt><dd>About a week from agreeing the scope to the findings call.</dd></div>
           <div><dt>Price</dt><dd data-price>{priceLine()}</dd></div>
+          <div><dt>Base scope</dt><dd data-scope>{scopeLine()}</dd></div>
         </dl>
         <a class="button button-primary" href={url("/contact/")}>Ask about an audit</a>
       </div>
@@ -69,6 +70,16 @@ const steps = [
       <ul class="facts">
         {checks.map((c) => <li>{c}</li>)}
       </ul>
+      <div class="scope stack" data-audit-scope>
+        <h3 id="scope">What the base price covers and what it does not</h3>
+        <p class="prose"><strong>{priceLine()}</strong> covers {scopeLine().toLowerCase()} {AUDIT_LIMITS.covers}</p>
+        <p class="prose">{AUDIT_LIMITS.notIntro}</p>
+        <ul class="facts">
+          {AUDIT_LIMITS.isNot.map((n) => <li>{n}</li>)}
+        </ul>
+        <p class="prose"><strong>Independent of your code.</strong> {AUDIT_LIMITS.independence}</p>
+        <p class="prose" data-scope-more>{AUDIT_LIMITS.more}</p>
+      </div>
     </div>
   </section>
 
@@ -183,6 +194,16 @@ const steps = [
     gap: var(--ic-space-2);
     color: var(--ic-color-soft);
     max-width: var(--ic-layout-prose-max);
+  }
+  .scope {
+    gap: var(--ic-space-3);
+  }
+  .prose {
+    max-width: var(--ic-layout-prose-max);
+    color: var(--ic-color-soft);
+  }
+  .prose strong {
+    color: var(--ic-color-ink);
   }
   .proof {
     gap: var(--ic-space-3);

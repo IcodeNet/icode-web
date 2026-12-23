@@ -22,6 +22,7 @@ const { lead } = Astro.props;
     <dl>
       <div><dt>What you get</dt><dd>{READINESS_OFFER.whatYouGet}</dd></div>
       <div><dt>Who it is for</dt><dd>{READINESS_OFFER.whoFor}</dd></div>
+          <div><dt>How long</dt><dd data-readiness-length>{READINESS_OFFER.howLong}</dd></div>
       <div><dt>Price</dt><dd data-readiness-price>{READINESS_OFFER.priceLine}</dd></div>
     </dl>
     <div class="actions">

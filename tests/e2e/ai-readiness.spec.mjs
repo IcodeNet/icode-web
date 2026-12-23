@@ -31,6 +31,7 @@ for (const width of [360, 1280]) {
         await expect(block.locator('[data-start="audit"] [data-price]')).toHaveText(priceLine());
         await expect(block.locator('[data-start="readiness"] [data-sector-readiness]')).toHaveAttribute("href", /\/ai-readiness\/$/);
         await expect(block.locator('[data-start="readiness"] [data-readiness-price]')).toHaveText("Price on request");
+        await expect(block.locator('[data-start="readiness"] [data-readiness-length]')).toHaveText(READINESS_OFFER.howLong);
         await expect(block.locator('[data-start="readiness"]').getByRole("link", { name: /Ask about a readiness review/ })).toHaveAttribute("href", /\/contact\/\?from=ai-readiness$/);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
         const results = await new AxeBuilder({ page }).include(".audit-start").analyze();
@@ -47,6 +48,7 @@ test.describe("AI readiness offer", () => {
     expect(READINESS_OFFER.priceLine).toBe("Price on request");
     await page.goto("/ai-readiness/");
     await expect(page.locator("main [data-price]")).toHaveText("Price on request");
+    await expect(page.locator("main [data-readiness-length]")).toHaveText("About 2 to 3 working days, plus a call to go through the findings.");
     expect(await page.locator("body").innerText()).not.toMatch(MONEY);
     await expect(page.locator("main")).not.toContainText(/\bI\b|\bmy\b/);
   });
