@@ -25,7 +25,7 @@ test.describe("trust page", () => {
     await page.goto("/trust/");
     const main = page.locator("main");
     const names = await main.locator("#sub-processors + p + ul > li > strong").allTextContents();
-    expect(names).toEqual(["Microsoft Azure Static Web Apps", "Web3Forms", "Zoho Mail"]);
+    expect(names).toEqual(["Microsoft Azure Static Web Apps", "Web3Forms", "Zoho Mail", "Google (Gmail)"]);
     await expect(main).toContainText("Contract terms on request.");
     await expect(main).not.toContainText(/insur|certif|\bISO\b|SOC 2|Cyber Essentials/i);
     await expect(main).not.toContainText(/\bI\b|\bmy\b/);
