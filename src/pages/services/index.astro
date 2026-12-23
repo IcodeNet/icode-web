@@ -3,7 +3,7 @@ import Base from "../../layouts/Base.astro";
 import Closing from "../../components/Closing.astro";
 import { levels, services } from "../../lib/content";
 import { url } from "../../lib/url";
-import { priceLine } from "../../lib/offer";
+import { priceLine, READINESS_OFFER } from "../../lib/offer";
 ---
 <Base title="Services" description="AI strategy, training, RAG, agents and MCP, AI product engineering, evals, engineering intelligence for code review, the AI Software Factory and iCode HQ.">
   <section class="wrap page-hero">
@@ -41,15 +41,20 @@ import { priceLine } from "../../lib/offer";
   <section class="section level" aria-labelledby="audit-heading">
     <div class="wrap reveal grid">
       <div class="level-head">
-        <p class="step-number">Fixed price</p>
+        <p class="step-number">First steps</p>
         <h2 id="audit-heading">A place to start</h2>
-        <p class="soft">One week, one fixed price, no commitment to anything larger.</p>
+        <p class="soft">Two short first steps, each scoped in writing, with no commitment to anything larger.</p>
       </div>
       <ul class="service-list">
         <li>
           <h3><a href={url("/ai-assurance/")} data-assurance-entry="services">AI Engineering Assurance Audit</a></h3>
           <p class="soft">A short report, a call to go through the findings and a prioritised fix list, in about a week.</p>
           <p data-price>{priceLine()}</p>
+        </li>
+        <li>
+          <h3><a href={url(READINESS_OFFER.url)} data-readiness-entry="services">{READINESS_OFFER.title}</a></h3>
+          <p class="soft">For teams with no software of their own to check: a short review of one process or one supplier's AI tool, its risks, what is safe to automate and what to measure.</p>
+          <p data-readiness-price>{READINESS_OFFER.priceLine}</p>
         </li>
       </ul>
     </div>

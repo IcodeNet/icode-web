@@ -34,6 +34,8 @@ export interface Sector {
   help: SectorPoint[];
   /** Why the audit is a sensible first step for this sector. */
   audit: string;
+  /** Why the AI readiness review is a sensible first step for a team with no code to check. */
+  readiness: string;
   closing: { heading: string; text: string; subject: string };
 }
 
@@ -107,6 +109,8 @@ export const sectors: Sector[] = [
     ],
     audit:
       "If you already run AI tools, or a supplier is building one for you, the audit is a fixed-price check of the code behind it. A fixed scope, and a price agreed before any work starts, make it easier to explain what you are buying and why.",
+    readiness:
+      "If you have no software of your own to check, start with one process, such as answering residents' routine requests, or with one AI tool a supplier is offering you. We set out its risks, what is safe to automate and what to measure.",
     closing: {
       heading: "Tell us what your council wants AI to do",
       text: "Describe the service, the problem or the tool you already have. We reply with a short written view of what we would do and what it would take.",
@@ -172,6 +176,8 @@ export const sectors: Sector[] = [
     ],
     audit:
       "If your firm already uses AI-assisted software, or a supplier is building some for you, the audit checks the code behind it: who reviews changes, whether risky features are switched off by default, and whether passwords or keys are left in the code.",
+    readiness:
+      "If your firm has no software of its own to check, start with one process, such as the first sort of incoming documents, or with one AI tool a supplier is offering you. We set out its risks, what is safe to automate and what to measure.",
     closing: {
       heading: "Tell us what your firm wants AI to do",
       text: "Describe the work, the worry or the tool you already use. We reply with a short written view of what we would do and what it would take.",
@@ -237,6 +243,8 @@ export const sectors: Sector[] = [
     ],
     audit:
       "If you already have an AI chat tool, or a supplier is building AI features for you, the audit checks the code behind them, so problems are found before a guest finds them.",
+    readiness:
+      "If your hotel has no software of its own to check, start with one process, such as answering guests' questions before they arrive, or with one AI tool a supplier is offering you. We set out its risks, what is safe to automate and what to measure.",
     closing: {
       heading: "Tell us what your hotel wants AI to do",
       text: "Describe the questions, the busywork or the tool you already have. We reply with a short written view of what we would do and what it would take.",

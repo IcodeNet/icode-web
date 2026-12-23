@@ -1,0 +1,32 @@
+---
+// The AI readiness review as a place to start: a card that sits beside the
+// audit in src/components/AuditStart.astro, for teams with no software of
+// their own to check. All its text, and its "Price on request" line, come
+// from READINESS_OFFER in src/lib/offer.ts.
+import { READINESS_OFFER } from "../lib/offer";
+import { url } from "../lib/url";
+
+interface Props {
+  /** Why the review is a sensible first step on this page. */
+  lead: string;
+}
+const { lead } = Astro.props;
+---
+<div class="start" data-start="readiness">
+  <div class="section-head">
+    <p class="label">If you have no software to check</p>
+    <h3 class="start-title" id="readiness">{READINESS_OFFER.title}</h3>
+    <p>{lead}</p>
+  </div>
+  <div class="panel terms">
+    <dl>
+      <div><dt>What you get</dt><dd>{READINESS_OFFER.whatYouGet}</dd></div>
+      <div><dt>Who it is for</dt><dd>{READINESS_OFFER.whoFor}</dd></div>
+      <div><dt>Price</dt><dd data-readiness-price>{READINESS_OFFER.priceLine}</dd></div>
+    </dl>
+    <div class="actions">
+      <a class="button button-primary" href={url(READINESS_OFFER.url)} data-sector-readiness>About the readiness review</a>
+      <a class="text-link" href={url(READINESS_OFFER.contactHref)}>Ask about a readiness review ›</a>
+    </div>
+  </div>
+</div>
