@@ -59,7 +59,7 @@ export const EIP_OPTIONS: { heading: string; intro: string; items: BuyOption[] }
  */
 export const AUDIT_START: Record<string, string> = {
   "/services/engineering-intelligence/":
-    "The audit runs the same checks once over one of your repositories (more are priced on request), so you see what EIP finds in your own code before you decide on a rollout.",
+    "The audit runs the same checks, once, on one of your repositories (more are priced on request), so you see what EIP finds in your own code before you decide on a rollout.",
   "/services/ai-software-factory/":
     "Before you let AI agents prepare changes in your repositories, the audit shows how the code is governed today and what to fix first.",
   "/services/evaluation-and-observability/":
