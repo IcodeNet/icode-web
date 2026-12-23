@@ -41,7 +41,7 @@ test.describe("AI assurance entry points", () => {
     await page.goto("/");
     const hero = page.locator('[data-assurance-entry="hero"]');
     await expect(hero).toHaveAttribute("href", /\/ai-assurance\/$/);
-    await expect(hero).toContainText(priceLine().replace("From ", "from ").replace(" + VAT", ""));
+    await expect(page.locator('[data-journey="assurance"]')).toContainText(priceLine().replace("From ", "from "));
     const section = page.locator('[data-assurance-entry="home-section"]');
     await expect(section).toHaveAttribute("href", /\/ai-assurance\/$/);
     await expect(page.locator("[data-price]")).toHaveText(priceLine());
@@ -66,4 +66,25 @@ test.describe("AI assurance entry points", () => {
     await page.goto("/services/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
+});
+
+test.describe("AI assurance base scope", () => {
+  for (const width of [360, 1280]) {
+    test(`states what the base price covers and does not, at ${width} px, with no sideways scrolling`, async ({ page }) => {
+      const { priceLine, scopeLine, AUDIT_SCOPE } = await import("../../src/lib/offer.ts");
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/ai-assurance/");
+      const block = page.locator("[data-audit-scope]");
+      await expect(block.getByRole("heading", { level: 3, name: "What the base price covers and what it does not" })).toBeVisible();
+      expect(AUDIT_SCOPE).toEqual({ repositories: 1, workingDays: 5 });
+      await expect(block).toContainText(priceLine());
+      await expect(block).toContainText("up to 1 repository and 5 working days");
+      await expect(page.locator("[data-scope]")).toHaveText(scopeLine());
+      for (const text of [/penetration test/, /ISO audit/, /legal compliance review/, /guarantee/, /as GitHub's own alerts \(Dependabot\) show them/, /We audit code we did not write/, /If any of it is ours, we tell you before work starts/]) {
+        await expect(block).toContainText(text);
+      }
+      await expect(block.locator("[data-scope-more]")).toContainText("price on request");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    });
+  }
 });
