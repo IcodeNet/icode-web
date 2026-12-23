@@ -22,7 +22,7 @@ for (const width of [360, 1280]) {
       expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
     });
 
-    test("sector pages show both starting points side by side without sideways scrolling", async ({ page }) => {
+    test("sector pages show both starting points, side by side on wide screens, without sideways scrolling", async ({ page }) => {
       for (const slug of SLUGS) {
         await page.goto(`/sectors/${slug}/`);
         const block = page.locator("main .audit-start");
@@ -33,6 +33,17 @@ for (const width of [360, 1280]) {
         await expect(block.locator('[data-start="readiness"] [data-readiness-price]')).toHaveText("Price on request");
         await expect(block.locator('[data-start="readiness"] [data-readiness-length]')).toHaveText(READINESS_OFFER.howLong);
         await expect(block.locator('[data-start="readiness"]').getByRole("link", { name: /Ask about a readiness review/ })).toHaveAttribute("href", /\/contact\/\?from=ai-readiness$/);
+        // From 64rem (1024 px) the two panels sit side by side, the readiness
+        // review to the right of the audit with their tops level; at 360 px
+        // they stack, the readiness review below the audit.
+        const audit = await block.locator('[data-start="audit"]').boundingBox();
+        const ready = await block.locator('[data-start="readiness"]').boundingBox();
+        if (width >= 1024) {
+          expect(ready.x).toBeGreaterThanOrEqual(audit.x + audit.width - 1);
+          expect(Math.abs(ready.y - audit.y)).toBeLessThanOrEqual(1);
+        } else {
+          expect(ready.y).toBeGreaterThanOrEqual(audit.y + audit.height - 1);
+        }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
         const results = await new AxeBuilder({ page }).include(".audit-start").analyze();
         expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
