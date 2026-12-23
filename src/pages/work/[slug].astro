@@ -10,6 +10,8 @@ import AiHeadFigure from "../../components/AiHeadFigure.astro";
 import LiquidityDemo from "../../components/LiquidityDemo.astro";
 import InterestDemo from "../../components/InterestDemo.astro";
 import ProductLogo from "../../components/ProductLogo.astro";
+import AuditStart from "../../components/AuditStart.astro";
+import { AUDIT_START } from "../../lib/offer";
 import { productBrands } from "../../lib/product-brands";
 
 export function getStaticPaths() {
@@ -18,6 +20,7 @@ export function getStaticPaths() {
 const { item } = Astro.props as { item: CaseStudy };
 const brand = productBrands[item.slug];
 const links = brand?.repo ? [...item.links, { label: "View on GitHub", href: brand.repo }] : item.links;
+const auditLead = AUDIT_START[`/work/${item.slug}/`];
 const usedBy = services.filter((s) => s.related.includes(item.slug));
 ---
 <Base title={item.title} description={item.summary}>
@@ -116,6 +119,8 @@ const usedBy = services.filter((s) => s.related.includes(item.slug));
       </aside>
     </div>
   </section>
+
+  {auditLead && <AuditStart lead={auditLead} />}
 
   {item.pilot ? (
     <Closing heading={item.pilot.heading} text={item.pilot.text} cta={item.pilot.cta} href={`/contact/?from=${item.pilot.from}`} />

@@ -8,6 +8,8 @@ import Illustration from "../../components/Illustration.astro";
 import Shot from "../../components/Shot.astro";
 import LayerEgg from "../../components/LayerEgg.astro";
 import ProductLogo from "../../components/ProductLogo.astro";
+import AuditStart from "../../components/AuditStart.astro";
+import { AUDIT_START, EIP_OPTIONS } from "../../lib/offer";
 import { productBrands } from "../../lib/product-brands";
 import { eggs } from "../../lib/layer-eggs";
 import { services, levelById, workBySlug, type Service, type CaseStudy } from "../../lib/content";
@@ -23,6 +25,8 @@ const egg = { "agents-and-mcp": eggs.agent, "rag-and-knowledge-systems": eggs.ra
 const product = service.product;
 const copy = product?.copy ?? {};
 const brand = productBrands[service.slug];
+const auditLead = AUDIT_START[`/services/${service.slug}/`];
+const buyOptions = service.slug === "engineering-intelligence" ? EIP_OPTIONS : undefined;
 const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
 ---
 <Base title={service.title} description={service.short}>
@@ -231,6 +235,8 @@ const related = service.related.map(workBySlug).filter(Boolean) as CaseStudy[];
       </ul>
     </div>
   </section>
+
+  {auditLead && <AuditStart lead={auditLead} band={false} options={buyOptions} />}
 
   <section class="section band" aria-labelledby="how">
     <div class="wrap reveal">
