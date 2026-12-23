@@ -6,21 +6,36 @@
 // `readiness`, when given (the sector pages), shows two starting points side by
 // side: the audit for teams with code, and the AI readiness review
 // (src/components/ReadinessStart.astro) for teams without.
+// A page gives one of `options` and `readiness`, never both.
 import { AUDIT_OFFER, priceLine, type BuyOption } from "../lib/offer";
 import { url } from "../lib/url";
 import ReadinessStart from "./ReadinessStart.astro";
 
-interface Props {
+interface BaseProps {
   /** Why the audit is a sensible first step on this page. */
   lead: string;
   kicker?: string;
   /** Shown on a surface band, to set it apart from the sections either side. */
   band?: boolean;
-  options?: { heading: string; intro: string; items: BuyOption[] };
-  /** Why the AI readiness review is a sensible first step on this page; shows it beside the audit. */
-  readiness?: string;
 }
+// `options` and `readiness` choose different layouts, so a page passes one or
+// the other, never both: the "two ways to start" layout has no place for the
+// buying options.
+type Props = BaseProps &
+  (
+    | { options?: { heading: string; intro: string; items: BuyOption[] }; readiness?: never }
+    | {
+        options?: never;
+        /** Why the AI readiness review is a sensible first step on this page; shows it beside the audit. */
+        readiness?: string;
+      }
+  );
 const { lead, kicker = "A fixed-price place to start", band = true, options, readiness } = Astro.props;
+// The type above already forbids both; this stops the build too, so the
+// options are never dropped without anyone noticing.
+if (options && readiness) {
+  throw new Error("AuditStart: pass `options` or `readiness`, not both.");
+}
 // The audit's terms, shown in both layouts below: edit them only here.
 const terms = [
   { dt: "What you get", dd: "A plain-English report, a call to go through the findings and a prioritised fix list." },
