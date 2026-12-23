@@ -70,3 +70,19 @@ test("every page has a distinct title", () => {
     seen.set(m[1], page);
   }
 });
+
+// Wording approved on 23 Dec 2026 (website change W1): the course has 16 lessons,
+// service closing headings keep the service's own capitals, and the home page
+// promises measurement, not savings, because no client result exists yet.
+test("W1 wording: 16 lessons, service names keep their capitals, measurement not savings", () => {
+  const read = (p) => readFileSync(p, "utf8");
+  const assurance = read("dist/ai-assurance/index.html");
+  assert.ok(assurance.includes("A 16-lesson course on LangChain and LangGraph"));
+  for (const page of pages) assert.doesNotMatch(read(page), /15-lesson|15 lessons/, `${page} still says 15 lessons`);
+  assert.ok(read("dist/services/agents-and-mcp/index.html").includes("Talk to us about Agents and MCP"));
+  assert.ok(read("dist/services/rag-and-knowledge-systems/index.html").includes("Talk to us about RAG and knowledge systems"));
+  const home = read("dist/index.html");
+  assert.ok(home.includes("behind approval gates, and we measure the effect from the first weeks."));
+  assert.ok(home.includes("what we would measure and what it would take"));
+  assert.doesNotMatch(home, /saves money from the first weeks|what it would save/);
+});
