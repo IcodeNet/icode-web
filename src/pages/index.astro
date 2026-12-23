@@ -341,7 +341,8 @@ const heroHead = { ...aiHead, sizes: "(min-width: 64rem) 18rem, 14rem" };
   }
   /* On a phone the rotating stack must start on the first screen (owner
      decision, 23 Dec 2026): the two journey notes are left out, the main
-     button keeps its words on one line and the spacing is tighter. The audit
+     button keeps its words on one line, the two text links are left out and
+     the spacing is tighter. The audit
      price is still on /ai-assurance/ and in the example prices below. */
   @media (max-width: 47.99rem) {
     .hero {
@@ -361,12 +362,10 @@ const heroHead = { ...aiHead, sizes: "(min-width: 64rem) 18rem, 14rem" };
       padding-inline: var(--ic-space-4);
       font-size: var(--ic-text-sm);
     }
+    /* The two text links are left out on a phone: "Talk to us" is in the
+       header and the closing band, and "How we start" is the next section. */
     .hero .hero-more {
-      gap: 0 var(--ic-space-2);
-      font-size: var(--ic-text-sm);
-    }
-    .hero .hero-art {
-      margin-top: var(--ic-space-3);
+      display: none;
     }
   }
   .solutions,
