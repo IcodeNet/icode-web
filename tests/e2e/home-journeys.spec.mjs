@@ -113,6 +113,20 @@ test.describe("home page redesign", () => {
     await expect(page.locator(".hero .hero-more")).toBeHidden();
   });
 
+  // At 64rem (1024 px) and wider the hero is two columns: the rotating stack
+  // sits to the right of the headline and level with it, not below it. On a
+  // 360 px phone it sits below (see the first-screen test above).
+  test("on a 1280 px screen the rotating stack sits beside the headline, not below it", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    const text = await page.locator(".hero .hero-text").boundingBox();
+    const art = await page.locator(".hero .hero-art [data-orbit]").boundingBox();
+    expect(art.x).toBeGreaterThanOrEqual(text.x + text.width - 1);
+    expect(art.y).toBeLessThan(text.y + text.height);
+    expect(art.y + art.height).toBeGreaterThan(text.y);
+    expect(art.y + art.height).toBeLessThanOrEqual(800);
+  });
+
   test("on a wide screen the journey notes still show", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");

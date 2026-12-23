@@ -21,6 +21,7 @@ interface Props {
   readiness?: string;
 }
 const { lead, kicker = "A fixed-price place to start", band = true, options, readiness } = Astro.props;
+// The audit's terms, shown in both layouts below: edit them only here.
 const terms = [
   { dt: "What you get", dd: "A plain-English report, a call to go through the findings and a prioritised fix list." },
   { dt: "How long", dd: "About a week from agreeing the scope to the findings call." },
@@ -82,8 +83,7 @@ const terms = [
     </div>
     <div class="panel terms">
       <dl>
-        <div><dt>What you get</dt><dd>A plain-English report, a call to go through the findings and a prioritised fix list.</dd></div>
-        <div><dt>How long</dt><dd>About a week from agreeing the scope to the findings call.</dd></div>
+        {terms.map((t) => <div><dt>{t.dt}</dt><dd>{t.dd}</dd></div>)}
         <div><dt>Price</dt><dd data-price>{priceLine()}</dd></div>
       </dl>
       <div class="actions">
