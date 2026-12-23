@@ -101,6 +101,8 @@ export interface ExamplePrice {
   href: string | null;
   linkText?: string;
   audit?: boolean;
+  /** Show READINESS_OFFER.priceLine ("Price on request") instead of a figure. */
+  onRequest?: boolean;
 }
 
 /**
@@ -109,16 +111,16 @@ export interface ExamplePrice {
  * `show` to false to take the whole section off the home page, or change a
  * figure here and it changes everywhere it is shown.
  *
- * Open question for the owner: /ai-readiness/ still shows "Price on request"
- * (READINESS_OFFER, decision D2(b)). The readiness figure here is shown on the
- * home page only until the owner says whether it replaces that.
+ * The AI readiness review has no figure: like /ai-readiness/, it shows
+ * READINESS_OFFER.priceLine, "Price on request" (owner decision, 23 Dec 2026).
+ * Items with `onRequest: true` show that line and no "+ VAT".
  */
 export const EXAMPLE_PRICES: { show: boolean; items: ExamplePrice[] } = {
   show: true,
   items: [
     {
       title: READINESS_OFFER.title,
-      price: "£2,500–£5,000",
+      onRequest: true,
       text: "A short written review of one process: what is safe to automate, the risks and what to measure.",
       href: READINESS_OFFER.url,
       linkText: "About the AI readiness review",
@@ -151,5 +153,6 @@ export const EXAMPLE_PRICES: { show: boolean; items: ExamplePrice[] } = {
   ],
 };
 
-/** The price shown for one example: the audit's own price line, or the example figure plus VAT. */
-export const examplePriceLine = (item: ExamplePrice) => (item.audit ? priceLine() : `${item.price} + VAT`);
+/** The price shown for one example: the audit's own price line, "Price on request", or the example figure plus VAT. */
+export const examplePriceLine = (item: ExamplePrice) =>
+  item.audit ? priceLine() : item.onRequest ? READINESS_OFFER.priceLine : `${item.price} + VAT`;

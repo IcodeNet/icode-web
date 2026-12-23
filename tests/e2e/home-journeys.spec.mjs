@@ -4,7 +4,8 @@
 // the interest demo and Homer AI moved lower, not removed.
 import { test, expect } from "@playwright/test";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 
 const { SOLUTION_AREAS } = await import("../../src/lib/solutions.ts");
 const { EXAMPLE_PRICES, examplePriceLine, priceLine, READINESS_OFFER } = await import("../../src/lib/offer.ts");
@@ -69,9 +70,51 @@ test.describe("home page redesign", () => {
     await expect(prices).toHaveCount(EXAMPLE_PRICES.items.length);
     for (const [i, item] of EXAMPLE_PRICES.items.entries()) {
       await expect(prices.nth(i)).toHaveText(examplePriceLine(item));
-      await expect(prices.nth(i)).toContainText("+ VAT");
+      if (!item.onRequest) await expect(prices.nth(i)).toContainText("+ VAT");
     }
     await expect(section.locator("[data-example-price]", { hasText: priceLine() })).toHaveCount(1);
+  });
+
+  // Owner decision, 23 Dec 2026: the readiness review shows "Price on
+  // request" on the home page too, from the same source as /ai-readiness/.
+  test("the readiness review card shows Price on request, with no figure", async ({ page }) => {
+    const item = EXAMPLE_PRICES.items.find((p) => p.title === READINESS_OFFER.title);
+    expect(item?.onRequest).toBe(true);
+    expect(item?.price).toBeUndefined();
+    expect(examplePriceLine(item)).toBe(READINESS_OFFER.priceLine);
+    await page.goto("/");
+    const card = page.locator("#prices li", { has: page.locator("h3", { hasText: READINESS_OFFER.title }) });
+    await expect(card.locator("[data-example-price]")).toHaveText("Price on request");
+    await expect(page.locator("main")).not.toContainText("£2,500");
+  });
+
+  test("no page in the built site shows the old readiness figure", () => {
+    const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
+    const hits = walk("dist").filter((f) => /\.(html|xml|txt|js|json)$/.test(f) && readFileSync(f, "utf8").includes("2,500"));
+    expect(hits).toEqual([]);
+  });
+
+  // Owner decision, 23 Dec 2026: on a phone the rotating stack starts on the
+  // first screen, at least as high as before the redesign (577 px at
+  // 360 x 800), with at least 200 px of it showing.
+  test("the rotating stack starts on the first screen of a 360 x 800 phone", async ({ page }) => {
+    await page.goto("/");
+    const box = await page.locator(".hero-art [data-orbit]").boundingBox();
+    expect(box.y).toBeLessThanOrEqual(577);
+    expect(Math.min(800, box.y + box.height) - box.y).toBeGreaterThanOrEqual(200);
+    for (const name of ["Check the AI-built software you run", "Automate one process safely"]) {
+      const b = await page.locator(".hero").getByRole("link", { name }).boundingBox();
+      expect(b.height, `${name} stays on one line`).toBeLessThanOrEqual(48);
+    }
+    await expect(page.locator(".hero .journey-note").first()).toBeHidden();
+  });
+
+  test("on a wide screen the journey notes still show", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await expect(page.locator(".hero .journey-note")).toHaveCount(2);
+    await expect(page.locator(".hero .journey-note").nth(0)).toBeVisible();
+    await expect(page.locator(".hero .journey-note").nth(1)).toHaveText("The AI readiness review: a short written review of one process, no code needed.");
   });
 
   test("the audit figure is never typed into the home page", () => {

@@ -40,7 +40,7 @@ const heroHead = { ...aiHead, sizes: "(min-width: 64rem) 18rem, 14rem" };
             </li>
             <li data-journey="readiness">
               <a class="button button-quiet" href={url(READINESS_OFFER.url)} data-readiness-entry="home-hero">Automate one process safely</a>
-              <p class="journey-note">The AI readiness review: a written plan for one process, no code needed.</p>
+              <p class="journey-note">The AI readiness review: a short written review of one process, no code needed.</p>
             </li>
           </ul>
           <p class="hero-more links-row">
@@ -79,7 +79,7 @@ const heroHead = { ...aiHead, sizes: "(min-width: 64rem) 18rem, 14rem" };
     <div class="wrap stage-head reveal">
       <p class="kicker">What we do</p>
       <h2 id="solutions-heading" class="headline">Six ways we put AI to work.</h2>
-      <p class="subhead">Each one starts small, is measured from the first weeks and grows only when the results say it should.</p>
+      <p class="subhead">Each build starts small, is measured from the first weeks and grows only when the results say it should.</p>
     </div>
     <ul class="wrap-wide solutions" data-solutions>
       {SOLUTION_AREAS.map((a) => (
@@ -338,6 +338,36 @@ const heroHead = { ...aiHead, sizes: "(min-width: 64rem) 18rem, 14rem" };
   }
   .hero-more {
     justify-content: center;
+  }
+  /* On a phone the rotating stack must start on the first screen (owner
+     decision, 23 Dec 2026): the two journey notes are left out, the main
+     button keeps its words on one line and the spacing is tighter. The audit
+     price is still on /ai-assurance/ and in the example prices below. */
+  @media (max-width: 47.99rem) {
+    .hero {
+      padding-top: var(--ic-space-5);
+    }
+    .hero-text {
+      gap: var(--ic-space-3);
+    }
+    .journey-note {
+      display: none;
+    }
+    .journeys {
+      gap: var(--ic-space-3);
+      margin-top: 0;
+    }
+    .journeys .button {
+      padding-inline: var(--ic-space-4);
+      font-size: var(--ic-text-sm);
+    }
+    .hero .hero-more {
+      gap: 0 var(--ic-space-2);
+      font-size: var(--ic-text-sm);
+    }
+    .hero .hero-art {
+      margin-top: var(--ic-space-3);
+    }
   }
   .solutions,
   .prices {
