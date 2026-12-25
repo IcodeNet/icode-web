@@ -6,6 +6,7 @@ import Shot from "../components/Shot.astro";
 import Video from "../components/Video.astro";
 import { EMMA_CREDIT } from "../lib/transcripts";
 import { url, contactFrom } from "../lib/url";
+import { TRAINING_DOMAINS, STATUS_TEXT } from "../lib/training-domains";
 
 const topics = [
   { title: "AI principles for engineering teams", text: "How models, embeddings and retrieval work, where they fail, and how to tell good output from plausible output." },
@@ -128,6 +129,32 @@ const sessions = [
           <div><dt>{t.title}</dt><dd>{t.text}</dd></div>
         ))}
       </dl>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="domains">
+    <div class="wrap reveal stack">
+      <div class="section-head">
+        <p class="label">Course map</p>
+        <h2 id="domains">Training by AI domain</h2>
+        <p class="soft">Twelve areas of AI work, and the published lessons that teach each one. Every link opens a free lesson on GitHub. Where nothing is published yet, the area is marked "In preparation".</p>
+      </div>
+      <ol class="domains">
+        {TRAINING_DOMAINS.map((d) => (
+          <li class="panel" data-domain={d.id} data-status={d.status}>
+            <h3 id={`domain-${d.id}`}>{d.title}</h3>
+            <p class="soft">{d.explain}</p>
+            <p class={`domain-status status-${d.status}`}>{STATUS_TEXT[d.status]}</p>
+            {d.lessons.length > 0 && (
+              <ul class="domain-lessons" aria-labelledby={`domain-${d.id}`}>
+                {d.lessons.map((l) => (
+                  <li><a href={l.href}>{l.course}: {l.lesson}</a></li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
@@ -320,6 +347,42 @@ const sessions = [
     gap: var(--ic-space-3);
   }
   .needs ul {
+    display: grid;
+    gap: var(--ic-space-2);
+    padding-left: var(--ic-space-5);
+    margin: 0;
+  }
+  .domains {
+    list-style: none;
+    display: grid;
+    gap: var(--ic-space-4);
+    padding: 0;
+  }
+  @media (min-width: 48rem) {
+    .domains {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .domains > li {
+    display: grid;
+    gap: var(--ic-space-3);
+    align-content: start;
+  }
+  .domains h3 {
+    font-size: var(--ic-text-lg);
+  }
+  .domain-status {
+    font-size: var(--ic-text-sm);
+    font-weight: var(--ic-weight-medium);
+  }
+  .status-taught,
+  .status-partly {
+    color: var(--ic-color-accent);
+  }
+  .status-preparation {
+    color: var(--ic-color-ink);
+  }
+  .domain-lessons {
     display: grid;
     gap: var(--ic-space-2);
     padding-left: var(--ic-space-5);
